@@ -1,0 +1,9 @@
+{
+  "origin": "https://store.kwelq.com",
+  "brand": "Kwelq Store",
+  "entry": "apps/store/public.ts",
+  "bindings": [
+    "ASSETS"
+  ],
+  "publish": false
+}
