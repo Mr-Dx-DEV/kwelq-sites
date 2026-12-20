@@ -196,8 +196,8 @@ for(const box of document.querySelectorAll('.agency .sculpture, .agency .process
     box.querySelector('[aria-current="step"]')?.removeAttribute('aria-current');
     const step=steps[index];
     step?.setAttribute('aria-current','step');
-    button.textContent=!step?'Start example →':index===steps.length-1?'Reset example ↺':'Next step →';
-    status.textContent=step?`Step ${index+1} of ${steps.length} · ${step.dataset.step}`:'Step through the example at your own pace.';
+    button.textContent=!step?'View steps →':index===steps.length-1?'Reset steps ↺':'Next step →';
+    status.textContent=step?`Step ${index+1} of ${steps.length} · ${step.dataset.step}`:'Follow the workflow at your own pace.';
     box.dispatchEvent(new window.CustomEvent('workflow',{detail:index}));
   }
   button.addEventListener('click',()=>show(index+1));
@@ -206,7 +206,7 @@ for(const box of document.querySelectorAll('.agency .sculpture, .agency .process
   controls.hidden=false;
 }
 
-// Match only rendered service anchors. The private intake form is independent.
+// Match only rendered service anchors.
 (() => {
   const guides=document.querySelector('.agency .brief-guides');
   if(!guides)return;

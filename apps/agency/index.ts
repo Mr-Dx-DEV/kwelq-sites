@@ -21,18 +21,18 @@ if(Object.keys(services).length!==Object.keys(serviceRoutes).length ||
   Object.keys(serviceRoutes).some(k=>!services['/services/'+k])) throw Error('Review service classifications');
 const expertise=`<section class="wrap kq-expertise" id="server-work"><div>
   <span class="overline">Technical services</span><h2>Game servers &amp; infrastructure</h2>
-  <a href="/contact#meeting">Plan a meeting ↗</a></div><div class="kq-specialties">`+
+  <a href="/contact#meeting">Meeting guidance ↗</a></div><div class="kq-specialties">`+
   areas.map(([name,scope,stack],i)=>`<details${i?'':' open'}><summary><span>0${i+1}</span>
     <strong>${esc(name!)}</strong></summary><p>${esc(scope!)}</p><small>${esc(stack!)}</small></details>`).join('')+'</div></section>';
-const completion='<section class="wrap kq-enquiry"><div><small>Project completion</small><h2>Started a site or app with AI?</h2><p>We can review what works, trace bugs and finish missing features. We can also help test and prepare a release. Publishing requires your separate approval.</p></div><a href="/quote#brief-finish" class="button">Prepare an enquiry ↗</a></section>';
+const completion='<section class="wrap kq-enquiry"><div><small>Project completion</small><h2>Started a site or app with AI?</h2><p>List what works, one bug you can reproduce and the features you still need. Include how you would test the result.</p></div><a href="/quote#brief-finish" class="button">Project brief guide ↗</a></section>';
 const journey=`<section class="wrap agency-journey" aria-labelledby="journey">
   <div><span class="overline">Working together</span>
   <h2 id="journey">From brief to handover</h2>
   <p>New enquiries are closed. You can still see what to prepare.</p>
-  <a href="/quote">Preview the enquiry form ↗</a></div>
+  <a href="/quote">Project brief guide ↗</a></div>
   <ol>
     <li><h3>Describe the problem</h3><p>Share the goal, what’s working and where you’re stuck. A service category is optional.</p></li>
-    <li><h3>Agree on the work</h3><p>The owner reviews your brief with you. Scope, price and delivery dates need your agreement before work begins.</p></li>
+    <li><h3>Agree on the work</h3><p>Confirm scope, price and delivery dates before work begins.</p></li>
     <li><h3>Build, test and hand over</h3><p>Review the result against the agreed scope. Confirm any release separately and use your project thread for agreed follow-up support.</p></li>
   </ol></section>`;
 const help=anchors(`
@@ -57,7 +57,7 @@ const topics=Object.fromEntries(Object.entries(services).map(([path,p])=>[path.s
 const pages:Pages={
   '/services':article('Services','Choose the part of your project you want to build, fix or review.',directory(services)+expertise+completion),
   ...Object.fromEntries(Object.entries(services).map(([key,p])=>{
-    const quote=link('/quote#brief-'+key.slice('/services/'.length),'Prepare a brief ↗','button');
+    const quote=link('/quote#brief-'+key.slice('/services/'.length),'Project brief guide ↗','button');
     const extra=key==='/services/ai'?completion:['/services/cloud','/services/games'].includes(key)?expertise:'';
     return [key,{...p,body:processExample(key)+p.body+buttons(quote,link('/services','All services'))+extra}];
   })),
@@ -65,14 +65,14 @@ const pages:Pages={
     '<h2>How we approach a project</h2><p>Start with the task a person needs to complete. Agree on an example that shows what success looks like. Test the smallest useful change against it, then document how to operate and maintain the result.</p><h2>Kwelq Store</h2><p>Explore game categories in the Kwelq Store showcase. Listings, purchases and downloads are closed.</p>'+buttons(link(url('store'),'Visit Kwelq Store ↗','button'),link('/legal','Legal information'))),
   '/portfolio':article('Portfolio','No client case studies are published.',link('/services','Explore services ↗')),
   '/blog':article('Blog & resources','Practical notes on software projects, repairs and automation.',directory(posts)+buttons(link(url('docs'),'Read the documentation ↗'))),...posts,
-  '/quote':article('Prepare an enquiry','Describe what you need, even if you are unsure which service fits. Real enquiries are closed. You can explore the form and check a draft.',
+  '/quote':article('Project brief guide','Use this guide to describe the task, the problem and the result you need. New enquiries are closed.',
     enquiry({...topics,finish:'Finish an AI-started site or app'})+
-    '<aside class="kq-next"><h2>How replies would work</h2><p>Once enquiries open, the owner would review your request and reply personally with questions, scope and next steps. No live messages are delivered here. No work, pricing or publication is agreed.</p><a href="/contact">Agency support and meetings ↗</a></aside>'),
+    '<aside class="kq-next"><h2>Existing projects</h2><p>Reply in the original project thread for help with work already under way.</p><a href="/contact">Contact options ↗</a></aside>'),
   '/contact':article('Contact Kwelq','Email Kwelq about website support, privacy or content. Booking and project intake are closed.',anchors(contact)),
   '/privacy':article('Privacy','How information moves through Kwelq Agency, Store, Docs and Support. Updated 20 December 2026.',
     '<h2>Visiting and searching</h2><p>Cloudflare handles web requests to serve and protect these sites. A request includes your IP address, browser headers and the address you visit. Search and filter terms in a URL travel with the request and may appear in browser history and hosting logs. Keep names, account details and private links out of searches.</p>'+
     '<h2>What stays in your browser</h2><p>When you choose an appearance, this site saves that preference under <code>kwelq.appearance</code> in local storage. Clear site data for each host to remove it. The site code does not set tracking cookies or load advertising or analytics scripts.</p>'+
-    '<p>Sample briefs, meeting plans, reviews and support notes stay on the page. Use fictional details and clear your draft when finished. Your browser may restore form fields. The sites do not open an account, accept uploads or create a customer record from these drafts.</p>'+
+    '<p>Project briefs and support notes stay on the page. Leave out personal information and clear your draft when finished. Your browser may restore form fields. The sites do not open an account, accept uploads or create a customer record from these drafts.</p>'+
     '<h2>Email and retention</h2><p>Email is separate from the site. If you write to us, your address, message and any attachments pass through mail providers so we can read and respond to your request. Messages can remain in mailboxes and backups. Hosting and mail providers may keep technical records for operations and security. The site code keeps no search database.</p>'+
     '<h2>Your choices</h2><p>To ask about access, correction or deletion, email <strong>support@kwelq.com</strong> with the site and approximate date. Leave out sensitive information. We may need to verify the request. Following a link to another service takes you to its own privacy practices.</p>'+link('/contact','Contact Kwelq →')),
   '/legal':article('Legal information','Kwelq publishes these four informational sites under the Kwelq name. Updated 20 December 2026.',
@@ -82,7 +82,7 @@ const pages:Pages={
     '<h2>Report a concern</h2><p>For a content correction or rights concern, send the page address, a description and your connection to the material to <strong>support@kwelq.com</strong>. Do not attach identity documents or private project files.</p>'+buttons(link('/privacy','Privacy'),link('/terms','Terms'))),
   '/terms':article('Terms of use','These terms cover browsing the four Kwelq sites. Updated 20 December 2026.',
     '<h2>Using the examples</h2><p>Service descriptions, code and guides are for information. Check an example against your own environment and permissions before using it. Respect the rights of authors and the licences that accompany third-party materials.</p>'+
-    '<h2>Limits of the previews</h2><p>A draft does not request a quote, reserve a meeting, submit a job application, post a review or open a ticket. Do not enter real personal data, upload files, interfere with other visitors or try to bypass access controls.</p>'+
+    '<h2>Service availability</h2><p>These sites do not accept quote requests, meeting bookings, job applications, reviews or tickets. Do not enter real personal data, upload files, interfere with other visitors or try to bypass access controls.</p>'+
     '<h2>Orders and other services</h2><p>No purchase, subscription or service agreement is made here. For an existing purchase, consult the receipt and the original seller or payment provider for support and refund terms. These pages do not change existing agreements or mandatory consumer rights. External services set their own terms.</p>'+
     buttons(link(url('support','/orders'),'Existing order help ↗'),link('/contact','Contact Kwelq')))
 };
@@ -90,7 +90,7 @@ export default site('agency',article('Software development & repair','Web, AI, c
   `<div class="studio">${ribbons}<section class="hero wrap"><div><span class="overline">Kwelq / Technology agency</span>
   <h1><span>Software,</span><br><em>built to fit.</em></h1>
   <p class="lead">Build a web app, finish a project you started with AI or fix a server issue. Start with the problem you want to solve.</p>
-  ${buttons(link('/services','Explore services ↗','button'),link('/contact#meeting','Plan a meeting ↗'))}</div>${sculpture}</section></div>`+
+  ${buttons(link('/services','Explore services ↗','button'),link('/contact#meeting','Meeting guidance ↗'))}</div>${sculpture}</section></div>`+
   '<section class="practice wrap"><div><span class="overline">Expertise</span><h2>Services</h2>'+link('/services','All services ↗')+
     '<div class="sequence" aria-hidden="true">'+Object.values(services).map(p=>icon(p.icon)).join('')+'</div>'+'</div>'+directory(services)+'</section>'+
   expertise+completion+journey+help+closing('agency')),pages);

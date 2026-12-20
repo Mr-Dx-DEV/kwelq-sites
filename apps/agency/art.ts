@@ -35,17 +35,17 @@ const projects=[
   ]]
 ] as const;
 const walkthrough=`<div class="walkthrough" hidden>
-  <button type="button">Start example →</button>
+  <button type="button">View steps →</button>
   <span role="status" aria-atomic="true"></span></div>`;
 export function processExample(path:string){
   const item=projects.find(([,slug])=>path==='/services/'+slug);
   if(!item) throw Error('Missing service example');
-  return '<figure class="process"><figcaption>Example workflow</figcaption><ol>'+
+  return '<figure class="process"><figcaption>Illustrated workflow</figcaption><ol>'+
     item[2].map(([label,note],i)=>'<li data-step="'+esc(note)+'"><span>0'+(i+1)+'</span>'+esc(label)+'</li>').join('')+'</ol>'+walkthrough+'</figure>';
 }
 export const sculpture = `<div class="sculpture" data-switch="0" data-columns="3">
   <div class="drawing"><img src="/agency.webp" width="1254" height="1254" alt="" loading="lazy"><canvas width="1100" height="840" hidden aria-hidden="true"></canvas></div>
-  <div class="selector"><p class="kq-demo-label">Example workflows · No live actions</p>${switcher('Explore a service',projects.map(s=>s[0]))}
+  <div class="selector"><p class="kq-demo-label">Illustrated workflows</p>${switcher('Explore a service',projects.map(s=>s[0]))}
   <div aria-live="polite">${projects.map(([title,path,steps],i)=>
     '<div data-panel'+(i?' hidden':'')+'><a class="flow" href="/services/'+path+'" title="'+esc('View '+title)+'">'+
     steps.map(([label,note])=>'<span data-step="'+esc(note)+'">'+esc(label)+'</span>').join('')+icon('arrow')+'</a></div>').join('')}</div>

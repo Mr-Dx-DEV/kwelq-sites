@@ -17,7 +17,7 @@ export function gameMenu(d,game) {
   const section = d.createElement('section');
   section.className = 'wrap kq-categories';
   section.innerHTML = `<a href="/store/#games">← All games</a>
-    <h1></h1><p>Category preview only. No products are listed and purchases are closed.</p>
+    <h1></h1><p>No products are listed and purchases are closed.</p>
     <div class="kq-options"></div>
     <a href="/support/">Visit support ↗</a>`;
   section.querySelector('h1').textContent = name+' categories';

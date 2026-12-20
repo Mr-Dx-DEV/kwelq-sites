@@ -10,9 +10,9 @@ const options=`<nav class="wrap help-routes" aria-label="Choose support">
   <a href="${url('docs','/troubleshooting')}">${icon('book')}<span><strong>Troubleshooting</strong><small>Work through the server checklist</small></span>${icon('arrow')}</a>
 </nav>`;
 const topics:Pages={
-  '/products':article('Kwelq Store product help','There are no published resources or downloads in this preview.',
+  '/products':article('Kwelq Store product help','The Store has no published products or downloads.',
     '<h2>Check the resource first</h2><p>Match the resource version, framework and dependencies to the original documentation. Reproduce crashes in a test copy and note the first error without personal data.</p>'+
-    buttons(link(url('docs','/products'),'Product documentation ↗'),link('/contact#support-note','Prepare a support note →'))+
+    buttons(link(url('docs','/products'),'Resource guidance ↗'),link('/contact#support-note','Prepare a support note →'))+
     buttons(link(url('docs','/troubleshooting'),'Troubleshooting checklist →'),link(url('store','/#games'),'Browse game categories ↗'))+
     '<h2>Purchased products</h2><p>Use the creator contact on your original listing. Have your resource version, framework and steps to reproduce ready. Do not post payment details publicly.</p>'+link('/delivery','Missing a purchase? →'),'box'),
   '/orders':article('Existing orders','Get help with a receipt or a payment made through Tebex.',
@@ -23,9 +23,9 @@ const topics:Pages={
     '<p>Use the help link on the original receipt or contact Tebex Support for a Tebex purchase. Explain what happened and when. Keep details in the provider’s private channel.</p><p>Refund decisions and timing cannot be confirmed here. For an agency engagement, reply in the original project thread.</p>'+help,'nodes'),
   '/agency':article('Agency enquiries','Plan a new brief or follow up on existing work.',
     '<h2>Already working with us?</h2><p>Reply in your original project thread. Include the last step that worked, what happened next and what you expected. Leave out private links and credentials.</p>'+
-    buttons(link('/contact#support-note','Prepare a project support note →'),link(url('agency','/contact#meeting'),'Plan a meeting ↗'))+
-    '<h2>Starting a project?</h2><p>New enquiries are closed. You can check a sample brief on your device without sending a message.</p>'+
-    buttons(link(url('agency','/quote'),'Prepare an enquiry ↗','button'),link(url('agency','/contact'),'Agency support ↗'))+
+    buttons(link('/contact#support-note','Prepare a project support note →'),link(url('agency','/contact#meeting'),'Meeting guidance ↗'))+
+    '<h2>Starting a project?</h2><p>New enquiries are closed. The brief guide helps you organise project notes in your browser.</p>'+
+    buttons(link(url('agency','/quote'),'Project brief guide ↗','button'),link(url('agency','/contact'),'Agency support ↗'))+
     '<nav class="kq-help-links" aria-label="Related help">'+link(url('agency','/services'),'Explore services ↗')+link('/orders','Kwelq Store order help →')+'</nav>','code'),
   '/contact':article('Contact options','Reach Tebex about a purchase or prepare a local support note.',
     buttons(link('/agency','Agency enquiries →'),link('/products','Kwelq Store product help →'))+
@@ -39,7 +39,7 @@ const pages:Pages={...topics,
       ['Where is my receipt?','Check the mailbox used for checkout, including spam. Follow the Tebex help route for missing receipts.','/orders'],
       ['Can I request a refund here?','There is no refund form here. Start with the original receipt or provider.','/refunds'],
       ['What should I do if a resource crashes?','Reproduce the issue on a private test server. Record framework and resource versions, exact steps and the first error with private details removed.','/products'],
-      ['Can I book an Agency meeting?','Meeting requests are closed. A proposed date and time would need owner approval before a meeting is confirmed.','/agency'],
+      ['Can I book an Agency meeting?','Bookings are closed. This site cannot schedule a call.','/agency'],
       ['How do I follow up on a project?','Use your original project thread. Include the last successful step and the result you expected. Keep private details out of public channels.','/agency'],
       ['How do I open a ticket?','Intake is closed. A local note does not create a ticket or send an email.','/contact']]
       .map(([q,a,path])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+link(path!,'Read more →')+'</details>').join(''))
@@ -64,7 +64,7 @@ const conversation=`<svg aria-hidden="true" class="conversation" viewBox="0 0 42
 export default site('support',article('Customer support','Help with existing purchases, projects and resources.',
   `<section class="tint">${landscape}<div class="wrap help"><div><span class="overline">Kwelq support</span>
     <h1>What can we<br>help you <em>with?</em></h1>${search('Search help articles')}
-    <div class="popular">Quick links ${link(url('agency','/quote'),'Prepare an enquiry ↗')}${link('/orders','Find a receipt')}${link('/refunds','Refunds')}${link('/faq','FAQ')}</div></div>${conversation}</div></section>`+options+
+    <div class="popular">Quick links ${link(url('agency','/quote'),'Project brief guide ↗')}${link('/orders','Find a receipt')}${link('/refunds','Refunds')}${link('/faq','FAQ')}</div></div>${conversation}</div></section>`+options+
   `<div class="wrap paths" data-switch="0"><div class="topic-menu"><h2>Choose a topic</h2>
     ${switcher('Support topics',['Orders & delivery','Products & services'])}
     ${link('/knowledge','View all help articles ↗')}</div>

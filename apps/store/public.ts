@@ -48,7 +48,7 @@ const slides=entries.map(([id,[name,labels]],i)=>`<div class="game-frame" data-k
 </div>`).join('');
 const hero=`<section class="classic-hero game-hero" aria-label="Kwelq Store game resources"><div class="wrap classic-grid">
  <div class="classic-copy">
- <span class="depot-label"><i aria-hidden="true"></i>Kwelq Store &#160; / &#160; Catalogue preview</span>
+ <span class="depot-label"><i aria-hidden="true"></i>Kwelq Store &#160; / &#160; Game directory</span>
  <h1>Game assets.<br><strong>Server tools.</strong></h1>
  <p>Explore categories across ${entries.length} games. No products are listed and purchases are closed.</p>
  <div class="kq-actions">
@@ -68,7 +68,7 @@ const hero=`<section class="classic-hero game-hero" aria-label="Kwelq Store game
        <canvas class="game-field" aria-hidden="true" width="1080" height="640"></canvas>${slides}
      </div>
      <div class="inert-code" hidden>
-       <div class="term-title"><i></i><i></i><i></i>example.lua <span>Example only</span></div>
+       <div class="term-title"><i></i><i></i><i></i>categories.lua <span>Lua example</span></div>
        <pre aria-label="Lua example. Focus to pause and scroll manually." role="region" tabindex="0"><code>${example}</code></pre>
      </div>
    </div>
@@ -82,7 +82,7 @@ const hero=`<section class="classic-hero game-hero" aria-label="Kwelq Store game
 const directory=`<section id="games" tabindex="-1" class="wrap n3xdir-entry"><div><span class="n3-kicker">Game directory</span><h2>Browse by game</h2></div>
     <label class="n3-filter" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input aria-label="Filter games by game or category" type="search" placeholder="Find a game or category" maxlength="50" autocomplete="off"></label>
-    <div class="directory-feedback"><p role="status" class="n3-status">Category preview · 0 products</p>
+    <div class="directory-feedback"><p role="status" class="n3-status">All games · No products listed</p>
     <button type="button" hidden data-clear-filter>Clear filter</button>
     <a class="market-jump" href="/store">Explore catalogue ↗</a></div>
     <nav class="n3xdir-tabs" aria-label="Games">`+
@@ -103,7 +103,7 @@ const help=anchors(`<section class="wrap kq-checklist"><div class="n3-intro"><sp
         <p>See the <a href="/support/orders">order support guide</a>. Keep payment and account details private.</p></details>
       <a href="/support/">Visit support ↗</a>
     </div></section>${reviews({site:'store',subjects:Object.fromEntries(records.filter(r=>r.path.startsWith('/products/')).map(r=>[r.path,r.title]))})}</div>`);
-const summary='Preview game asset categories. No listings, downloads or purchases.';
+const summary='Browse game asset categories. No listings, downloads or purchases.';
 const home=article('Game assets and server tools',summary,hero+directory+help+closing('store'));
 const routes=new Map<string,Article>();
 const categories=[...sectionNames.keys()];
@@ -129,7 +129,7 @@ for(const [i,[id,[name,labels]]] of entries.entries()){
     }).join('');
     return article(name+' categories',summary,`<section class="wrap kq-categories"><a href="/#games">← All games</a>
     <div class="category-cover" data-game="${id}"><div><span class="n3-kicker">Kwelq Store / Game directory</span>
-    <h1>${esc(name)} categories</h1><p>Category preview only. No products are published and purchases are closed.</p></div>${terrain(i)}</div>
+    <h1>${esc(name)} categories</h1><p>No products are published and purchases are closed.</p></div>${terrain(i)}</div>
     <div class="kq-options">${options}</div>
     <nav class="game-help" aria-label="Server and order help">${link('/store','Catalogue ↗')}${link(url('docs','/compatibility'),'Check compatibility ↗')}${link(url('docs','/installation'),'Installation checklist ↗')}${link(url('support','/products'),'Product support ↗')}${link(url('support','/orders'),'Existing orders ↗')}</nav></section>`);
   }

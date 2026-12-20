@@ -95,7 +95,7 @@ function footer(id:Site){
       <div class="end-contact">${brand(id)}
         <span>Contact Kwelq</span><strong>support@kwelq.com</strong>
         <small>For support, privacy and content questions. Please omit sensitive details.</small></div>
-      ${group('Kwelq',[[url('agency'),'Agency'],[url('agency','/services'),'Services'],[url('agency','/about'),'About Kwelq'],[url('agency','/quote'),'Enquiry preview']])}
+      ${group('Kwelq',[[url('agency'),'Agency'],[url('agency','/services'),'Services'],[url('agency','/about'),'About Kwelq'],[url('agency','/quote'),'Project brief guide']])}
       ${group('Explore',[[url('store'),store.brand],[url('store','/#games'),'Game categories'],[url('docs'),'Documentation'],[url('agency','/blog'),'Agency articles']])}
       ${group('Get help',[[url('support'),'Support centre'],[url('agency','/contact'),'Agency support'],[url('support','/products'),'Kwelq Store help'],[url('support','/orders'),'Existing orders']])}
     </div>
@@ -111,7 +111,7 @@ export function layout(id:Site,path:string,p:Article) {
     <meta property="og:type" content="website"><meta property="og:url" content="${esc(url(id,path))}">`;
   const schema=path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
     .replaceAll('<','\\u003c'):'';
-  const cta = id==='agency'?link('/quote','Enquire ↗','button ink'):id==='support'?link('/contact','Get help ↗','button ink'):link(url('support'),'Support ↗','button ink');
+  const cta = id==='agency'?link('/quote','Brief guide ↗','button ink'):id==='support'?link('/contact','Get help ↗','button ink'):link(url('support'),'Support ↗','button ink');
   const links = menus[id].map(([href,label])=>{
     const active=path===href||path.startsWith(href+'/')||
       (id==='docs'&&href==='/'&&!['/products','/search','/404'].includes(path))||

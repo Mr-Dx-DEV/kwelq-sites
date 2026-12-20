@@ -14,7 +14,7 @@ const home=article(title,summary,library(`<div class="kq-library-intro"><span>Kw
   <h1>${title}</h1><p>${summary}</p>${finder()}<small>Use topic keywords only. Avoid personal details.</small></div>`)+
   `<div class="wrap doc-paths"><section><h2>Working on an app?</h2><p>Learn how to describe a failing AI feature or handle duplicate events in an automation.</p>
     ${link(url('agency','/blog'),'Read the engineering notes ↗')}</section>
-  <section><h2>Looking for a resource?</h2><p>Product guides and downloads are on hold. For an existing purchase, use your receipt and product support guidance.</p>
+  <section><h2>Looking for a resource?</h2><p>The Store has no published products or downloads. For an existing purchase, use your receipt and product support guidance.</p>
     ${link('/products','Product documentation →')} ${link(url('support','/products'),'Find Kwelq Store help ↗')}</section></div>`);
 const pages:Pages={};
 const terms:Record<string,string>={};
@@ -32,10 +32,10 @@ guides.forEach((row,i)=>{
     <nav aria-label="Server planning guides">${rail}</nav></details></aside>
     <div class="guide-content">${body}${guidance('docs')}</div></div>`);
 });
-pages['/products']=article('Product guides on hold','There are no published resources or downloads in this preview.',
+pages['/products']=article('Working with an existing resource','The Store has no published products or downloads.',
   `<article class="wrap kq-guide"><nav class="guide-crumb" aria-label="Breadcrumb">${link('/','All guides')} / <span aria-current="page">Products</span></nav>
-    <h1>Product guides on hold</h1><p>There are no published resources or downloads in this preview. Installation commands and product-specific requirements remain unavailable.</p>
-    <h2>Check an existing resource</h2><ol>
+    <h1>Working with an existing resource</h1><p>The Store has no published products or downloads. Installation commands and product-specific requirements remain unavailable.</p>
+    <h2>Check the version and dependencies</h2><ol>
       <li>Find the release and version on your original listing. Use the author’s instructions for that version.</li>
       <li>${link('/compatibility','Compare dependencies')} before changing a server. Pause if the framework or start order is undocumented.</li>
       <li>${link('/installation','Plan a test installation')} with a restore point. Record a failure in the ${link('/troubleshooting#worksheet','troubleshooting worksheet')}.</li>
