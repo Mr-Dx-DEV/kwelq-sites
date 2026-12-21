@@ -96,8 +96,8 @@ function footer(id:Site){
         <span>Contact Kwelq</span><strong>support@kwelq.com</strong>
         <small>For support, privacy and content questions. Please omit sensitive details.</small></div>
       ${group('Kwelq',[[url('agency'),'Agency'],[url('agency','/services'),'Services'],[url('agency','/about'),'About Kwelq'],[url('agency','/quote'),'Project brief guide']])}
-      ${group('Explore',[[url('store'),store.brand],[url('store','/#games'),'Game categories'],[url('docs'),'Documentation'],[url('agency','/blog'),'Agency articles']])}
-      ${group('Get help',[[url('support'),'Support centre'],[url('agency','/contact'),'Agency support'],[url('support','/products'),'Kwelq Store help'],[url('support','/orders'),'Existing orders']])}
+      ${group('Explore',[['https://requests.kwelq.com/order','Request an order'],[url('store'),store.brand],[url('store','/#games'),'Game categories'],[url('docs'),'Documentation'],[url('agency','/blog'),'Agency articles']])}
+      ${group('Get help',[['https://requests.kwelq.com/ticket','Open a ticket'],[url('support'),'Support centre'],[url('agency','/contact'),'Agency support'],[url('support','/products'),'Kwelq Store help'],[url('support','/orders'),'Existing orders']])}
     </div>
     <div class="fine"><span>${id==='store'?'Kwelq Store · Independent of Rockstar Games and Cfx.re.':'Kwelq'}</span>
       ${link(url('agency','/privacy'),'Privacy')}${link(url('agency','/legal'),'Legal')}${link(url('agency','/terms'),'Terms')}${link(url('agency','/contact'),'Contact')}<a href="#main">Back to top ↑</a></div>

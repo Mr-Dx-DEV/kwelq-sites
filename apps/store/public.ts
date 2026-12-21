@@ -74,9 +74,9 @@ const hero=`<section class="kq-spotlight" aria-label="Kwelq Store game resources
   <p>Explore maps, scripts and server tools across ${entries.length} games, from FiveM to Factorio.</p>
   <div class="kq-links">
     <a class="kq-primary" href="#games">Browse games <span>${glyph('M12 4v16M5 13l7 7 7-7')}</span></a>
-    <a href="#questions">${glyph('M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18zM10 10a2 2 0 1 1 3 1.7Q12 12.3 12 13.5M12 16h.01')}How it works</a>
+    <a href="https://requests.kwelq.com/order">${glyph('M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18zM10 10a2 2 0 1 1 3 1.7Q12 12.3 12 13.5M12 16h.01')}Request order</a>
   </div>
-  <small>${glyph('M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5zM12 14v2')}No products are listed. Purchases are closed.</small>
+  <small>${glyph('M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5zM12 14v2')}Requests only. No payment required.</small>
  </div>
  <div aria-label="Game categories and Lua example" role="region" class="kq-carousel">
    <div class="kq-deck">

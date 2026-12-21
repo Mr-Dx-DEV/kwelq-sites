@@ -428,3 +428,89 @@
     document.addEventListener('visibilitychange',stop);
   }
 })();
+
+// Only send known page paths. Never send searches, fragments, cookies or visitor IDs.
+(() => {
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||window.top!==window.self)return;
+  const routes={
+  "kwelq.com": [
+    "/",
+    "/services",
+    "/services/ai",
+    "/services/web",
+    "/services/cloud",
+    "/services/automation",
+    "/services/games",
+    "/services/consulting",
+    "/about",
+    "/portfolio",
+    "/blog",
+    "/blog/repair-brief",
+    "/blog/workflows",
+    "/quote",
+    "/contact",
+    "/privacy",
+    "/legal",
+    "/terms"
+  ],
+  "store.kwelq.com": [
+    "/",
+    "/store",
+    "/free/fivem",
+    "/games/fivem",
+    "/c/scripts",
+    "/c/props",
+    "/c/vehicles",
+    "/c/mlos-maps",
+    "/c/clothing",
+    "/c/server-packs",
+    "/c/free-assets",
+    "/free/redm",
+    "/games/redm",
+    "/games/redm/scripts",
+    "/games/redm/props",
+    "/games/redm/vehicles",
+    "/games/redm/mlos-maps",
+    "/games/redm/clothing",
+    "/games/redm/server-packs",
+    "/games/redm/free-assets",
+    "/free/minecraft",
+    "/games/minecraft",
+    "/free/terraria",
+    "/games/terraria",
+    "/free/valheim",
+    "/games/valheim",
+    "/free/luanti",
+    "/games/luanti",
+    "/free/rust",
+    "/games/rust",
+    "/free/ark",
+    "/games/ark",
+    "/free/factorio",
+    "/games/factorio"
+  ],
+  "docs.kwelq.com": [
+    "/",
+    "/installation",
+    "/compatibility",
+    "/configuration",
+    "/troubleshooting",
+    "/versions",
+    "/products"
+  ],
+  "support.kwelq.com": [
+    "/",
+    "/products",
+    "/orders",
+    "/delivery",
+    "/refunds",
+    "/agency",
+    "/contact",
+    "/knowledge",
+    "/faq"
+  ]
+};
+  if(!Object.hasOwn(routes,location.hostname)||!routes[location.hostname].includes(location.pathname))return;
+  fetch('https://requests.kwelq.com/count',{method:'POST',referrerPolicy:'no-referrer',credentials:'omit',
+    headers:{'Content-Type':'text/plain'},body:location.pathname,keepalive:true,redirect:'error'}).catch(()=>{});
+})();

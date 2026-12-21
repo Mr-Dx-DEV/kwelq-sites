@@ -15,7 +15,7 @@ type Extension = {
 const query=z.strictObject({q:z.string().trim().min(1).max(80)});
 export const headers={
   'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow',
-  'Content-Security-Policy':"default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+  'Content-Security-Policy':"default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; connect-src https://requests.kwelq.com/count; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
   'Permissions-Policy':'microphone=(), camera=(), geolocation=()',
 };
