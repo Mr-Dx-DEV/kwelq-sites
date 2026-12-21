@@ -10,7 +10,7 @@ const options=`<nav class="wrap help-routes" aria-label="Choose support">
   <a href="${url('docs','/troubleshooting')}">${icon('book')}<span><strong>Troubleshooting</strong><small>Work through the server checklist</small></span>${icon('arrow')}</a>
 </nav>`;
 const topics:Pages={
-  '/products':article('Kwelq Store product help','The Store has no published products or downloads.',
+  '/products':article('Kwelq Store product help','Try the free server planning tools or request a custom resource.',
     '<h2>Check the resource first</h2><p>Match the resource version, framework and dependencies to the original documentation. Reproduce crashes in a test copy and note the first error without personal data.</p>'+
     buttons(link(url('docs','/products'),'Resource guidance ↗'),link('/contact#support-note','Prepare a support note →'))+
     buttons(link(url('docs','/troubleshooting'),'Troubleshooting checklist →'),link(url('store','/#games'),'Browse game categories ↗'))+
@@ -24,22 +24,22 @@ const topics:Pages={
   '/agency':article('Agency enquiries','Plan a new brief or follow up on existing work.',
     '<h2>Already working with us?</h2><p>Reply in your original project thread. Include the last step that worked, what happened next and what you expected. Leave out private links and credentials.</p>'+
     buttons(link('/contact#support-note','Prepare a project support note →'),link(url('agency','/contact#meeting'),'Meeting guidance ↗'))+
-    '<h2>Starting a project?</h2><p>New enquiries are closed. The brief guide helps you organise project notes in your browser.</p>'+
-    buttons(link(url('agency','/quote'),'Project brief guide ↗','button'),link(url('agency','/contact'),'Agency support ↗'))+
+    '<h2>Starting a project?</h2><p>Send a project enquiry or suggest a meeting time. The brief guide helps you organise your notes.</p>'+
+    buttons(link('https://requests.kwelq.com/enquiry','Send a project enquiry ↗','button'),link(url('agency','/contact'),'Agency support ↗'))+
     '<nav class="kq-help-links" aria-label="Related help">'+link(url('agency','/services'),'Explore services ↗')+link('/orders','Kwelq Store order help →')+'</nav>','code'),
   '/contact':article('Contact options','Reach Tebex about a purchase or prepare a local support note.',
-    buttons(link('https://requests.kwelq.com/ticket','Open a support ticket','button'),link('/agency','Agency enquiries →'),link('/products','Kwelq Store product help →'))+
-    '<p>Use the original project or creator thread for existing work. For website support, privacy or content questions, email <strong>support@kwelq.com</strong>. Use the ticket form above to submit a request. This site cannot verify an identity, retrieve account data or process orders.</p>'+tebex+
+    buttons(link('https://requests.kwelq.com/ticket','Open a support ticket','button'),link('https://requests.kwelq.com/case','Check a request ↗'),link('/agency','Agency enquiries →'),link('/products','Kwelq Store product help →'))+
+    '<p>Use the original project or creator thread for existing work. For website support, privacy or content questions, email <strong>support@kwelq.com</strong>. The note editor below is a local draft. Use the ticket form above to submit a request. Ask for a private code using the same email to check updates. This site cannot verify an identity, retrieve account data or process orders.</p>'+tebex+
     draft('Support note',['Setup','Compatibility','Delivery','Previous project','Other']).replace('<form ','<form id="support-note" '),'support')
 };
 const pages:Pages={...topics,
   '/knowledge':article('Knowledge base','Find a guide by topic.',search('Search help articles')+cards(topics)+buttons(link('/faq','Frequently asked questions →'))),
   '/faq':article('Frequently asked questions','Answers about products, purchases and support.',
-    search('Search help articles')+[['Can I buy a package here?','No. Purchases are closed. Listings and downloads are closed.','/products'],
+    search('Search help articles')+[['Can I buy a package here?','No. You can request a resource or use the free browser tools. Checkout is disabled.','/products'],
       ['Where is my receipt?','Check the mailbox used for checkout, including spam. Follow the Tebex help route for missing receipts.','/orders'],
       ['Can I request a refund here?','There is no refund form here. Start with the original receipt or provider.','/refunds'],
       ['What should I do if a resource crashes?','Reproduce the issue on a private test server. Record framework and resource versions, exact steps and the first error with private details removed.','/products'],
-      ['Can I book an Agency meeting?','Bookings are closed. This site cannot schedule a call.','/agency'],
+      ['Can I book an Agency meeting?','Suggest a time and time zone in a project enquiry. Check your private case for confirmation.','/agency'],
       ['How do I follow up on a project?','Use your original project thread. Include the last successful step and the result you expected. Keep private details out of public channels.','/agency'],
       ['How do I open a ticket?','Choose Open a support ticket on the contact page. The note editor is for local drafts only.','/contact']]
       .map(([q,a,path])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+link(path!,'Read more →')+'</details>').join(''))
@@ -64,7 +64,7 @@ const conversation=`<svg aria-hidden="true" class="conversation" viewBox="0 0 42
 export default site('support',article('Customer support','Help with existing purchases, projects and resources.',
   `<section class="tint">${landscape}<div class="wrap help"><div><span class="overline">Kwelq support</span>
     <h1>What can we<br>help you <em>with?</em></h1>${search('Search help articles')}
-    <div class="popular">Quick links ${link('https://requests.kwelq.com/ticket','Open a ticket')}${link(url('agency','/quote'),'Project brief guide ↗')}${link('/orders','Find a receipt')}${link('/refunds','Refunds')}${link('/faq','FAQ')}</div></div>${conversation}</div></section>`+options+
+    <div class="popular">Quick links ${link('https://requests.kwelq.com/case','Check a request')}${link(url('agency','/quote'),'Project brief guide ↗')}${link('/orders','Find a receipt')}${link('/refunds','Refunds')}${link('/faq','FAQ')}</div></div>${conversation}</div></section>`+options+
   `<div class="wrap paths" data-switch="0"><div class="topic-menu"><h2>Choose a topic</h2>
     ${switcher('Support topics',['Orders & delivery','Products & services'])}
     ${link('/knowledge','View all help articles ↗')}</div>

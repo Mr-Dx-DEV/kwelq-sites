@@ -1,7 +1,7 @@
 import { guides, guideArticle, guideTerms, directory } from '../../kwelq-visual/guides.mjs';
 import { escapeHtml as esc } from '../escape';
 import { site } from '../site';
-import { article, guidance, icon, link, url, type Pages } from '../ui';
+import { article, icon, link, url, type Pages } from '../ui';
 
 const index=directory().replaceAll('href="/docs/','href="/');
 const library=(body:string)=>'<div class="wrap kq-library">'+body+index+'</div>';
@@ -14,8 +14,8 @@ const home=article(title,summary,library(`<div class="kq-library-intro"><span>Kw
   <h1>${title}</h1><p>${summary}</p>${finder()}<small>Use topic keywords only. Avoid personal details.</small></div>`)+
   `<div class="wrap doc-paths"><section><h2>Working on an app?</h2><p>Learn how to describe a failing AI feature or handle duplicate events in an automation.</p>
     ${link(url('agency','/blog'),'Read the engineering notes ↗')}</section>
-  <section><h2>Looking for a resource?</h2><p>The Store has no published products or downloads. For an existing purchase, use your receipt and product support guidance.</p>
-    ${link('/products','Product documentation →')} ${link(url('support','/products'),'Find Kwelq Store help ↗')}</section></div>`);
+  <section><h2>Looking for a resource?</h2><p>Use the two free planning tools without an installation. For an existing purchase, use your receipt and product support guidance.</p>
+    ${link('/products','Free tools and setup →')} ${link(url('support','/products'),'Find Kwelq Store help ↗')}</section></div>`);
 const pages:Pages={};
 const terms:Record<string,string>={};
 guides.forEach((row,i)=>{
@@ -30,18 +30,18 @@ guides.forEach((row,i)=>{
   pages['/'+slug]=article(name,description,`<div class="wrap guide-layout">
     <aside>${finder()}<details class="guide-toggle"><summary>Guide navigation</summary>
     <nav aria-label="Server planning guides">${rail}</nav></details></aside>
-    <div class="guide-content">${body}${guidance('docs')}</div></div>`);
+    <div class="guide-content">${body}</div></div>`);
 });
-pages['/products']=article('Working with an existing resource','The Store has no published products or downloads.',
+pages['/products']=article('Working with an existing resource','Use the two free planning tools without an installation.',
   `<article class="wrap kq-guide"><nav class="guide-crumb" aria-label="Breadcrumb">${link('/','All guides')} / <span aria-current="page">Products</span></nav>
-    <h1>Working with an existing resource</h1><p>The Store has no published products or downloads. Installation commands and product-specific requirements remain unavailable.</p>
-    <h2>Check the version and dependencies</h2><ol>
+    <h1>Working with an existing resource</h1><p>Use the two free planning tools without an installation. Installation commands and product-specific requirements remain unavailable.</p>
+    <h2>Try the resource load planner</h2><p>Open the <a href="https://store.kwelq.com/tools/load-order">load-order planner</a> in a modern browser. Use the sample first. A line such as <code>garage: core, maps</code> means both core and maps must load before garage. Give each resource its own line. A missing name or a cycle must be fixed before the planner can produce an order.</p><h2>Run a release checklist</h2><p>Open the <a href="https://store.kwelq.com/tools/launch-checklist">launch checklist</a> on desktop or mobile. Check each item only after testing it. Export the text report before leaving. Refreshing clears the working copy.</p><h2>Check the version and dependencies</h2><ol>
       <li>Find the release and version on your original listing. Use the author’s instructions for that version.</li>
       <li>${link('/compatibility','Compare dependencies')} before changing a server. Pause if the framework or start order is undocumented.</li>
       <li>${link('/installation','Plan a test installation')} with a restore point. Record a failure in the ${link('/troubleshooting#worksheet','troubleshooting worksheet')}.</li>
     </ol>
     <nav class="guide-jumps" aria-label="Help options">${link(url('support','/products'),'Product assistance ↗')}${link(url('support','/orders'),'Existing order help ↗')}</nav></article>`);
-terms['/products']='product resource release dependencies downloads manual instructions order purchase';
+terms['/products']='load order resources dependency planner checklist tools release export product resource release dependencies downloads manual instructions order purchase';
 export default site('docs',home,pages,{
   paths:[],searchText:path=>terms[path]??'',async render(){return null},
   search(term,hits){

@@ -45,15 +45,38 @@ for (const id of ids) {
   const urls = [...(await map.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(m => m[1].replaceAll('&amp;', '&'));
   assert(urls.includes(origin + '/'));
+  const key=id.slice(6);
+  assert.equal(urls.length, {agency:16,store:4,docs:7,support:8}[key]);
+  const campaign=await run('/?utm_source=test&utm_campaign=launch&gclid=abc');
+  assert.equal(campaign.status,302);
+  assert.equal(campaign.headers.get('location'),origin+'/');
+  assert.match(await (await run('/robots.txt')).text(),/Allow: \/\nDisallow: \/admin/);
+  const excluded={agency:'/quote',store:'/games/fivem',docs:'/search?q=install',support:'/contact'}[key];
+  assert(!urls.includes(origin+excluded));
+  const page=await run(excluded);
+  assert.equal(page.status,200);
+  assert.match(page.headers.get('x-robots-tag'),/noindex/);
+  if(key==='store'){
+    const redirect=await run('/free/fivem');
+    assert.equal(redirect.status,301);
+    assert.equal(new URL(redirect.headers.get('location'),origin).pathname,'/games/fivem');
+    assert(urls.includes(origin+'/tools/load-order'));
+  }
+  if(key==='docs'||key==='support'){
+    const search=await run('/search?q=setup&utm_medium=link');
+    assert.equal(search.headers.get('location'),origin+'/search?q=setup');
+  }
   for (const url of urls) {
     assert.equal(new URL(url).origin, origin);
     const response = await run(url);
     assert.equal(response.status, 200, url);
-    assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    assert.equal(response.headers.get('x-robots-tag'), 'index, follow');
     assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     const html = await response.text();
     assert.match(html, /<title>/i);
+    assert(html.includes('name="robots" content="index,follow"'));
+    if(url===origin+'/')assert(html.includes('data-reviews'));
     assert(!/type=["']password|action=["']https?:|checkout\.stripe\.com|buy\.tebex\.io/i.test(html), url);
   }
   console.log(id, urls.length, 'pages and', names.length, 'assets verified');

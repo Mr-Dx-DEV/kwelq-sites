@@ -28,6 +28,15 @@ const projects=[
     ['Trace server load','Find which resource slows the response.'],
     ['Retest in game','Repeat the action under the same load.']
   ]],
+  ['Database','database',[
+    ['Map tables','List tables and dependencies.'],['Rehearse','Restore a copy and run the change.'],['Compare','Compare row counts and key reports.']
+  ]],
+  ['Security','security',[
+    ['Inventory','List systems and roles.'],['Review access','Check privileges against responsibilities.'],['Verify','Record the decisions and retest controls.']
+  ]],
+  ['Maintenance','maintenance',[
+    ['Baseline','Record the current health checks.'],['Update','Test the update on a copy.'],['Monitor','Check the same measures after release.']
+  ]],
   ['Consulting','consulting',[
     ['Define the issue','Identify the step where a task fails.'],
     ['Compare options','Weigh the risks of each proposed fix.'],

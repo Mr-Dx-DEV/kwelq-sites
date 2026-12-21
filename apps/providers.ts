@@ -50,6 +50,9 @@ export const serviceRoutes = {
   cloud:{provider:'unavailable',intended:'stripe'},
   automation:{provider:'unavailable',intended:'stripe'},
   games:{provider:'unavailable',intended:'scope-review'},
+  database:{provider:'unavailable',intended:'scope-review'},
+  security:{provider:'unavailable',intended:'scope-review'},
+  maintenance:{provider:'unavailable',intended:'scope-review'},
   consulting:{provider:'unavailable',intended:'stripe'},
 } as const;
 export const freeRoutes = {

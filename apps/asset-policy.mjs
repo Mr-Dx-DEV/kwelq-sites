@@ -57,11 +57,11 @@ export function assets(id){
       const store=scope.includes('store'), agency=scope.includes('agency');
       const visual='kwelq-visual/';
       const extras=name==='site.js' ? [
-        ...(agency?['apps/agency/theme.js']:[]),
+        'apps/updates.js',...(agency?['apps/agency/theme.js']:[]),
         ...(agency||store?[visual+'motion.js']:[]),
-        ...(store?[visual+'game-filter.js','apps/store/showcase.js','apps/store/catalogue.js']:[])
+        ...(store?[visual+'game-filter.js','apps/store/showcase.js','apps/store/catalogue.js','apps/store/tools.js']:[])
       ] : [
-        ...scope.map(site=>'apps/'+site+'/theme.css'),
+        ...scope.map(site=>'apps/'+site+'/theme.css'),'apps/updates.css',
         ...(store?['kwelq-classic/classic.css']:[]),
         ...(agency||store?[visual+'site.css',visual+'details.css']:[]),
         visual+'identity.css',

@@ -2,7 +2,7 @@ import {publicMedia} from './public-media.mjs';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { escapeHtml as esc } from './escape';
-import { article, cards, favicon, layout, link, plans, prose, search, url, type Article, type Site, type Pages } from './ui';
+import { discoverable, article, cards, favicon, layout, link, plans, prose, search, url, type Article, type Site, type Pages } from './ui';
 import { agencyRedirect } from './hosts.mjs';
 
 export type Bindings = {ASSETS:{fetch(request:Request):Promise<Response>}};
@@ -15,13 +15,13 @@ type Extension = {
 const query=z.strictObject({q:z.string().trim().min(1).max(80)});
 export const headers={
   'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow',
-  'Content-Security-Policy':"default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; connect-src https://requests.kwelq.com/count; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+  'Content-Security-Policy':"default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; connect-src https://requests.kwelq.com/count https://requests.kwelq.com/public/ https://requests.kwelq.com/helpful; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
   'Permissions-Policy':'microphone=(), camera=(), geolocation=()',
 };
 export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
   const app = new Hono<{Bindings:Bindings}>();
-  const sitemap=['/',...Object.keys(pages),...extra?.paths??[]].map(path=>'<url><loc>'+esc(url(id,path))+'</loc></url>').join('');
+  const sitemap=['/',...Object.keys(pages),...extra?.paths??[]].filter(path=>discoverable(id,path)).map(path=>'<url><loc>'+esc(url(id,path))+'</loc></url>').join('');
   app.onError((_,c)=>c.text('Page unavailable',503,headers));
   app.all('*',async c=>{
     for(const [k,v] of Object.entries(headers)) c.header(k,v);
@@ -32,9 +32,21 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
     const alias=id==='agency' && agencyRedirect(req.url,req.method);
     if(alias) return c.redirect(alias.location,301);
     if(u.origin!==plans[id].origin) return c.text('Unknown host',404);
+    if(u.search.length>1500)return c.text('Invalid query',400);
+    // Clean known campaign decorations on safe navigation only. Keep search and catalogue filters.
+    const tags=[...u.searchParams.keys()].filter(k=>/^(?:utm_(?:source|medium|campaign|term|content|id)|gclid|fbclid|msclkid)$/.test(k));
+    if(tags.length){
+      for(const tag of tags)u.searchParams.delete(tag);
+      return c.redirect(u.toString(),302);
+    }
+    const renderPage=(p:Article)=>{
+      const index=discoverable(id,path)&&!u.search;
+      if(index)c.header('X-Robots-Tag','index, follow');
+      return c.html(layout(id,path,p,index));
+    };
     if(path==='/index.html') return c.redirect('/',301);
     if(path==='/favicon.svg') return c.body(favicon(id),200,{'Content-Type':'image/svg+xml'});
-    if(path==='/robots.txt') return c.text('User-agent: *\nDisallow: /\n');
+    if(path==='/robots.txt') return c.text('User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: '+url(id,'/sitemap.xml')+'\n');
     if(path==='/sitemap.xml') return c.body('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+sitemap+'</urlset>',200,{'Content-Type':'application/xml'});
     if(publicMedia[id].some(file=>'/'+file===path)||['/site.css','/site.js','/appearance.js'].includes(path)) {
       const asset=await c.env.ASSETS.fetch(new Request(url(id,path)));
@@ -61,10 +73,10 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
     const page=Object.hasOwn(pages,path)?pages[path]:undefined;
     if(path==='/' || page) {
       if(u.search) return c.text('Invalid query',400);
-      if(!page)return c.html(layout(id,path,home));
+      if(!page)return renderPage(home);
       const custom=id==='docs'||(id==='agency'&&path==='/contact');
       const label={agency:'Kwelq',store:'Kwelq Store',docs:'Documentation',support:'Support'}[id];
-      return c.html(layout(id,path,custom?page:{...page,body:prose(label,page)}));
+      return renderPage(custom?page:{...page,body:prose(label,page)});
     }
     const result=await extra?.render(req,c.env);
     if(result instanceof Response) {
@@ -72,7 +84,7 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
       for(const [k,v] of Object.entries(headers)) copy.set(k,v);
       return new Response(result.body,{status:result.status,headers:copy});
     }
-    if(result) return c.html(layout(id,path,result));
+    if(result) return renderPage(result);
     return c.html(layout(id,'/404',article('Page unavailable','Page unavailable','<div class="wrap copy"><h1>Page unavailable</h1>'+link('/','Back home →','button')+'</div>')),404);
   });
   return app;

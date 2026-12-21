@@ -451,12 +451,14 @@
     "/contact",
     "/privacy",
     "/legal",
-    "/terms"
+    "/terms",
+    "/services/database",
+    "/services/security",
+    "/services/maintenance"
   ],
   "store.kwelq.com": [
     "/",
     "/store",
-    "/free/fivem",
     "/games/fivem",
     "/c/scripts",
     "/c/props",
@@ -465,7 +467,6 @@
     "/c/clothing",
     "/c/server-packs",
     "/c/free-assets",
-    "/free/redm",
     "/games/redm",
     "/games/redm/scripts",
     "/games/redm/props",
@@ -474,20 +475,15 @@
     "/games/redm/clothing",
     "/games/redm/server-packs",
     "/games/redm/free-assets",
-    "/free/minecraft",
     "/games/minecraft",
-    "/free/terraria",
     "/games/terraria",
-    "/free/valheim",
     "/games/valheim",
-    "/free/luanti",
     "/games/luanti",
-    "/free/rust",
     "/games/rust",
-    "/free/ark",
     "/games/ark",
-    "/free/factorio",
-    "/games/factorio"
+    "/games/factorio",
+    "/tools/load-order",
+    "/tools/launch-checklist"
   ],
   "docs.kwelq.com": [
     "/",

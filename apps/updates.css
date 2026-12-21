@@ -1,0 +1,47 @@
+.kq-tools,.kq-planner,.kq-feed,.kq-feedback,.kq-vote{padding-block:clamp(36px,6vw,88px);color:var(--ink);overflow-wrap:anywhere}
+main :is(.kq-feedback,.kq-feed,.tool-actions,.kq-cards article)[hidden]{display:none}
+.tool-head,.tool-actions,.kq-vote{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.tool-head{margin-bottom:24px}
+.tool-actions,.kq-vote{justify-content:flex-start}
+main :is(.kq-feed,.kq-feedback,.kq-tools) h2{font-size:clamp(28px,3.6vw,46px);line-height:1.1;letter-spacing:-.045em;margin:.25em 0}
+.tool-grid,.kq-cards,.kq-studies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.kq-cards,.kq-studies{grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));margin-block:24px}
+:is(.kq-cards,.tool-grid,.kq-studies)>article,.tool-panel,.tool-compare{border:1px solid var(--line);color:var(--ink);background:var(--surface);border-radius:20px;padding:clamp(18px,2.6vw,36px);min-width:0;overflow:hidden}
+.tool-grid>article{padding:0}
+.tool-grid>article>div+div{padding:clamp(20px,3vw,36px)}
+main :is(.kq-tools,.kq-planner,.kq-cards,.kq-studies) :is(p,blockquote){font-size:1rem;line-height:1.65;color:var(--muted);margin:12px 0 22px;white-space:pre-line}
+main :is(.kq-tools,.kq-cards,.kq-studies) :is(h3,h2:not(.tool-head h2)){font-size:clamp(22px,2.2vw,30px);margin:12px 0;line-height:1.15;letter-spacing:-.03em}
+:is(.kq-tools,.kq-cards,.kq-studies) small{color:var(--accent);font-size:.82rem;letter-spacing:.06em;font-weight:700}
+:is(.kq-tools,.kq-planner,.kq-cards,.kq-studies) a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.tool-art{background:linear-gradient(125deg,#081130,#19377e);min-height:150px;display:flex;align-items:center;justify-content:center;color:#b9eaff;gap:20px;position:relative;isolation:isolate;font:600 clamp(12px,1.2vw,16px) monospace}
+.tool-art:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#7ea3fa55 1px,transparent 1.5px) 0 0/14px 14px;mask-image:linear-gradient(135deg,#000,transparent,#000)}
+.tool-grid>article+article .tool-art{background:linear-gradient(125deg,#11143a,#542779);color:#f5cfff}
+main .tool-art svg{width:48px;height:48px;color:inherit}
+main :is(.tool-actions,.tool-grid,.kq-vote,.tool-panel) button{font:inherit;font-weight:600;font-size:.94rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+main .tool-grid button{margin-left:12px}
+main :is(.tool-actions,.tool-grid,.kq-vote,.tool-panel) button:is(:hover,[aria-pressed=true]),main .tool-panel #compute{background:var(--ink);color:var(--bg)}
+main :is(.tool-panel,.kq-vote) button:disabled{opacity:.6;cursor:default}
+.tool-compare,.tool-panel{margin-block:22px}
+:is(.tool-compare,.kq-cards) summary{cursor:pointer;font-weight:700;padding-block:8px}
+main .kq-planner{max-width:860px}
+main .kq-planner h1{font-size:clamp(34px,6vw,66px);letter-spacing:-.05em;line-height:1.04;margin:30px 0 16px}
+.tool-panel textarea,.kq-feed input{display:block;margin-block:16px;max-width:100%;width:100%;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.tool-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--bg);border-radius:10px;line-height:1.6}
+.tool-panel label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.tool-panel fieldset{min-width:0;padding:0;border:none}
+.tool-panel legend{font-weight:bold;margin-bottom:16px}
+.tool-panel input{width:20px;height:20px;flex-shrink:0;accent-color:var(--solid)}
+.tool-panel progress{width:100%;accent-color:var(--solid);margin-top:18px}
+.kq-cards img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:20px}
+.kq-cards details{margin:0 0 20px}
+.kq-cards details strong{display:block;margin-top:12px}
+@media(max-width:820px){.tool-grid,.kq-feedback .kq-cards{grid-template-columns:1fr}.kq-vote strong{width:100%}.tool-art{gap:10px}.tool-actions{gap:8px}}
+@media(prefers-reduced-motion:no-preference){
+ .tool-grid article,.tool-art svg{transition:transform .32s ease}
+ .tool-grid article:hover{transform:translateY(-4px)}
+ .tool-grid article:hover svg{transform:scale(1.12) rotate(-6deg)}
+ .tool-grid article:is(:hover,:focus-within) .tool-art:before{animation:kqDots 2s linear infinite}
+ .kq-feedback .kq-cards article{animation:kqShow .45s ease both}
+ @keyframes kqDots{to{background-position:28px -14px}}
+ @keyframes kqShow{from{opacity:0;transform:translateX(10px)}}
+}
