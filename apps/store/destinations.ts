@@ -112,7 +112,7 @@ export function renderGame(route:Destination,p:Filters,art:string){
  }).join('')}</div></section>`;
  const support=`<section><h2>${name} support</h2><p>Already working with us? Continue your case or open a separate ticket. Keep your access code private.</p><div class="gw-cards">${Object.entries(g.support).map(([k,t])=>`<article><h3>${t}</h3>${g.help?ask('support',k,'Open ticket'):link('https://support.kwelq.com/contact','Contact options')}</article>`).join('')}</div></section>`;
  const tools=`<section><h2>Server tools</h2><div class="gw-row">${link('/tools/launch-checklist','Launch checklist →')}${link('/tools/load-order','Resource load planner →')}</div></section>`;
- const tips=`<section><h2>${name} guides</h2><p>${esc(g.intro)}</p><div class="gw-cards">${g.guides.map(k=>link('https://docs.kwelq.com/'+k+'#from-'+id,guides[k]!+' ↗')).join('')}</div></section>`;
+ const tips=`<section><h2>${name} guides</h2><p>${esc(g.intro)}</p><div class="gw-cards">${g.guides.map(k=>link('https://docs.kwelq.com/'+k+'#from-'+id+setup,guides[k]!+' ↗')).join('')}</div></section>`;
  const track=`<section><h2>Track a request</h2><p>Use the private access code supplied for your case. If you only have a reference, include it in a support request. Never share your access code.</p>${link('https://requests.kwelq.com/case','Open my case ↗','gw-action')}</section>`;
  const filtered=Object.keys(p).some(k=>k!=='game'&&k!=='framework');
  const content:Record<string,string>={'':(filtered?catalogue:services)+tools,store:catalogue,services,servers:services,free:catalogue+tools,guides:tips+tools,support:support+track,status:track+support};

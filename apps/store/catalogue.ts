@@ -4,6 +4,7 @@ import {games} from '../../kwelq-visual/categories.mjs';
 import {terrain} from '../../kwelq-visual/terrain.mjs';
 import {article,icon,link,url,type Icon} from '../ui';
 import {records,type RecordView} from './records';
+import registry from './games.json';
 
 export const entries=Object.entries(games) as [string,[string,string[]]][];
 export const sectionNames=new Map([
@@ -12,7 +13,7 @@ export const sectionNames=new Map([
 ]);
 export const categoryKey=(label:string)=>[...sectionNames].find(([,name])=>name===label)?.[0]??label.toLowerCase().replaceAll(' ','-');
 const kinds=[...new Set(entries.flatMap(([, [,labels]])=>labels))];
-const topics=new Map(kinds.map(name=>[categoryKey(name),name] as const));
+export const topics=new Map(kinds.map(name=>[categoryKey(name),name] as const));
 const icons:Record<string,Icon>={Maps:'map',Scripts:'code',Clothing:'shirt',Outfits:'shirt',Vehicles:'vehicle','Free items':'gift','Server tools':'server',Blueprints:'nodes',Worlds:'cloud'};
 const frameworks=new Map([['qbcore','QBCore'],['qbox','Qbox'],['esx','ESX'],['standalone','Standalone'],['vorp','VORP'],['rsg','RSG']]);
 const term=z.string().trim().max(100).optional();
@@ -40,11 +41,15 @@ function tools(p:Filters){
   if(review){sorts.set('low','Price low to high');sorts.set('high','Price high to low');}
   const cost=(key:'min'|'max',label:string)=>`<label>${label} USD<input name="${key}" type="number" min="0" max="999999.99" step="0.01" inputmode="decimal" value="${p[key]??''}"></label>`;
   const options=new Map(topics);
+  const compatible=!review&&p.framework&&p.framework!=='all'
+    ? Object.values(registry).filter(g=>g.frameworks.some(f=>f.toLowerCase().replaceAll(' ','-')===p.framework)).map(g=>g.id)
+    : [];
   if(review||p.category&&sectionNames.has(p.category))for(const [id,name] of sectionNames)options.set(id,name);
   return `<form class="market-tools" role="search" method="get" action="/store" autocomplete="off">
     <label class="market-query">${icon('search')}<input aria-label="Search catalogue" placeholder="${review?'Search resources':'Search the directory'}" name="q" type="search" maxlength="100" value="${esc(p.q??'')}"><kbd aria-hidden="true">/</kbd></label>
     <button class="market-toggle" type="button" aria-expanded="false" hidden>Filters &amp; sort</button>
     ${select('game','Game',choices('All games',new Map(entries.map(([id,[name]])=>[id,name]))),p.game)}
+    ${compatible.length?'<input type="hidden" name="framework" value="'+p.framework+'" data-games="'+compatible.join(' ')+'" disabled>':''}
     ${select('category','Category',choices('All categories',options),p.category)}
     ${select('sort','Sort by',sorts,p.sort)}
     ${review?`<div class="market-extras">

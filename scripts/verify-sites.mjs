@@ -59,6 +59,7 @@ for (const id of ids) {
   const run = (path, method = 'GET') =>
     app.fetch(new Request(new URL(path, origin), {method}), {}, {});
   assert.equal((await run('https://' + id + '.pages.dev/')).status, 404);
+  assert.equal((await run('https://preview.' + id + '.pages.dev/site.css')).status, 404);
   assert.equal((await run('/admin')).status, 404);
   assert.equal((await run('/', 'POST')).status, 405);
   const asset = new Request(origin+'/site.css');
@@ -69,6 +70,17 @@ for (const id of ids) {
   assert(changed.length > 0);
   changed[0] ^= 1;
   assert.equal((await serve(changed)).status,503);
+  // Simulate switching back to the closed Worker while the previous assets still exist.
+  // This only verifies routing in the package. Hosted rollback needs its own rehearsal.
+  for(const path of ['/','/sitemap.xml','/robots.txt','/admin',...names.map(name=>'/'+name)]){
+    const response=await closed.fetch(new Request(origin+path),{
+      ASSETS:{fetch:()=>assert.fail('Closed Worker accessed an old asset')}
+    },{});
+    assert.equal(response.status,503,path);
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    assert.equal(response.headers.get('x-robots-tag'),'noindex, nofollow');
+    assert.equal(await response.text(),'');
+  }
   const map = await run('/sitemap.xml');
   assert.equal(map.status, 200);
   const urls = [...(await map.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]

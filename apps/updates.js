@@ -129,23 +129,31 @@
  }
  const endpoint=api+'/public/'+site;
  if(game){
-   // A restored page needs a fresh decision. Ignore late responses from its previous visit.
-   let pending;
+   // Keep a feed decision for at most one minute, only while this page is visible.
+   let pending,timer;
+   function revoke(){
+     clearTimeout(timer);
+     pending?.abort();
+     for(const a of game.querySelectorAll('a[data-request]')){
+       a.removeAttribute('href');
+       a.setAttribute('aria-disabled','true');
+       a.querySelector('span').textContent=' · unavailable';
+     }
+   }
    function refresh(){
+     revoke();
+     if(document.hidden)return;
+     timer=setTimeout(refresh,60000);
      const controller=pending=new AbortController();
      fetch(endpoint,{...options,cache:'no-store',signal:controller.signal})
        .then(r=>r.ok?r.json():null)
        .then(data=>{if(data&&!controller.signal.aborted)display(data)})
        .catch(()=>{});
    }
-   window.addEventListener('pagehide',()=>{
-     pending.abort();
-     for(const a of game.querySelectorAll('a[data-request]')){
-       a.removeAttribute('href');
-       a.setAttribute('aria-disabled','true');
-       a.querySelector('span').textContent=' · unavailable';
-     }
-   });
+   document.addEventListener('visibilitychange',refresh);
+   window.addEventListener('pagehide',revoke);
+   window.addEventListener('offline',revoke);
+   window.addEventListener('online',refresh);
    window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
    refresh();
  }else{
@@ -157,10 +165,10 @@
 
 ;(()=>{
  if(!document.body.classList.contains('docs'))return;
- const from=location.hash.match(/^#from-(fivem|redm|minecraft|terraria|valheim|luanti|rust|ark|factorio)$/);
+ const from=location.hash.match(/^#from-(fivem|redm|minecraft|terraria|valheim|luanti|rust|ark|factorio)(\?framework=[a-z0-9-]{1,32})?$/);
  if(from){
    const back=document.createElement('a');
-   back.href='https://store.kwelq.com/games/'+from[1]+'/guides';
+   back.href='https://store.kwelq.com/games/'+from[1]+'/guides'+(from[2]||'');
    back.textContent='← Back to game guides';
    back.className='wrap';document.querySelector('main')?.prepend(back);
  }

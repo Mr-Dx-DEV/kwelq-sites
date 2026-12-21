@@ -20,6 +20,11 @@
   revealCategory();
   const form=document.querySelector('.market-tools');
   if(!form)return;
+  const setup=form.querySelector('input[name=framework][data-games]');
+  if(setup)form.addEventListener('submit',()=>{
+    const game=form.elements.namedItem('game').value;
+    setup.disabled=game!=='all'&&!setup.dataset.games.split(' ').includes(game);
+  });
   const toggle=form.querySelector('.market-toggle');
   const compact=window.matchMedia('(max-width:740px)');
   function update(){

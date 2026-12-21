@@ -1,7 +1,7 @@
 import {destination,gameFilters,renderGame,paths,games as registry} from './destinations';
 import './art.mjs';
 import {tools,planners} from './planners';
-import {catalogue,categoryKey,entries,itemPage,query,sectionNames} from './catalogue';
+import {catalogue,categoryKey,entries,itemPage,query,sectionNames,topics} from './catalogue';
 import {records} from './records';
 import { escapeHtml as esc } from '../escape';
 import { site } from '../site';
@@ -198,8 +198,8 @@ export default site('store',home,{},{
         target=root+(retired?'/'+slug:'/store');
         if(slug!=='all'&&!retired)params.set('category',slug);
       }else if(slug!=='all'){
-        if(!categories.includes(slug))return null;
-        if(game==='all')params.set('category',slug);
+        if(!categories.includes(slug)&&!topics.has(slug))return null;
+        if(game==='all'||!categories.includes(slug))params.set('category',slug);
         else target='/c/'+slug;
       }
       for(const [k,v] of Object.entries(rest))params.set(k,v);

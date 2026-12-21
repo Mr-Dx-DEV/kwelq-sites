@@ -32,6 +32,8 @@ test('RV-02 follow legacy redirects to a compatible game and category',async()=>
     ['/shop.html?game=rust&category=maps','/games/rust/store?category=mlos-maps'],
     ['/shop?category=vehicle&game=redm','/games/redm/vehicles'],
     ['/shop?category=scripts&game=all','/store?category=scripts'],
+    ['/shop?game=all&category=worlds','/store?category=worlds'],
+    ['/category?c=worlds','/store?category=worlds'],
     ['/category?c=vehicle','/c/vehicles']
   ]){
     const r=await get(path);
@@ -73,6 +75,8 @@ test('RV-04 generic and game-scoped support links use the correct destinations',
 
 test('RV-05 compatible setup survives catalogue, services and in-game navigation',async()=>{
   const html=await page('/store?game=fivem&framework=qbcore&category=scripts');
+  assert.match(html,/name="framework" value="qbcore"/);
+  assert((await page('/games/fivem/guides?framework=qbcore')).includes('#from-fivem?framework=qbcore'));
   hasLink(html,'/games/fivem/services?framework=qbcore','Find game services');
   hasLink(html,'/games/fivem/store?category=scripts&framework=qbcore','Request a product');
   hasLink(html,'/games/fivem?framework=qbcore#category-scripts','FiveM');
