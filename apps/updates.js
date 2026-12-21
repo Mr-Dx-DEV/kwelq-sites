@@ -29,7 +29,26 @@
  }
  const feed=document.querySelector('[data-editions]'),panel=document.querySelector('[data-reviews]');
  const site=['agency','store','docs','support'].find(k=>document.body.classList.contains(k));
- if(!site||(!panel&&!feed))return;
+ const game=document.querySelector('.gw[data-game]');
+ if(game){
+   const nav=game.querySelector('.game-nav'),current=nav?.querySelector('[aria-current]');
+   if(current)nav.scrollLeft=current.getBoundingClientRect().left-nav.getBoundingClientRect().left-15;
+ }
+ if(!site||(!panel&&!feed&&!game))return;
+ function display(data){
+   if(!game||site!=='store')return;
+   const config=data.games?.[game.dataset.game];
+   if(!config||typeof config.hero!=='string'||typeof config.question!=='string'||!['open','help','products','motion'].every(k=>typeof config[k]==='boolean'))return;
+   game.querySelector('.gw-copy p').textContent=config.hero;
+   game.classList.toggle('gw-motion',config.motion);
+   for(const a of game.querySelectorAll('a.gw-action')){
+     const target=new URL(a.href);
+     if(target.origin!==api||!target.pathname.startsWith('/games/'+game.dataset.game+'/'))continue;
+     const kind=target.pathname.split('/')[3];
+     if(kind==='product'&&a.closest('article')?.querySelector('p')&&a.closest('article').id)a.closest('article').querySelector('p').textContent=config.question;
+     if(!config[{service:'open',support:'help',product:'products'}[kind]])a.replaceWith(el('span',kind+' requests paused'));
+   }
+ }
  function editions(rows){
    const kind=({'/portfolio':'Project','/services':'Service','/store':'Product'})[location.pathname];
    const entries=rows.filter(r=>!kind||kind===r.kind);
@@ -104,12 +123,19 @@
    },8000);
  }
  fetch(api+'/public/'+site,options).then(r=>r.ok?r.json():null).then(data=>{
-   if(data){editions(data.entries);reviews(data.reviews)}
+   if(data){display(data);editions(data.entries);reviews(data.reviews)}
  }).catch(()=>{});
 })();
 
 ;(()=>{
  if(!document.body.classList.contains('docs'))return;
+ const from=location.hash.match(/^#from-(fivem|redm|minecraft|terraria|valheim|luanti|rust|ark|factorio)$/);
+ if(from){
+   const back=document.createElement('a');
+   back.href='https://store.kwelq.com/games/'+from[1]+'/guides';
+   back.textContent='← Back to game guides';
+   back.className='wrap';document.querySelector('main')?.prepend(back);
+ }
  const finder=document.querySelector('input[name=q]');
  document.addEventListener('keydown',e=>{
   if(e.key==='/'&&finder&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')){

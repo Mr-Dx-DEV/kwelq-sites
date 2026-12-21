@@ -336,7 +336,9 @@ function KQParticles(stage, canvas) {
   ];
   const pad = n => String(n).padStart(2,'0');
   const coding = () => !code.hidden;
-  let index = 0, target = 0, paused = save, visible = false, generation = 0;
+  let savedPause=false;
+  try{savedPause=localStorage.getItem('kq.pause')==='1'}catch{}
+  let index = 0, target = 0, paused = save||savedPause, visible = false, generation = 0;
   let timer, prefetch, scrollFrame, elapsed, last = 0, startY = 0, height = 0, startPoint;
   const original = pre.querySelector('code');
   const repeat = original.cloneNode(true);
@@ -358,6 +360,9 @@ function KQParticles(stage, canvas) {
   function caption() {
     const lua = coding();
     const name = labels[index].querySelector('h2').textContent;
+    const cover=get('.art-link');
+    cover.href=labels[index].querySelector('a').href;
+    cover.setAttribute('aria-label','Explore '+name+' artwork');
     play.hidden = reduced.matches;
     play.setAttribute('aria-pressed',String(paused));
     play.setAttribute('aria-label',(paused?'Play ':'Pause ')+(lua?'code scrolling':'game rotation'));
@@ -478,7 +483,7 @@ function KQParticles(stage, canvas) {
   stage.addEventListener('focusin',e=>{
     if (!paused && e.target.matches(':focus-visible') && !stage.contains(e.relatedTarget)) pause();
   });
-  play.onclick=()=>{paused=!paused;reset();};
+  play.onclick=()=>{paused=!paused;try{localStorage.setItem('kq.pause',paused?'1':'0')}catch{}reset();};
   for (const group of all('.kq-controls')) {
     const [prev,next]=group.querySelectorAll('button');
     prev.onclick=()=>move(-1);
@@ -509,6 +514,8 @@ function KQParticles(stage, canvas) {
   get('.kq-close').onclick=()=>viewer.close();
   viewer.addEventListener('close',reset);
   viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close();});
+  let lastSwipe=-Infinity;
+  picture.addEventListener('click',e=>{if(performance.now()-lastSwipe<420&&e.detail)e.preventDefault()},true);
   for (const el of [picture,viewer.querySelector('img')]) {
     el.addEventListener('pointerdown',e=>{
       if(e.isPrimary && e.pointerType!=='mouse') startPoint=[e.clientX,e.clientY,e.pointerId];
@@ -518,13 +525,13 @@ function KQParticles(stage, canvas) {
       if(!startPoint || e.pointerId!==startPoint[2]) return;
       const dx=e.clientX-startPoint[0],dy=e.clientY-startPoint[1];
       startPoint=null;
-      if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.4) move(dx<0?1:-1);
+      if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.4){lastSwipe=performance.now();move(dx<0?1:-1);}
     });
   }
   for (const type of ['focus','pointerdown','wheel','touchstart']) pre.addEventListener(type,pause,{passive:true});
   // A focused destination must never change under someone's pointer or keyboard.
   for(const link of picture.querySelectorAll('a')) {
-    link.addEventListener('pointerenter',pause);
+    if(!link.matches('.art-link'))link.addEventListener('pointerenter',pause);
     link.addEventListener('focus',pause);
   }
   const sky=get('.kq-sky'), stars=sky.querySelector('canvas');

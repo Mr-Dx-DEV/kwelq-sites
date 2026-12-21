@@ -1,16 +1,6 @@
-// Navigation vocabulary only. Never derive stock, pricing or permissions from a game.
-export const games = {
-  fivem: ['FiveM', ['Maps', 'Scripts', 'Vehicles', 'Clothing', 'Free items']],
-  redm: ['RedM', ['Maps', 'Scripts', 'Horses', 'Wagons', 'Outfits', 'Free items']],
-  minecraft: ['Minecraft', ['Worlds', 'Resource packs', 'Server tools', 'Free items']],
-  terraria: ['Terraria', ['Worlds', 'Texture packs', 'Server tools', 'Free items']],
-  valheim: ['Valheim', ['Worlds', 'Builds', 'Server tools', 'Free items']],
-  luanti: ['Luanti', ['Maps', 'Textures', 'Server tools', 'Free items']],
-  rust: ['Rust', ['Maps', 'Prefabs', 'Server tools', 'Free items']],
-  ark: ['ARK', ['Maps', 'Structures', 'Server tools', 'Free items']],
-  factorio: ['Factorio', ['Blueprints', 'Scenarios', 'Server tools', 'Free items']]
-};
-
+import registry from '../apps/store/games.json' with {type:'json'};
+// Navigation vocabulary only. Categories are never stock or selling permissions.
+export const games=Object.fromEntries(Object.values(registry).filter(g=>g.visible).sort((a,b)=>a.order-b.order).map(g=>[g.id,[g.name,Object.values(g.categories)]]));
 // Use native disclosures so keyboard, touch and script-free navigation agree.
 export function gameMenu(d,game) {
   const [name,labels] = games[game];
