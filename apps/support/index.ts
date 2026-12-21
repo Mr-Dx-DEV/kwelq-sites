@@ -28,8 +28,8 @@ const topics:Pages={
     buttons(link(url('agency','/quote'),'Project brief guide ↗','button'),link(url('agency','/contact'),'Agency support ↗'))+
     '<nav class="kq-help-links" aria-label="Related help">'+link(url('agency','/services'),'Explore services ↗')+link('/orders','Kwelq Store order help →')+'</nav>','code'),
   '/contact':article('Contact options','Reach Tebex about a purchase or prepare a local support note.',
-    buttons(link('/agency','Agency enquiries →'),link('/products','Kwelq Store product help →'))+
-    '<p>Use the original project or creator thread for existing work. For website support, privacy or content questions, email <strong>support@kwelq.com</strong>. Ticket submission is closed. This site cannot verify an identity, retrieve account data or process orders.</p>'+tebex+
+    buttons(link('https://requests.kwelq.com/ticket','Open a support ticket','button'),link('/agency','Agency enquiries →'),link('/products','Kwelq Store product help →'))+
+    '<p>Use the original project or creator thread for existing work. For website support, privacy or content questions, email <strong>support@kwelq.com</strong>. Use the ticket form above to submit a request. This site cannot verify an identity, retrieve account data or process orders.</p>'+tebex+
     draft('Support note',['Setup','Compatibility','Delivery','Previous project','Other']).replace('<form ','<form id="support-note" '),'support')
 };
 const pages:Pages={...topics,
@@ -41,7 +41,7 @@ const pages:Pages={...topics,
       ['What should I do if a resource crashes?','Reproduce the issue on a private test server. Record framework and resource versions, exact steps and the first error with private details removed.','/products'],
       ['Can I book an Agency meeting?','Bookings are closed. This site cannot schedule a call.','/agency'],
       ['How do I follow up on a project?','Use your original project thread. Include the last successful step and the result you expected. Keep private details out of public channels.','/agency'],
-      ['How do I open a ticket?','Intake is closed. A local note does not create a ticket or send an email.','/contact']]
+      ['How do I open a ticket?','Choose Open a support ticket on the contact page. The note editor is for local drafts only.','/contact']]
       .map(([q,a,path])=>'<details><summary>'+q+'</summary><p>'+a+'</p>'+link(path!,'Read more →')+'</details>').join(''))
 };
 // Each ribbon uses a different curvature and pointer depth.
@@ -64,7 +64,7 @@ const conversation=`<svg aria-hidden="true" class="conversation" viewBox="0 0 42
 export default site('support',article('Customer support','Help with existing purchases, projects and resources.',
   `<section class="tint">${landscape}<div class="wrap help"><div><span class="overline">Kwelq support</span>
     <h1>What can we<br>help you <em>with?</em></h1>${search('Search help articles')}
-    <div class="popular">Quick links ${link(url('agency','/quote'),'Project brief guide ↗')}${link('/orders','Find a receipt')}${link('/refunds','Refunds')}${link('/faq','FAQ')}</div></div>${conversation}</div></section>`+options+
+    <div class="popular">Quick links ${link('https://requests.kwelq.com/ticket','Open a ticket')}${link(url('agency','/quote'),'Project brief guide ↗')}${link('/orders','Find a receipt')}${link('/refunds','Refunds')}${link('/faq','FAQ')}</div></div>${conversation}</div></section>`+options+
   `<div class="wrap paths" data-switch="0"><div class="topic-menu"><h2>Choose a topic</h2>
     ${switcher('Support topics',['Orders & delivery','Products & services'])}
     ${link('/knowledge','View all help articles ↗')}</div>
