@@ -531,7 +531,7 @@ function KQParticles(stage, canvas) {
   for (const type of ['focus','pointerdown','wheel','touchstart']) pre.addEventListener(type,pause,{passive:true});
   // A focused destination must never change under someone's pointer or keyboard.
   for(const link of picture.querySelectorAll('a')) {
-    if(!link.matches('.art-link'))link.addEventListener('pointerenter',pause);
+    link.addEventListener('pointerenter',pause);
     link.addEventListener('focus',pause);
   }
   const sky=get('.kq-sky'), stars=sky.querySelector('canvas');

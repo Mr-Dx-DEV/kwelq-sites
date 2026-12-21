@@ -41,12 +41,17 @@
    if(!config||typeof config.hero!=='string'||typeof config.question!=='string'||!['open','help','products','motion'].every(k=>typeof config[k]==='boolean'))return;
    game.querySelector('.gw-copy p').textContent=config.hero;
    game.classList.toggle('gw-motion',config.motion);
-   for(const a of game.querySelectorAll('a.gw-action')){
-     const target=new URL(a.href);
-     if(target.origin!==api||!target.pathname.startsWith('/games/'+game.dataset.game+'/'))continue;
-     const kind=target.pathname.split('/')[3];
+   for(const a of game.querySelectorAll('a[data-request]')){
+     const request=a.dataset.request;
+     const kind=request.match(/^(service|support|product)\/[a-z0-9-]+(?:#setup-[a-z0-9-]+)?$/)?.[1];
+     if(!kind)continue;
      if(kind==='product'&&a.closest('article')?.querySelector('p')&&a.closest('article').id)a.closest('article').querySelector('p').textContent=config.question;
-     if(!config[{service:'open',support:'help',product:'products'}[kind]])a.replaceWith(el('span',kind+' requests paused'));
+     const enabled=config[{service:'open',support:'help',product:'products'}[kind]];
+     a.querySelector('span').textContent=enabled?' ↗':' · paused';
+     if(enabled){
+       a.href=api+'/games/'+game.dataset.game+'/'+request;
+       a.removeAttribute('aria-disabled');
+     }
    }
  }
  function editions(rows){
@@ -122,9 +127,32 @@
      if(!paused&&!nav.hidden&&!document.hidden&&!panel.matches(':hover,:focus-within'))render(size());
    },8000);
  }
- fetch(api+'/public/'+site,options).then(r=>r.ok?r.json():null).then(data=>{
-   if(data){display(data);editions(data.entries);reviews(data.reviews)}
- }).catch(()=>{});
+ const endpoint=api+'/public/'+site;
+ if(game){
+   // A restored page needs a fresh decision. Ignore late responses from its previous visit.
+   let pending;
+   function refresh(){
+     const controller=pending=new AbortController();
+     fetch(endpoint,{...options,cache:'no-store',signal:controller.signal})
+       .then(r=>r.ok?r.json():null)
+       .then(data=>{if(data&&!controller.signal.aborted)display(data)})
+       .catch(()=>{});
+   }
+   window.addEventListener('pagehide',()=>{
+     pending.abort();
+     for(const a of game.querySelectorAll('a[data-request]')){
+       a.removeAttribute('href');
+       a.setAttribute('aria-disabled','true');
+       a.querySelector('span').textContent=' · unavailable';
+     }
+   });
+   window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+   refresh();
+ }else{
+   fetch(endpoint,options).then(r=>r.ok?r.json():null).then(data=>{
+     if(data){editions(data.entries);reviews(data.reviews)}
+   }).catch(()=>{});
+ }
 })();
 
 ;(()=>{

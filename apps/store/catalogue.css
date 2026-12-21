@@ -209,7 +209,8 @@ body:has(.market dialog[open]) {overflow:hidden}
 .gw .gw-filter label{display:grid;gap:6px;min-width:0}
 .gw-filter :is(input,select){font:inherit;min-width:0;max-width:100%;border:1px solid #9696a4;padding:11px;border-radius:10px;background:transparent;color:inherit}
 .gw-filter option{background:white;color:#141831}
-.gw a:hover,.gw-top summary:hover{text-decoration:underline!important;text-underline-offset:4px}
+.gw a[href]:hover,.gw-top summary:hover{text-decoration:underline!important;text-underline-offset:4px}
+.store .gw a.gw-action[aria-disabled]{cursor:default;flex-wrap:wrap;column-gap:.3em;background:#33394a;color:white}
 @media(max-width:640px){
  .kq-picture .poster-label p{display:none}
  .gw .gw-top{font-size:12px;gap:8px}

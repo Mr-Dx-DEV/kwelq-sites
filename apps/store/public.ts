@@ -1,4 +1,4 @@
-import {destination,renderGame,paths,games as registry} from './destinations';
+import {destination,gameFilters,renderGame,paths,games as registry} from './destinations';
 import './art.mjs';
 import {tools,planners} from './planners';
 import {catalogue,categoryKey,entries,itemPage,query,sectionNames} from './catalogue';
@@ -185,14 +185,28 @@ export default site('store',home,{},{
     }
     if(/^\/(?:games?|free)\//.test(u.pathname))return unavailable(404);
     if(/^\/(?:shop|category)(?:\.html)?$/.test(u.pathname)){
+      if((p.c&&p.category&&p.c!==p.category)||(p.search&&p.q&&p.search!==p.q))return unavailable(400);
       const key=(p.c||p.category||'all').toLowerCase();
       const slug=legacyCategories.get(key)??key;
-      const target=slug==='all'?'/store':categories.includes(slug)?'/c/'+slug:null;
-      if(!target)return null;
-      const params=new URLSearchParams(p);
-      params.delete('c');params.delete('category');
-      if(p.search&&!p.q)params.set('q',p.search);
-      params.delete('search');
+      const {game,category,c,search,...rest}=p;
+      if(search&&!rest.q)rest.q=search;
+      const params=new URLSearchParams();
+      let target='/store';
+      if(game&&game!=='all'){
+        const root='/games/'+game;
+        const retired=game==='redm'&&categories.includes(slug)&&!Object.hasOwn(registry.redm!.categories,slug);
+        target=root+(retired?'/'+slug:'/store');
+        if(slug!=='all'&&!retired)params.set('category',slug);
+      }else if(slug!=='all'){
+        if(!categories.includes(slug))return null;
+        if(game==='all')params.set('category',slug);
+        else target='/c/'+slug;
+      }
+      for(const [k,v] of Object.entries(rest))params.set(k,v);
+      if(target!=='/store'){
+        const route=destination(target);
+        if(!route||!gameFilters(route,Object.fromEntries(params)))return unavailable(400);
+      }
       return redirect(target+(params.size?'?'+params:''));
     }
     if(/^\/documentation(?:\.html)?$/.test(u.pathname)){

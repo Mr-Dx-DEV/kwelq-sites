@@ -10,6 +10,10 @@ import exchange from '../apps/region/rates.json' with {type:'json'};
 
 preflight();
 execFileSync(process.execPath,['scripts/portfolio-tests.mjs'],{stdio:'inherit'});
+// Let the child validate its own compiler path without inheriting the parent's override.
+execFileSync(process.execPath,['scripts/game-regressions.mjs'],{
+  stdio:'inherit',env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot,KWELQ_TOOLS:process.env.KWELQ_TOOLS}
+});
 assert.equal(new Set(labels.languages).size,labels.languages.length);
 for(const row of Object.values(labels.strings)){
   assert.equal(row.length,labels.languages.length);
