@@ -46,7 +46,7 @@ for (const id of ids) {
     .map(m => m[1].replaceAll('&amp;', '&'));
   assert(urls.includes(origin + '/'));
   const key=id.slice(6);
-  assert.equal(urls.length, {agency:16,store:4,docs:7,support:8}[key]);
+  assert.equal(urls.length, {agency:21,store:4,docs:11,support:8}[key]);
   const campaign=await run('/?utm_source=test&utm_campaign=launch&gclid=abc');
   assert.equal(campaign.status,302);
   assert.equal(campaign.headers.get('location'),origin+'/');

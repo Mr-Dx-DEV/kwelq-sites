@@ -454,7 +454,12 @@
     "/terms",
     "/services/database",
     "/services/security",
-    "/services/maintenance"
+    "/services/maintenance",
+    "/services/finish-ai-project",
+    "/services/bug-fixing",
+    "/blog/rescue-a-prototype",
+    "/blog/deployment-differences",
+    "/blog/check-game-update"
   ],
   "store.kwelq.com": [
     "/",
@@ -492,7 +497,11 @@
     "/configuration",
     "/troubleshooting",
     "/versions",
-    "/products"
+    "/products",
+    "/project-recovery",
+    "/deployment",
+    "/code-diagnosis",
+    "/automation"
   ],
   "support.kwelq.com": [
     "/",

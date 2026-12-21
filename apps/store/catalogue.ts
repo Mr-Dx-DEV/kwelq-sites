@@ -158,6 +158,7 @@ export function catalogue(raw:Filters,search:string){
     ${tools(p)}
     <div class="market-count"><div role="status"><h2>${esc(result)}</h2></div>
     ${gameName?link('/games/'+game,gameName+' categories ↗'):link('/#games','Browse games ↗')}</div>
+    <nav class="game-help" aria-label="Request help">${link('https://requests.kwelq.com/enquiry#games/'+game+'/'+framework,'Need a custom script or server fix? ↗')}${link('https://requests.kwelq.com/order','Request a product ↗')}${link('https://support.kwelq.com/orders','I already ordered ↗')}${link('https://requests.kwelq.com/ticket#installation','Technical support ↗')}</nav>
     ${!review&&priceFilter?'<p class="market-hint">No published products match these filters. Browse the category directory below.</p>':''}
     ${cards.length&&!invalid?`<div class="market-grid">${cards.join('')}</div>`:
       `<div class="market-empty">${icon('search')}<p>Try a shorter search or change the filters.</p>${link('/store','Clear all filters','market-action')}</div>`}

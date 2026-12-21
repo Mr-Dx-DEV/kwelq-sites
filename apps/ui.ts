@@ -116,7 +116,7 @@ export function layout(id:Site,path:string,p:Article,index=false) {
   // Keep search terms, empty inventory and unverified reviews out of structured data.
   const metadata=path==='/search'||path==='/404'?'':`<link rel="canonical" href="${esc(url(id,path))}">
     <meta property="og:type" content="website"><meta property="og:url" content="${esc(url(id,path))}">`;
-  const schema=path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
+  const schema=id==='agency'&&path.startsWith('/services/')?JSON.stringify({'@context':'https://schema.org','@type':'Service',name:p.title,description:p.summary,url:url(id,path),provider:{'@type':'Organization',name:'Kwelq',url:url(id)}}).replaceAll('<','\\u003c'):path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
     .replaceAll('<','\\u003c'):'';
   const cta = id==='agency'?link('https://requests.kwelq.com/enquiry','Start a project ↗','button ink'):id==='support'?link('https://requests.kwelq.com/ticket','Open ticket ↗','button ink'):link(url('support'),'Support ↗','button ink');
   const links = menus[id].map(([href,label])=>{

@@ -75,7 +75,7 @@ const hero=`<section class="kq-spotlight" aria-label="Kwelq Store game resources
   <p>Explore maps, scripts and server tools across ${entries.length} games, from FiveM to Factorio.</p>
   <div class="kq-links">
     <a class="kq-primary" href="#games">Browse games <span>${glyph('M12 4v16M5 13l7 7 7-7')}</span></a>
-    <a href="https://requests.kwelq.com/order">${glyph('M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18zM10 10a2 2 0 1 1 3 1.7Q12 12.3 12 13.5M12 16h.01')}Request order</a>
+    <a href="https://requests.kwelq.com/order">${glyph('M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18zM10 10a2 2 0 1 1 3 1.7Q12 12.3 12 13.5M12 16h.01')}Request product</a>
   </div>
   <small>${glyph('M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5zM12 14v2')}Requests only. No payment required.</small>
  </div>
@@ -130,7 +130,7 @@ const help=anchors(`<section class="wrap kq-checklist"><div class="n3-intro"><sp
       <details><summary>Where can I ask about an existing order?</summary>
         <p>See the <a href="/support/orders">order support guide</a>. Keep payment and account details private.</p></details>
       <a href="/support/">Visit support ↗</a>
-    </div></section><aside class="kq-next"><h2>Need a different resource?</h2><p>Describe your setup, framework and the task you want to solve.</p><a href="https://requests.kwelq.com/order">Request a resource ↗</a></aside></div>`);
+    </div></section><aside class="kq-next"><h2>Need a custom script or server fix?</h2><p>Describe your setup, framework and the task you want to solve.</p><a href="https://requests.kwelq.com/enquiry#games">Hire a developer ↗</a></aside></div>`);
 const summary='Explore game resources, plan a server release with free tools and request custom work.';
 const home=article('Game assets and server tools',summary,hero+directory+tools+help+closing('store'));
 const routes=new Map<string,Article>(planners);
@@ -153,14 +153,14 @@ for(const [id,[name,labels]] of entries){
       return `<details id="category-${key}" name="game-category"${label===selected?' open':''}><summary><strong>${esc(label)}</strong><span>${count?count+' held':'Request'}</span></summary>
         <p>${esc(name)} · ${esc(label)} — Tell us about your setup and the result you need.</p>
         <small class="category-tip">${esc(categoryAdvice[label]??'Check compatibility and the author’s usage terms before installing.')}</small>
-        ${link('https://requests.kwelq.com/order#'+encodeURIComponent(name+' · '+label),'Request custom work ↗','market-jump')}</details>`;
+        ${link('https://requests.kwelq.com/order#'+encodeURIComponent(name+' · '+label),'Request a product ↗','market-jump')}</details>`;
     }).join('');
     const heading=selected?name+' · '+selected:name+' categories';
     return article(heading,'Request '+(selected||'custom resources')+' for '+name+' and check compatibility.',`<section class="wrap kq-categories"><a href="/#games">← All games</a>
     <div class="category-cover" data-game="${id}"><div><span class="n3-kicker">Kwelq Store / Game directory</span>
-    <h1>${esc(heading)}</h1><p>Choose a category to request a custom resource.</p></div>${artwork(id,'detail')}</div>
+    <h1>${esc(heading)}</h1><p>Choose a category for a product request.</p></div>${artwork(id,'detail')}</div>
     <div class="kq-options">${options}</div>
-    <nav class="game-help" aria-label="Server and order help">${link('/store','Catalogue ↗')}${link(url('docs','/compatibility'),'Check compatibility ↗')}${link(url('docs','/installation'),'Installation checklist ↗')}${link(url('support','/products'),'Product support ↗')}${link(url('support','/orders'),'Existing orders ↗')}</nav></section>`);
+    <nav class="game-help" aria-label="Server and order help">${link('https://requests.kwelq.com/enquiry#games/'+id,'Need a custom script or server fix? ↗')}${link('https://requests.kwelq.com/ticket#installation','Technical support ↗')}${link('/store','Catalogue ↗')}${link(url('docs','/compatibility'),'Check compatibility ↗')}${link(url('docs','/installation'),'Installation checklist ↗')}${link(url('support','/products'),'Product support ↗')}${link(url('support','/orders'),'I already ordered ↗')}</nav></section>`);
   }
   const page=gamePage();
 
