@@ -22,3 +22,10 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
       - run: node scripts/verify-sites.mjs
+      - name: Verify Store in offline Chrome
+        run: |
+          npm ci --prefix scripts/browser-check --ignore-scripts --no-audit --no-fund
+          export PLAYWRIGHT_CORE="$GITHUB_WORKSPACE/scripts/browser-check/node_modules/playwright-core"
+          export GAME_BROWSER="$(command -v google-chrome)"
+          test -x "$GAME_BROWSER"
+          node scripts/game-browser.mjs
