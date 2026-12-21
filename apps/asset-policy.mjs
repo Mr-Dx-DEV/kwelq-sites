@@ -59,18 +59,29 @@ export function assets(id){
       const extras=name==='site.js' ? [
         'apps/updates.js',...(agency?['apps/agency/theme.js']:[]),
         ...(agency||store?[visual+'motion.js']:[]),
-        ...(store?[visual+'game-filter.js','apps/store/showcase.js','apps/store/catalogue.js','apps/store/tools.js']:[])
+        ...(store?[visual+'game-filter.js','apps/store/showcase.js','apps/store/catalogue.js','apps/store/tools.js']:[]),
+        'apps/region/index.js'
       ] : [
         ...scope.map(site=>'apps/'+site+'/theme.css'),'apps/updates.css',
         ...(store?['kwelq-classic/classic.css']:[]),
         ...(agency||store?[visual+'site.css',visual+'details.css']:[]),
         visual+'identity.css',
         ...(store?[visual+'showcase.css',visual+'storefront.css','apps/store/showcase.css','apps/store/catalogue.css']:[]),
-        ...(scope.includes('docs')||scope.includes('support')?[visual+'guides.css']:[])
+        ...(scope.includes('docs')||scope.includes('support')?[visual+'guides.css']:[]),
+        'apps/region/style.css'
       ];
       const themes=extras.map(path=>{
         safe(path);
-        const content=readFileSync(path,'utf8');
+        let content=readFileSync(path,'utf8');
+        if(path==='apps/region/index.js'){
+          const regional=file=>{
+            const input='apps/region/'+file;
+            safe(input);
+            return readFileSync(input,'utf8').replaceAll('\r\n','\n');
+          };
+          const data=Object.fromEntries(['flags','rates','labels'].map(k=>[k,JSON.parse(regional(k+'.json'))]));
+          content='/*! Circle Flags · '+regional('LICENSE.md')+' */\n'+content.replace('=KQ_REGION_DATA;',()=>'='+JSON.stringify(data)+';');
+        }
         return content;
       });
       bytes=[data.toString('utf8'),...themes].join(name==='site.js'?'\n;':'\n');

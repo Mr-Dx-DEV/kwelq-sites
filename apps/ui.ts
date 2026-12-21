@@ -134,7 +134,28 @@ ${schema?'<script type="application/ld+json">'+schema+'</script>':''}
 <link rel="preload" href="/dm.woff2" as="font" type="font/woff2" crossorigin><script src="/appearance.js"></script><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script></head><body class="${id}${id==='store'?' classic':''} ${path==='/'?'home':'inner'}">
 <a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">${brand(id)}
 <button hidden class="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><span></span><span></span></button>
-<nav id="navigation" aria-label="Main">${links}</nav><div class="tools">${launcher}<button class="kq-theme" type="button" hidden></button>${cta}</div></div></header>
+<nav id="navigation" aria-label="Main">${links}<span class="compact-cta">${cta}</span></nav><div class="tools">
+<button hidden type="button" class="region-toggle" aria-haspopup="dialog" aria-controls="region" translate="no"><span class="region-flag"></span><span class="region-code">USD</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+${launcher}<button class="kq-theme" type="button" hidden></button>${cta}</div></div></header>
+<dialog id="region" aria-labelledby="region-title" translate="no">
+  <div class="region-head"><h2 id="region-title">Language &amp; currency</h2><button type="button" class="region-close" aria-label="Close">×</button></div>
+  <label for="region-language">Language</label>
+  <div class="region-language"><span class="region-flag"></span><select id="region-language" autofocus></select></div>
+  <p class="region-help"></p>
+  <label for="region-currency">Display currency</label>
+  <select id="region-currency"></select>
+  <div class="region-example" dir="ltr">
+    <label><span>USD</span><input id="region-amount" type="number" min="0" max="999999999" step="0.01" inputmode="decimal" value="1" aria-label="Amount in US dollars"></label>
+    <span aria-hidden="true">→</span><output for="region-amount region-currency"></output>
+  </div>
+  <p class="region-rate"></p>
+  <div class="region-buttons"><button type="button" class="region-reset">Reset</button><button type="button" class="region-save">Apply</button></div>
+  <details class="region-more"><summary>More languages · Google Translate</summary>
+    <label for="region-google">Translate this public page</label><select id="region-google"></select>
+    <p>Google receives only the public page address. Searches, drafts and form entries stay here.</p>
+    <a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open Google Translate ↗</a>
+  </details>
+</dialog>
 <main id="main" tabindex="-1">${p.body}${id==='support'&&!['/','/contact','/search','/knowledge'].includes(path)?'<div class="wrap">'+guidance('support')+'</div>':''}${path==='/'||path==='/store'||path==='/services'||path==='/portfolio'?'<section class="wrap kq-feed" data-editions hidden></section>':''}
 ${id==='docs'&&path!=='/'&&path!=='/search'&&path!=='/404'?'<section class="wrap kq-vote"><strong>Was this guide helpful?</strong> <button type="button">Yes</button> <button type="button">No</button><span role="status"></span></section>':''}
 ${path==='/'?'<section class="wrap kq-feedback" data-reviews hidden aria-label="Customer feedback"></section>':''}</main>${footer(id)}</body></html>`;

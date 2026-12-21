@@ -5,8 +5,21 @@ import {existsSync} from 'node:fs';
 import {projects, preflight, sha} from '../pages.mjs';
 import pins from './expected.json' with {type: 'json'};
 import {candidate} from '../apps/build.mjs';
+import labels from '../apps/region/labels.json' with {type:'json'};
+import exchange from '../apps/region/rates.json' with {type:'json'};
 
 preflight();
+execFileSync(process.execPath,['scripts/portfolio-tests.mjs'],{stdio:'inherit'});
+assert.equal(new Set(labels.languages).size,labels.languages.length);
+for(const row of Object.values(labels.strings)){
+  assert.equal(row.length,labels.languages.length);
+  assert(row.every(value=>typeof value==='string'&&value.trim()));
+}
+assert.equal(exchange.rates.USD,1);
+assert(exchange.rates.BDT>0&&exchange.rates.EUR>0);
+for(const [code,value] of Object.entries(exchange.rates)){
+  assert(/^[A-Z]{3}$/.test(code)&&Number.isFinite(value)&&value>0);
+}
 const ids = Object.keys(projects).sort();
 assert.deepEqual(ids, ['kwelq-agency', 'kwelq-docs', 'kwelq-store', 'kwelq-support']);
 for (const id of ids) {
@@ -57,10 +70,29 @@ for (const id of ids) {
   assert.equal(page.status,200);
   assert.match(page.headers.get('x-robots-tag'),/noindex/);
   if(key==='store'){
+    const catalogue=await (await run('/store?game=fivem&category=scripts')).text();
+    assert(catalogue.includes('order#FiveM%20%2F%20Scripts'));
+    assert(catalogue.includes('Checkout and downloads are closed.'));
     const redirect=await run('/free/fivem');
     assert.equal(redirect.status,301);
     assert.equal(new URL(redirect.headers.get('location'),origin).pathname,'/games/fivem');
     assert(urls.includes(origin+'/tools/load-order'));
+  }
+  if(key==='agency'){
+    const budgets={
+      'finish-ai-project':[50000],'bug-fixing':[6000,20000],cloud:[20000],
+      automation:[30000],maintenance:[15000,28000,45000]
+    };
+    for(const [service,amounts] of Object.entries(budgets)){
+      const html=await (await run('/services/'+service)).text();
+      assert.deepEqual([...html.matchAll(/data-usd-cents="(\d+)"/g)].map(m=>Number(m[1])),amounts);
+      assert(html.includes('enquiry#'+service));
+      if(service==='maintenance'){
+        for(const plan of ['care','care-plus','managed'])assert(html.includes('enquiry#maintenance/'+plan+'"'));
+      }
+    }
+    const portfolio=await (await run('/portfolio')).text();
+    for(const id of ['restart','retry'])assert(portfolio.includes('id="'+id+'"'));
   }
   if(key==='docs'||key==='support'){
     const search=await run('/search?q=setup&utm_medium=link');
@@ -74,6 +106,10 @@ for (const id of ids) {
     assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     const html = await response.text();
+    assert.match(html,/<html lang="en">/);
+    assert.equal(html.match(/class="region-toggle"/g)?.length,1);
+    assert(html.includes('id="region-language"')&&html.includes('id="region-currency"'));
+    assert(!html.includes('translate.google.com/translate'));
     assert.match(html, /<title>/i);
     assert(html.includes('name="robots" content="index,follow"'));
     if(url===origin+'/')assert(html.includes('data-reviews'));

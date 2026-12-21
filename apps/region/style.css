@@ -1,0 +1,84 @@
+/* Shared regional preferences, using each site's own surface and accent. */
+.bar .region-toggle {
+  display:inline-flex;align-items:center;gap:7px;padding:0 9px 0 7px;flex:none;min-height:40px;
+  font:650 13px/1 DM,Arial,sans-serif;color:var(--ink);background:transparent;
+  border:1px solid var(--line);border-radius:24px;direction:ltr;box-shadow:none;
+}
+.bar .region-toggle:hover {background:var(--surface);border-color:var(--accent);transform:none}
+.region-flag {display:block;width:24px;height:24px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--edge)}
+.region-flag svg {width:100%;height:100%}
+.region-toggle>svg {opacity:.7}
+.compact-cta {display:none}
+#region {
+  box-sizing:border-box;width:min(420px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);
+  padding:clamp(18px,5vw,28px);margin:auto;border:1px solid var(--line);border-radius:22px;
+  color:var(--ink);background:var(--bg);box-shadow:0 20px 90px #0004;
+  text-align:start;overscroll-behavior:contain;font:400 16px/1.45 DM,Arial,sans-serif;
+}
+#region::backdrop {background:rgb(5 10 25 / .5);backdrop-filter:blur(5px)}
+html:has(#region[open]) {overflow:hidden}
+#region .region-head,#region .region-buttons,#region .region-example {
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+#region h2 {font:680 23px/1.22 DM,Arial,sans-serif;letter-spacing:-.035em;color:inherit;margin:0}
+#region :is(select,button,input) {font:inherit;letter-spacing:normal;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+#region button {font-weight:600;min-height:44px;padding:8px 16px;transform:none}
+#region .region-close {padding:0;min-height:36px;width:36px;flex:none;font-size:24px;border:0;background:var(--surface);border-radius:50%}
+#region button:hover {border-color:var(--accent)}
+#region label[for] {display:block;font-weight:620;font-size:14px;margin:18px 0 6px}
+#region select {cursor:pointer;width:100%;padding:12px;min-height:48px}
+#region .region-language {position:relative}
+#region .region-language select {padding-inline-start:48px}
+#region .region-flag {position:absolute;inset-inline-start:13px;top:50%;translate:0 -50%;pointer-events:none}
+#region p {font:400 13px/1.5 DM,Arial,sans-serif;letter-spacing:0;color:var(--muted);margin:7px 0 0}
+#region .region-example {background:var(--surface);padding:10px 12px;margin-top:12px;border-radius:12px;gap:8px;font-variant-numeric:tabular-nums}
+#region .region-example label {display:flex;align-items:center;gap:7px;width:45%;font-size:13px;font-weight:600}
+#region input {width:100%;min-width:0;padding:7px;font-size:16px;background:var(--bg)}
+#region output {flex:1;text-align:right;font-size:16px;line-height:1.35;font-weight:650;color:var(--accent)}
+#region .region-buttons {margin:20px 0}
+#region .region-save {background:var(--ink);color:var(--bg);border:1px solid var(--ink);flex:1}
+#region .region-save:hover {opacity:.9}
+#region .region-more {border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0;margin:0;background:none}
+#region summary,#region .region-device,#region a {cursor:pointer;color:var(--accent);font-size:14px;font-weight:620;line-height:1.5;padding:0}
+#region .region-device {border:0;font-size:13px;text-decoration:underline;text-align:start}
+#region a {display:inline-block;margin-top:12px;text-decoration:underline;text-underline-offset:3px}
+#region :focus-visible {outline:3px solid var(--focus);outline-offset:2px}
+#region .region-example {direction:ltr;text-align:left}
+#region .region-example label {margin:0}
+#region .region-example label>*,#region output {margin-top:0}
+#region .region-example label span {width:auto;white-space:nowrap;flex:none}
+html:is(:lang(bn),:lang(hi),:lang(ar)) :is(h1,h1 em,h2,h3,nav,button,.button) {letter-spacing:normal!important;line-height:1.32!important}
+html:not(:lang(en)) .store .kq-story h1 {font-size:min(11.8cqw,78px);white-space:normal;text-wrap:balance;overflow-wrap:anywhere;line-height:1.14}
+html:not(:lang(en)) .store .kq-story h1 em {max-width:100%;transform:none}
+html:not(:lang(en)) .store .kq-links {flex-wrap:wrap}
+html:not(:lang(en)) .store .kq-links a {white-space:normal;text-align:center;line-height:1.25}
+html:not(:lang(en)) .store .kq-links .kq-primary span {flex-shrink:0}
+html:not(:lang(en)) .agency .hero h1 em {line-height:inherit}
+html:not(:lang(en)) .agency .hero h1 {font-size:clamp(32px,4.15vw,64px)}
+html:not(:lang(en)) .bar #navigation a {white-space:normal;line-height:1.25}
+html[dir=rtl] .bar .brand {direction:ltr}
+html[dir=rtl] .bar .platforms {left:0;right:auto}
+html[dir=rtl] :is(pre,code,kbd) {direction:ltr;unicode-bidi:isolate}
+@media(min-width:1181px) and (max-width:1450px){
+  html[data-appearance] body .bar #navigation {gap:14px;font-size:14px}
+  html[data-appearance] body .bar .tools {gap:4px}
+}
+@media(max-width:650px),(min-width:1181px) and (max-width:1280px){
+  .bar .region-toggle {padding:0;width:38px;min-width:38px;border-color:transparent}
+  .region-toggle .region-code,.region-toggle>svg {display:none}
+}
+@media(max-width:520px){
+  html[data-appearance]:not(:lang(en)) body .bar .tools>a.ink {display:none}
+  html:not(:lang(en)) .bar .compact-cta {display:block;margin-block-start:8px}
+  .bar .compact-cta a.ink {width:100%;padding-inline:12px}
+}
+@media(max-width:389px){
+  html[data-appearance] body .bar .tools>a.ink {display:none}
+  .bar .compact-cta {display:block;margin-block-start:8px}
+}
+@media(max-width:375px){
+  html[data-appearance] body:is(.docs,.support) .bar .brand small {display:none}
+  html[data-appearance] body .bar .tools {gap:0}
+  #region .region-example {flex-wrap:wrap}
+  #region h2 {font-size:20px}
+}

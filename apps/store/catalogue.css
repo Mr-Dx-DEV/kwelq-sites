@@ -2,6 +2,10 @@
 .store .market {padding-block:clamp(32px,4vw,72px);--pad:clamp(18px,1.7vw,26px)}
 .store .market-jump,.market-back,.store .kq-categories>a {color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
 .store .directory-feedback .market-jump {margin-left:auto}
+.store .request-guide{border-block:1px solid var(--line);margin-block:20px;padding:14px 0;line-height:1.55}
+.store .request-guide summary{cursor:pointer;font-weight:650}
+.store .request-guide p{max-width:72ch;margin-block:14px}
+.store .request-guide a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .store .kq-options .market-jump {margin:0 24px 18px}
 .store.classic .kq-options details {background:var(--surface);border-color:var(--line)}
 .store.classic .kq-options details[open] {border-color:var(--accent)}

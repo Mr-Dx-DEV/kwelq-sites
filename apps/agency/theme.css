@@ -325,3 +325,19 @@ body.agency .studio .hero>div:first-child p {text-wrap:pretty}
 
 .agency .service-finder input{display:block;margin:8px 0 12px;padding:14px;border-radius:12px;background:var(--surface);color:var(--ink);width:100%;border:1px solid var(--line);font:inherit;font-size:16px}
 .agency .directory a[hidden]{display:none}
+.agency .copy:has(.kq-studies,#monthly-care){max-width:1190px}
+@media(min-width:960px){
+ .agency .copy:has(.process)>#monthly-care{grid-column:1/-1}
+ .agency .copy:has(#monthly-care)>.process{grid-row:1/6}
+}
+.agency .offer-block{margin-block:32px;padding-block:26px;border-block:1px solid var(--line)}
+.agency .offer-block>h2{margin:0 0 16px;font-size:clamp(27px,3vw,42px)}
+.agency .offer-block>p{margin:16px 0;max-width:70ch}
+.agency .offer-block a{color:var(--accent);text-underline-offset:4px;text-decoration:underline}
+.agency .quote-options>article{display:flex;flex-direction:column}
+.agency .quote-options>article a{margin-top:auto}
+.agency .quote-options strong{font-variant-numeric:tabular-nums}
+.agency :is(.quote-options,.offer-block,.kq-studies){overflow-wrap:anywhere}
+.agency :is(.kq-studies article,.offer-block){scroll-margin-block-start:110px}
+.agency .kq-studies details{margin-bottom:22px}
+.agency .copy:has(#restart) .kq-studies:first-of-type{grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr))}

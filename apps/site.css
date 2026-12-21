@@ -94,7 +94,7 @@ footer{border-top:1px solid var(--line);padding-block:52px 32px}
 .fine{margin-top:38px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:11px;letter-spacing:.04em}
 .fine{flex-wrap:wrap;gap:12px 20px}.fine a{white-space:nowrap}.kq-contact strong{overflow-wrap:anywhere}
 @media(max-width:1050px){:root{--gutter:4vw}}
-@media(max-width:940px){
+@media(max-width:1180px){
   .bar{height:74px;gap:10px}
   .brand{font-size:28px}
   .brand svg{height:30px;width:auto}
@@ -186,7 +186,7 @@ form[aria-busy=true]:after{content:"";position:absolute;inset:auto 5% -3px;heigh
 .draft textarea{resize:vertical}
 .draft select,.draft input,.draft textarea{transition:box-shadow .2s,border-color .2s}
 .draft :is(input,select,textarea):focus{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--accent)}
-@media(max-width:940px) and (scripting:none){
+@media(max-width:1180px) and (scripting:none){
   .bar:has(.menu[hidden]){flex-wrap:wrap;height:auto;padding-block:12px}
   .bar .menu[hidden]+nav{display:flex;position:static;order:4;flex-wrap:wrap;padding:0;box-shadow:none}
 }
@@ -235,7 +235,7 @@ main:focus{outline:none}
  .actions .button,.bar .ink{translate:calc(var(--px,0)*4px) calc(var(--py,0)*3px);transition:translate .24s var(--ease),transform .2s,background .2s}
 }
 @media(max-width:1000px){footer .platforms{grid-template-columns:1fr 1fr;gap:0 22px}}
-@media(max-width:940px){
+@media(max-width:1180px){
  .bar .launcher{position:static}
  .bar .launcher .platforms{display:grid;top:100%;right:var(--gutter);max-width:94vw}
  .bar .tools{gap:4px}
@@ -259,7 +259,6 @@ main:focus{outline:none}
 .suggestions a:nth-child(n+2){animation-delay:.035s}
 .suggestions a:nth-child(n+4){animation-delay:.07s}
 .bar .launcher summary:focus-visible{outline:3px solid var(--focus)}
-@media(max-width:1090px) and (min-width:941px){.bar #navigation{gap:16px;font-size:14px}.bar .tools{gap:4px}.bar .ink{padding-inline:12px}}
 
 
 .guidance,.feedback-note{display:flex;align-items:center;flex-wrap:wrap;gap:16px 24px;border-block:1px solid var(--line);padding:28px 0;margin-top:48px}
@@ -331,11 +330,6 @@ html[data-appearance=light] .store footer {background:var(--surface);color:var(-
   html[data-appearance] body .bar .brand {font-size:19px}
   html[data-appearance] .store .bar .brand svg {width:58px}
 }
-@media(min-width:941px) and (max-width:1160px){
-  html[data-appearance] body .bar #navigation {gap:13px;font-size:14px}
-  html[data-appearance] body .bar .tools {gap:4px}
-  html[data-appearance] body .bar .ink {padding-inline:10px}
-}
 @media(prefers-reduced-motion:no-preference){
   .bar .kq-theme svg {transition:rotate .24s ease}
   .bar .kq-theme[aria-checked=true] svg {rotate:45deg}
@@ -348,11 +342,11 @@ body>header .bar a.ink {min-height:var(--tap);display:inline-flex;align-items:ce
 body>header .launcher .platforms {max-height:calc(100dvh - 96px);overflow:auto}
 body>header .launcher .platforms a {min-height:var(--tap)}
 body>header .launcher .platforms a:focus-visible {outline-offset:-3px}
-@media(min-width:941px){
+@media(min-width:1181px){
   #navigation a {min-height:var(--tap);display:inline-flex;align-items:center}
   .bar #navigation a:after {bottom:1px}
 }
-@media(max-width:940px){
+@media(max-width:1180px){
   .bar .menu[aria-expanded=true]+nav {gap:3px;max-height:calc(100dvh - 82px);overflow:auto}
   html[data-appearance] body .bar :is(.menu,.kq-theme,.launcher summary) {min-height:40px;min-width:36px}
   .bar .tools a.ink {min-height:40px}
@@ -361,7 +355,7 @@ body>header .launcher .platforms a:focus-visible {outline-offset:-3px}
 /* Visible selection remains independent of decorative movement. */
 #navigation a:after {transform-origin:right;transition:transform .23s var(--ease)}
 #navigation a:is(:hover,:focus-visible,[aria-current]):after {transform-origin:left;transform:scaleX(1)}
-@media(max-width:940px){
+@media(max-width:1180px){
   .bar #navigation a {padding-inline:8px}
   .bar #navigation a:focus-visible {outline-offset:-3px}
   .bar #navigation a:after {right:auto;width:32px}
@@ -423,7 +417,7 @@ html[data-appearance] body .bar :is(.launcher[open] summary,.menu[aria-expanded=
 @media(scripting:enabled){
   html[data-appearance] body .bar .kq-theme[hidden]{display:grid!important;visibility:hidden}
 }
-@media(scripting:enabled) and (max-width:940px){
+@media(scripting:enabled) and (max-width:1180px){
   body .bar .menu[hidden]{display:grid!important;visibility:hidden}
 }
 @media(max-width:480px){

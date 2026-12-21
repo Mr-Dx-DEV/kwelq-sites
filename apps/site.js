@@ -1,7 +1,7 @@
 /* global document, performance, matchMedia, IntersectionObserver, navigator, window, CustomEvent */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  // Only an explicit appearance choice is stored, scoped to this origin.
+  // Appearance is scoped to this origin. Regional preferences are handled separately.
   const scheme = matchMedia('(prefers-color-scheme: dark)');
   const preferenceKey = 'kwelq.appearance';
   const valid = value => value === 'light' || value === 'dark' ? value : null;
@@ -79,7 +79,7 @@
     if(e.target.closest('a'))setMenu(false);
   });
   // The browser may blur a hidden control before it dispatches the media change.
-  const compact=matchMedia('(max-width:940px)');
+  const compact=matchMedia('(max-width:1180px)');
   const transferFocus=focused=>{
     if(compact.matches && navigation?.contains(focused)) menu.focus({preventScroll:true});
     if(!compact.matches && focused===menu) navigation?.querySelector('a')?.focus({preventScroll:true});
@@ -431,7 +431,6 @@
 
 // Only send known page paths. Never send searches, fragments, cookies or visitor IDs.
 (() => {
-  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||window.top!==window.self)return;
   const routes={
   "kwelq.com": [
     "/",
@@ -516,6 +515,9 @@
   ]
 };
   if(!Object.hasOwn(routes,location.hostname)||!routes[location.hostname].includes(location.pathname))return;
+  // Limit external translation to known public routes, even when counting is off.
+  document.querySelector('#region .region-more').dataset.page=location.origin+location.pathname;
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||window.top!==window.self)return;
   fetch('https://requests.kwelq.com/count',{method:'POST',referrerPolicy:'no-referrer',credentials:'omit',
     headers:{'Content-Type':'text/plain'},body:location.pathname,keepalive:true,redirect:'error'}).catch(()=>{});
 })();

@@ -29,7 +29,7 @@ export const query=z.strictObject({
 type Filters=z.infer<typeof query>;
 const review=records.length>0;
 const normal=(s:string)=>s.toLowerCase().replace(/qb[- ]core/g,'qbcore').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const price=(item:RecordView)=>item.cents===null?'Free':'USD '+(item.cents/100).toFixed(2);
+const price=(item:RecordView)=>item.cents===null?'Free':`<span data-usd-cents="${item.cents}" translate="no">$${(item.cents/100).toFixed(2)} USD</span>`;
 const summary='Explore resource categories. Purchases and downloads are closed.';
 const guides=`<nav class="game-help" aria-label="Preparation guides">${link(url('docs','/compatibility'),'Check compatibility ↗')}${link(url('docs','/installation'),'Installation checklist ↗')}${link(url('support','/products'),'Product support ↗')}</nav>`;
 const select=(name:string,title:string,options:Map<string,string>,value?:string)=>
@@ -155,10 +155,14 @@ export function catalogue(raw:Filters,search:string){
   return article(title,summary,`<section class="wrap market">
     <div class="market-intro"><div><span class="n3-kicker">Kwelq Store / ${review?'Local review':'Directory'}</span>
     <h1>${title}</h1></div><p>${review?'Local records only. Rights and compatibility need review. Purchases and downloads are closed.':'Select a game and category to request a resource, or try the free tools below.'}</p></div>
+    ${!review?`<details class="request-guide"><summary>How product requests work</summary>
+    <p>Choose a game and category. Include your server version, framework, dependencies and intended use. We need to confirm compatibility, licensing, price, delivery and support before a sale.</p>
+    <p>Checkout and downloads are closed. A request makes no charge and reserves no item. Keep payment details and server credentials private.</p>
+    ${link(url('support','/orders'),'Existing order help ↗')} · ${link(url('support','/refunds'),'Refund guidance ↗')}</details>`:''}
     ${tools(p)}
     <div class="market-count"><div role="status"><h2>${esc(result)}</h2></div>
     ${gameName?link('/games/'+game,gameName+' categories ↗'):link('/#games','Browse games ↗')}</div>
-    <nav class="game-help" aria-label="Request help">${link('https://requests.kwelq.com/enquiry#games/'+game+'/'+framework,'Need a custom script or server fix? ↗')}${link('https://requests.kwelq.com/order','Request a product ↗')}${link('https://support.kwelq.com/orders','I already ordered ↗')}${link('https://requests.kwelq.com/ticket#installation','Technical support ↗')}</nav>
+    <nav class="game-help" aria-label="Request help">${link('https://requests.kwelq.com/enquiry#games/'+game+'/'+framework,'Need a custom script or server fix? ↗')}${link('https://requests.kwelq.com/order'+(gameName?'#'+encodeURIComponent([gameName,topics.get(category)].filter(Boolean).join(' / ')):''),'Request a product ↗')}${link('https://support.kwelq.com/orders','I already ordered ↗')}${link('https://requests.kwelq.com/ticket#installation','Technical support ↗')}</nav>
     ${!review&&priceFilter?'<p class="market-hint">No published products match these filters. Browse the category directory below.</p>':''}
     ${cards.length&&!invalid?`<div class="market-grid">${cards.join('')}</div>`:
       `<div class="market-empty">${icon('search')}<p>Try a shorter search or change the filters.</p>${link('/store','Clear all filters','market-action')}</div>`}
