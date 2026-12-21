@@ -307,3 +307,6 @@ body.agency .studio .hero>div:first-child p {text-wrap:pretty}
   body.agency .studio .selector {transition:border-color .2s,box-shadow .2s}
   body.agency .studio .selector:focus-within {border-color:#8badff;box-shadow:0 14px 45px #15388452}
 }
+@media(max-width:355px){
+  html[data-appearance] body.agency .bar .brand svg{display:none}
+}
