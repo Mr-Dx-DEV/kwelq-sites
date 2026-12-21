@@ -10,6 +10,10 @@ import exchange from '../apps/region/rates.json' with {type:'json'};
 
 preflight();
 execFileSync(process.execPath,['scripts/portfolio-tests.mjs'],{stdio:'inherit'});
+// Let the child validate its own compiler path without inheriting the parent's override.
+execFileSync(process.execPath,['scripts/game-regressions.mjs'],{
+  stdio:'inherit',env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot,KWELQ_TOOLS:process.env.KWELQ_TOOLS}
+});
 assert.equal(new Set(labels.languages).size,labels.languages.length);
 for(const row of Object.values(labels.strings)){
   assert.equal(row.length,labels.languages.length);
@@ -59,19 +63,40 @@ for (const id of ids) {
     .map(m => m[1].replaceAll('&amp;', '&'));
   assert(urls.includes(origin + '/'));
   const key=id.slice(6);
-  assert.equal(urls.length, {agency:21,store:4,docs:11,support:8}[key]);
+  assert.equal(urls.length, {agency:21,store:13,docs:11,support:8}[key]);
   const campaign=await run('/?utm_source=test&utm_campaign=launch&gclid=abc');
   assert.equal(campaign.status,302);
   assert.equal(campaign.headers.get('location'),origin+'/');
   assert.match(await (await run('/robots.txt')).text(),/Allow: \/\nDisallow: \/admin/);
-  const excluded={agency:'/quote',store:'/games/fivem',docs:'/search?q=install',support:'/contact'}[key];
+  const excluded={agency:'/quote',store:'/games/fivem/status',docs:'/search?q=install',support:'/contact'}[key];
   assert(!urls.includes(origin+excluded));
   const page=await run(excluded);
   assert.equal(page.status,200);
   assert.match(page.headers.get('x-robots-tag'),/noindex/);
   if(key==='store'){
     const catalogue=await (await run('/store?game=fivem&category=scripts')).text();
-    assert(catalogue.includes('order#FiveM%20%2F%20Scripts'));
+    assert(catalogue.includes('/games/fivem/store?category=scripts'));
+    const registry=(await import('../apps/store/games.json',{with:{type:'json'}})).default;
+    assert.equal(Object.keys(registry).length,9);
+    assert.equal(new Set(Object.values(registry).flatMap(g=>g.hosts)).size,10);
+    for(const [id,g] of Object.entries(registry)){
+      const base='/games/'+id;
+      for(const part of ['','/services','/servers','/store','/free','/guides','/support','/status']){
+        const res=await run(base+part);
+        assert.equal(res.status,200,base+part);
+        const html=await res.text();
+        assert(html.includes('gw-'+g.theme)&&html.includes('data-game="'+id+'"'));
+        assert(!html.includes('enquiry#games'));
+      }
+      for(const alias of ['/game/'+id,'/free/'+id,base+'/',...(id==='fivem'?['/game/5m','/games/5m']:[])]){
+        const res=await run(alias);
+        assert.equal(res.status,301);
+        assert.equal(new URL(res.headers.get('location'),origin).pathname,base);
+      }
+    }
+    for(const path of ['/games/unknown','/games/fivem/unknown'])assert.equal((await run(path)).status,404);
+    for(const path of ['/games/redm?framework=qbcore','/games/redm?game=fivem','/games/fivem?framework=vorp','/store?game=redm&framework=qbox','/games/fivem?game=fivem&game=redm'])assert.equal((await run(path)).status,400);
+    assert.equal((await run('/games/redm/store?framework=vorp&category=scripts')).status,200);
     assert(catalogue.includes('Checkout and downloads are closed.'));
     const redirect=await run('/free/fivem');
     assert.equal(redirect.status,301);

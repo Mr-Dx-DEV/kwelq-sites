@@ -1,0 +1,455 @@
+{
+  "fivem": {
+    "id": "fivem",
+    "slug": "fivem",
+    "name": "FiveM",
+    "order": 1,
+    "hosts": [
+      "fivem.kwelq.com",
+      "5m.kwelq.com"
+    ],
+    "theme": "neon",
+    "scene": "Coastal nights",
+    "hero": "Build your city. Keep it running.",
+    "intro": "Tell us what happens from joining the server to the first failed action. Include the affected Lua resource and game build if known.",
+    "question": "Server build or resource version",
+    "frameworks": [
+      "QBCore",
+      "Qbox",
+      "ESX",
+      "Standalone",
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "mlos-maps": "Maps",
+      "scripts": "Scripts",
+      "vehicles": "Vehicles",
+      "clothing": "Clothing",
+      "props": "Props",
+      "ui-and-hud": "UI and HUD",
+      "in-game-items": "In-game items",
+      "server-packs": "Server packs",
+      "bundles": "Bundles",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "build": "Server build",
+      "recovery": "Server recovery",
+      "custom": "Custom script",
+      "install": "Resource installation",
+      "maintenance": "Server maintenance",
+      "crash": "Crash diagnosis",
+      "bug": "Bug fixing",
+      "conflict": "Resource conflicts",
+      "database": "Database repair",
+      "ui": "UI and HUD",
+      "performance": "Optimization",
+      "migration": "Framework migration",
+      "deployment": "Deployment"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-fivem",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "redm": {
+    "id": "redm",
+    "slug": "redm",
+    "name": "RedM",
+    "order": 2,
+    "hosts": [
+      "redm.kwelq.com"
+    ],
+    "theme": "canyon",
+    "scene": "Frontier trails",
+    "hero": "Set up your frontier server.",
+    "intro": "Describe the town, economy or stable system involved. Mention the resource order and the point where a player gets stuck.",
+    "question": "RedM build or resource version",
+    "frameworks": [
+      "VORP",
+      "RSG",
+      "Standalone",
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "mlos-maps": "Maps",
+      "scripts": "Scripts",
+      "horses": "Horses",
+      "wagons": "Wagons",
+      "outfits": "Outfits",
+      "server-packs": "Server packs",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "build": "Server build",
+      "recovery": "Server recovery",
+      "custom": "Custom work",
+      "install": "Resource installation",
+      "maintenance": "Server maintenance"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-redm",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "minecraft": {
+    "id": "minecraft",
+    "slug": "minecraft",
+    "name": "Minecraft",
+    "order": 3,
+    "hosts": [
+      "minecraft.kwelq.com"
+    ],
+    "theme": "block",
+    "scene": "Forest realms",
+    "hero": "Shape your next world.",
+    "intro": "Mention Java or Bedrock, the game version and any plugins or resource packs that must work together.",
+    "question": "Edition and version",
+    "frameworks": [
+      "Java",
+      "Bedrock",
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "worlds": "Worlds",
+      "resource-packs": "Resource packs",
+      "server-tools": "Server tools",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "assessment": "Check availability"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-minecraft",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "terraria": {
+    "id": "terraria",
+    "slug": "terraria",
+    "name": "Terraria",
+    "order": 4,
+    "hosts": [
+      "terraria.kwelq.com"
+    ],
+    "theme": "crystal",
+    "scene": "Crystal depths",
+    "hero": "Make room for the next expedition.",
+    "intro": "Describe the world size, difficulty and whether players use tModLoader. Keep your world file private.",
+    "question": "Version and mod loader",
+    "frameworks": [
+      "Vanilla",
+      "tModLoader",
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "worlds": "Worlds",
+      "texture-packs": "Texture packs",
+      "server-tools": "Server tools",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "assessment": "Check availability"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-terraria",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "valheim": {
+    "id": "valheim",
+    "slug": "valheim",
+    "name": "Valheim",
+    "order": 5,
+    "hosts": [
+      "valheim.kwelq.com"
+    ],
+    "theme": "fjord",
+    "scene": "Northern shores",
+    "hero": "Bring your crew back to the fjord.",
+    "intro": "Tell us about the world save, dedicated hosting, crossplay and any mods that changed before the issue.",
+    "question": "Server version and crossplay",
+    "frameworks": [
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "worlds": "Worlds",
+      "builds": "Builds",
+      "server-tools": "Server tools",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "assessment": "Check availability"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-valheim",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "luanti": {
+    "id": "luanti",
+    "slug": "luanti",
+    "name": "Luanti",
+    "order": 6,
+    "hosts": [
+      "luanti.kwelq.com"
+    ],
+    "theme": "islands",
+    "scene": "Sky islands",
+    "hero": "Build across the islands.",
+    "intro": "Identify the base game, engine version and the mods or texture packs the map depends on.",
+    "question": "Engine and game version",
+    "frameworks": [
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "mlos-maps": "Maps",
+      "textures": "Textures",
+      "server-tools": "Server tools",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "assessment": "Check availability"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-luanti",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "rust": {
+    "id": "rust",
+    "slug": "rust",
+    "name": "Rust",
+    "order": 7,
+    "hosts": [
+      "rust.kwelq.com"
+    ],
+    "theme": "oxide",
+    "scene": "Industrial coast",
+    "hero": "Plan the next wipe.",
+    "intro": "Describe the map size, wipe schedule and plugin changes. Keep server addresses and admin credentials private.",
+    "question": "Server version and plugins",
+    "frameworks": [
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "mlos-maps": "Maps",
+      "prefabs": "Prefabs",
+      "server-tools": "Server tools",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "assessment": "Check availability"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-rust",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "ark": {
+    "id": "ark",
+    "slug": "ark",
+    "name": "ARK",
+    "order": 8,
+    "hosts": [
+      "ark.kwelq.com"
+    ],
+    "theme": "canopy",
+    "scene": "Tropical ridges",
+    "hero": "Plan your next settlement.",
+    "intro": "Specify the edition, map, structures and mod load order. Mention whether travel between servers is affected.",
+    "question": "Platform and build",
+    "frameworks": [
+      "Survival Evolved",
+      "Survival Ascended",
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "mlos-maps": "Maps",
+      "structures": "Structures",
+      "server-tools": "Server tools",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "assessment": "Check availability"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-ark",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  },
+  "factorio": {
+    "id": "factorio",
+    "slug": "factorio",
+    "name": "Factorio",
+    "order": 9,
+    "hosts": [
+      "factorio.kwelq.com"
+    ],
+    "theme": "foundry",
+    "scene": "Factory floor",
+    "hero": "Keep the factory moving.",
+    "intro": "Describe the blueprint or scenario, game version and mod dependencies. Mention the production step that slows down.",
+    "question": "Version and expansions",
+    "frameworks": [
+      "Other",
+      "Not sure"
+    ],
+    "categories": {
+      "blueprints": "Blueprints",
+      "scenarios": "Scenarios",
+      "server-tools": "Server tools",
+      "free-assets": "Free items"
+    },
+    "services": {
+      "assessment": "Check availability"
+    },
+    "support": {
+      "order": "Existing order",
+      "project": "Existing project",
+      "technical": "Technical support"
+    },
+    "guides": [
+      "compatibility",
+      "installation",
+      "configuration",
+      "versions",
+      "troubleshooting",
+      "deployment"
+    ],
+    "asset": "kq-factorio",
+    "visible": true,
+    "motion": true,
+    "open": true,
+    "products": true,
+    "help": true
+  }
+}

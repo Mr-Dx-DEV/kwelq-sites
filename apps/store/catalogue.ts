@@ -14,13 +14,13 @@ export const categoryKey=(label:string)=>[...sectionNames].find(([,name])=>name=
 const kinds=[...new Set(entries.flatMap(([, [,labels]])=>labels))];
 const topics=new Map(kinds.map(name=>[categoryKey(name),name] as const));
 const icons:Record<string,Icon>={Maps:'map',Scripts:'code',Clothing:'shirt',Outfits:'shirt',Vehicles:'vehicle','Free items':'gift','Server tools':'server',Blueprints:'nodes',Worlds:'cloud'};
-const frameworks=new Map([['qbcore','QBCore'],['qbox','QBox'],['esx','ESX'],['standalone','Standalone']]);
+const frameworks=new Map([['qbcore','QBCore'],['qbox','Qbox'],['esx','ESX'],['standalone','Standalone'],['vorp','VORP'],['rsg','RSG']]);
 const term=z.string().trim().max(100).optional();
 export const query=z.strictObject({
   q:term,search:term,category:term,c:term,type:term,slug:term,
   game:z.string().refine(s=>s==='all'||Object.hasOwn(games,s)).optional(),
   kind:z.enum(['all','free','paid']).optional(),
-  framework:z.enum(['all','qbcore','qbox','esx','standalone']).optional(),
+  framework:z.enum(['all','qbcore','qbox','esx','standalone','vorp','rsg','other','not-sure','java','bedrock','vanilla','tmodloader','survival-evolved','survival-ascended']).optional(),
   sort:z.enum(['directory','relevance','az','za','low','high']).optional(),
   page:z.string().regex(/^[1-9]\d{0,2}$/).optional(),
   min:z.string().regex(/^(?:\d{1,6}(?:\.\d{1,2})?)?$/).optional(),
@@ -95,9 +95,9 @@ export function itemPage(r:RecordView,search:string){
     ${guides}</article>
     <section class="wrap market market-related"><h2>Other FiveM scripts</h2><div class="market-grid">${related.map(x=>card(x,search)).join('')}</div></section>`);
 }
-function groupCard(name:string,group:typeof entries){
+function groupCard(name:string,group:typeof entries,setup:string){
   return `<article class="market-topic"><div>${icon(icons[name]??'box')}<h2>${esc(name)}</h2></div>
-    <div>${group.map(([id,[game]])=>link('/games/'+id+'#category-'+categoryKey(name),game+' ↗')).join('')}</div></article>`;
+    <div>${group.map(([id,[game]])=>link('/games/'+id+setup+'#category-'+categoryKey(name),game+' ↗')).join('')}</div></article>`;
 }
 function pager(p:Filters,count:number,page:number){
   const pages=Math.ceil(count/9);
@@ -145,9 +145,14 @@ export function catalogue(raw:Filters,search:string){
     .filter(({name,group})=>group.length&&(category==='all'||categoryKey(name)===category))
     .sort((a,b)=>compare(a.name,b.name));
   const count=review?products.length:groups.length;
+  // Only a specific game's validated framework can follow a catalogue link.
+  const setup=game!=='all'&&framework!=='all'?'?framework='+framework:'';
   const cards=review?products.slice(start,start+9).map(item=>card(item,search)):
-    groups.map(({name,group})=>groupCard(name,group));
+    groups.map(({name,group})=>groupCard(name,group,setup));
   const gameName=entries.find(([key])=>key===game)?.[1][0];
+  const root='/games/'+game;
+  const selected=category!=='all'&&entries.some(([id,[,names]])=>id===game&&names.some(n=>categoryKey(n)===category));
+  const storeQuery=selected?'?category='+category+setup.replace('?','&'):setup;
   const title=(gameName??(review?'FiveM':'Game'))+' catalogue';
   const result=invalid||(!cards.length?(count?'Page unavailable':review?'No matching records':'No matching categories'):
     count+' '+(review?(count===1?'record':'records'):(count===1?'category':'categories')));
@@ -161,8 +166,12 @@ export function catalogue(raw:Filters,search:string){
     ${link(url('support','/orders'),'Existing order help ↗')} · ${link(url('support','/refunds'),'Refund guidance ↗')}</details>`:''}
     ${tools(p)}
     <div class="market-count"><div role="status"><h2>${esc(result)}</h2></div>
-    ${gameName?link('/games/'+game,gameName+' categories ↗'):link('/#games','Browse games ↗')}</div>
-    <nav class="game-help" aria-label="Request help">${link('https://requests.kwelq.com/enquiry#games/'+game+'/'+framework,'Need a custom script or server fix? ↗')}${link('https://requests.kwelq.com/order'+(gameName?'#'+encodeURIComponent([gameName,topics.get(category)].filter(Boolean).join(' / ')):''),'Request a product ↗')}${link('https://support.kwelq.com/orders','I already ordered ↗')}${link('https://requests.kwelq.com/ticket#installation','Technical support ↗')}</nav>
+    ${gameName?link(root+setup,gameName+' categories ↗'):link('/#games','Browse games ↗')}</div>
+    <nav class="game-help" aria-label="Request help">
+      ${link(gameName?root+'/services'+setup:'/#games','Find game services ↗')}
+      ${link(gameName?root+'/store'+storeQuery:'/#games','Request a product ↗')}
+      ${link(gameName?root+'/support'+setup:'https://support.kwelq.com/orders','I already ordered ↗')}
+      ${link(gameName?root+'/support'+setup:'https://requests.kwelq.com/ticket#installation','Technical support ↗')}</nav>
     ${!review&&priceFilter?'<p class="market-hint">No published products match these filters. Browse the category directory below.</p>':''}
     ${cards.length&&!invalid?`<div class="market-grid">${cards.join('')}</div>`:
       `<div class="market-empty">${icon('search')}<p>Try a shorter search or change the filters.</p>${link('/store','Clear all filters','market-action')}</div>`}
