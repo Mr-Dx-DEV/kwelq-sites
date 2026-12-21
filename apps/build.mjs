@@ -11,7 +11,7 @@ const perSite={
   agency:['apps/agency/enquiry.ts','apps/providers.ts','apps/agency/art.ts','apps/forms.ts','apps/sections.ts','apps/review-panel.mjs',...visual('developers','ribbons','contact','services')],
   support:['apps/forms.ts'],
   docs:visual('guides'),
-  store:['apps/store/catalogue.ts','apps/store/records.ts','apps/sections.ts','apps/review-panel.mjs',...visual('developers','categories','showcase','terrain')],
+  store:['apps/store/art.mjs','apps/store/catalogue.ts','apps/store/records.ts','apps/sections.ts','apps/review-panel.mjs',...visual('developers','categories','showcase','terrain')],
 };
 const entry=id=>'apps/'+id+(['store','docs'].includes(id)?'/public.ts':'/index.ts');
 export function workerInputs(id){
