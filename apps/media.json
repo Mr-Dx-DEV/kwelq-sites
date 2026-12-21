@@ -39,5 +39,194 @@
     "sites": [
       "store"
     ]
+  },
+  {
+    "file": "kq-ark-512.webp",
+    "sha256": "df1c70374f6c66960b8be5245a00ee4e6c70c46c822d50109526bd0060ba76b1",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-ark-896.webp",
+    "sha256": "d604ad2d36cb120ab5db4a40b8a75bb9b5cb83359a087a8663a3d13f618bf602",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-ark-1168.webp",
+    "sha256": "6d87606e84d1125de4e3a80231b2a88bb9139f304ba73887d9428960e5304617",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-factorio-512.webp",
+    "sha256": "00f96064c2627310e0f3697e0916d21b714d37be276b381bbebd9b7beb8a1a1b",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-factorio-896.webp",
+    "sha256": "9f9f99c54a7dd6958c2fc612b400efe975c5546dac600fc6632ab446d5843fd5",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-factorio-1168.webp",
+    "sha256": "e1973152aec8eda06b868c109b21c74c3e32f2f09aca222beea6ac45f8d56990",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-fivem-512.webp",
+    "sha256": "d4028c9933705a0ea864d6cb83e99c69084c1fad39a56f8eb1003befa4b454d2",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-fivem-896.webp",
+    "sha256": "4601d4d68b525f1b2fd792a4a05c532626d1968c8c8c0ea745a67f3e08090d62",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-fivem-1664.webp",
+    "sha256": "b22aefc97537a92b6c7759f8497c4d6d766861ace25e33f55cae803c1228b006",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-redm-512.webp",
+    "sha256": "f7dc3d0eb79d71108634775cb2df3c9d71422c8658dd96970d8ff435bf018c87",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-redm-896.webp",
+    "sha256": "cdb1461066ebf7c83dc4d63b28d678b37b1a2c5c2f008804156f8f534ab68637",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-redm-1168.webp",
+    "sha256": "cc7f3810309970207ff3eacc3eb95ab23a93598e29c35de7514e602823202361",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-minecraft-512.webp",
+    "sha256": "b7020f3f0d09118f496bc51f24cba06dc1c670ead6c1bdaa2b946cca49bbdc8d",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-minecraft-896.webp",
+    "sha256": "0ac9d74aadafe8daaa24f6581c5c1d623e54734f68c3d2ccb66219ddf9adc9e5",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-minecraft-1168.webp",
+    "sha256": "6e67961cffa15baff6b2f4d5960c180c44e170edd32b790d073200d1f7eaf449",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-terraria-512.webp",
+    "sha256": "8df44a7ff2927bc6f811e762f7a002301ac592a44e07fe6262c9c66fdcb07461",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-terraria-896.webp",
+    "sha256": "ad3b8a6234eff656dd71ffb29a27eb955f97de511d624c9236cb62b8862e0ba6",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-terraria-1168.webp",
+    "sha256": "becb5217ba09e955f09748bf21cb53bd94396b125aa90893001e5d796e34ffd3",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-valheim-512.webp",
+    "sha256": "e5587045e0034b59080254f7d342afab5a9af8bbdcddf6cd434777894db2431b",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-valheim-896.webp",
+    "sha256": "b40c7961c1bcf4251d5c5062c6931e94960eea125c3b819d2ac59b2c76dabc31",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-valheim-1168.webp",
+    "sha256": "8d3c60f2c4a0acf5ce003f3cd0960d38702287271895b7d2122033b3070538a7",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-luanti-512.webp",
+    "sha256": "0e8422033da1d391fd0f7620192ef479347b15701381b9fa515f7f69298e3f6e",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-luanti-896.webp",
+    "sha256": "41541d09691bd29ebd3556f6ec23584e405dc1be285a9739c4f8fb497bd0e3f4",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-luanti-1168.webp",
+    "sha256": "3bb2cf90bde8c497b30fead48cd99bc57e2cabfbe6930976f5916283dc93ab60",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-rust-512.webp",
+    "sha256": "4db2c9b17a3195812d201c473810f3e5d0e9d31de50ca2ffba1b0d0ecdec05e8",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-rust-896.webp",
+    "sha256": "ea970d5ac580de8b45068ad7e7af840c7c8d9967a7227a2edb7def0dc3dce1bd",
+    "sites": [
+      "store"
+    ]
+  },
+  {
+    "file": "kq-rust-1168.webp",
+    "sha256": "9d7227b11188c966325d8dd9e94a81d5a7c3b5c4714178201d0bac185851bfc5",
+    "sites": [
+      "store"
+    ]
   }
 ]

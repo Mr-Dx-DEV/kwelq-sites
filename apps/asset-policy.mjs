@@ -1,3 +1,4 @@
+import './store/art.mjs';
 import { readFileSync, realpathSync, lstatSync } from 'node:fs';
 import { TextEncoder } from 'node:util';
 import { resolve } from 'node:path';

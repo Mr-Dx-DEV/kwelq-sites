@@ -1,6 +1,6 @@
+import './art.mjs';
 import {catalogue,categoryKey,entries,itemPage,query,sectionNames} from './catalogue';
 import {records} from './records';
-import { terrain } from '../../kwelq-visual/terrain.mjs';
 import { escapeHtml as esc } from '../escape';
 import { site } from '../site';
 import { article, layout, link, url, type Article } from '../ui';
@@ -39,46 +39,73 @@ const example=sample.split('\n').map((line,i)=>{
   }).join('');
   return '<span class="lua-line"><small aria-hidden="true">'+String(i+1).padStart(2,'0')+'</small>'+text+'</span>';
 }).join('');
-// Every slide is a real directory destination. No association with gameplay media.
-const slides=entries.map(([id,[name,labels]],i)=>`<div class="game-frame" data-key="${esc(id)}"${i?' hidden':''}>
-  <span class="frame-label">${labels.length} categories</span>
-  <h2>${esc(name)}</h2>
-  <p>${labels.map(label=>'<span>'+esc(label)+'</span>').join(' · ')}</p>
-  <a href="/free/${esc(id)}" aria-label="View ${esc(name)} categories">View categories <span aria-hidden="true">↗</span></a>
+// Original concept art for directory navigation only. No product screenshots.
+const artwork = (id:string, view:'poster'|'tile'|'detail', first=false) => {
+  const base='/kq-'+esc(id)+'-';
+  const full=id==='fivem'?1664:1168;
+  const set=base+'512.webp 512w, '+base+'896.webp 896w'+(view==='tile'?'':', '+base+full+'.webp '+full+'w');
+  const sizes=view==='tile'?'(max-width:640px) 92vw, (max-width:970px) 45vw, min(30vw, 640px)':
+    view==='detail'?'(max-width:800px) 92vw, min(75vw, 1640px)':'(max-width:900px) 91vw, min(51vw, 1130px)';
+  // Load only the first slide on first paint. Hydrate subsequent sources just in time.
+  const deferred=view==='poster'&&!first;
+  const src=deferred?'data-src':'src';
+  return `<img class="kq-${view}${first?' is-current':''}" width="1600" height="900" alt="" draggable="false"
+    ${view==='tile'?'loading="lazy" ':first?'fetchpriority="high" ':''}decoding="async"
+    sizes="${sizes}" ${src}set="${set}" ${src}="${base}${view==='tile'?512:896}.webp">`;
+};
+const glyph=(d:string)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${d}"/></svg>`;
+const allArt=entries.map(([id],i)=>artwork(id,'poster',i===0)).join('');
+const slides=entries.map(([id,[name,labels]],i)=>`<div class="poster-label" data-key="${esc(id)}"${i?' hidden':''}>
+  <h2><a href="/free/${esc(id)}" aria-label="View ${esc(name)} categories">${esc(name)}${glyph('M5 19 19 5M6 5h13v13')}</a></h2>
+  <p>${labels.map(label=>'<span>'+esc(label)+'</span>').join('')}</p>
 </div>`).join('');
-const hero=`<section class="classic-hero game-hero" aria-label="Kwelq Store game resources"><div class="wrap classic-grid">
- <div class="classic-copy">
- <span class="depot-label"><i aria-hidden="true"></i>Kwelq Store &#160; / &#160; Game directory</span>
- <h1>Game assets.<br><strong>Server tools.</strong></h1>
- <p>Explore categories across ${entries.length} games. No products are listed and purchases are closed.</p>
- <div class="kq-actions">
-    <a class="classic-cta" href="#games">Browse games <span aria-hidden="true">↓</span></a>
-    <a href="#questions">How it works ↘</a></div>
+const prev=glyph('m14.5 5-7 7 7 7'), next=glyph('m9.5 5 7 7-7 7');
+const playback=`<div class="kq-controls">
+  <button class="kq-step" type="button" aria-label="Previous game">${prev}</button>
+  <span class="kq-index"></span>
+  <button class="kq-step" type="button" aria-label="Next game">${next}</button>
+</div>`;
+const hero=`<section class="kq-spotlight" aria-label="Kwelq Store game resources">
+<div class="kq-sky" aria-hidden="true"><i></i><i></i><i></i><canvas width="1" height="1"></canvas></div>
+<div class="wrap kq-feature">
+ <div class="kq-story">
+  <span class="kq-overline"><i aria-hidden="true"></i>Kwelq Store <b aria-hidden="true">/</b> Game directory</span>
+  <h1>Game assets<span>.</span><br><em>Server tools<span>.</span></em></h1>
+  <p>Explore maps, scripts and server tools across ${entries.length} games, from FiveM to Factorio.</p>
+  <div class="kq-links">
+    <a class="kq-primary" href="#games">Browse games <span>${glyph('M12 4v16M5 13l7 7 7-7')}</span></a>
+    <a href="#questions">${glyph('M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18zM10 10a2 2 0 1 1 3 1.7Q12 12.3 12 13.5M12 16h.01')}How it works</a>
+  </div>
+  <small>${glyph('M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5zM12 14v2')}No products are listed. Purchases are closed.</small>
  </div>
- <div aria-label="Game categories and Lua example" role="region" class="classic-display game-stage">
-   <div class="switchbar" hidden>
-     <div class="modes" role="group" aria-label="Showcase view">
-       <button type="button" aria-pressed="true" data-view="showcase">Games</button>
-       <button type="button" aria-pressed="false" data-view="code"><span aria-hidden="true">&gt;_</span>Code</button>
+ <div aria-label="Game categories and Lua example" role="region" class="kq-carousel">
+   <div class="kq-deck">
+     <div class="kq-picture" role="group" aria-label="Game directory" aria-roledescription="carousel">
+       ${allArt}<canvas class="kq-dust" width="1" height="1" aria-hidden="true"></canvas>
+       <div class="kq-shade" aria-hidden="true"></div>${slides}
      </div>
-     <div class="motion-actions"><span class="kq-still" hidden>Manual · Reduced motion</span><button class="hold" type="button" hidden>Pause</button></div>
-   </div>
-   <div class="artbox">
-     <div class="classic-shot" role="group" aria-label="Game directory" aria-roledescription="carousel">
-       <canvas class="game-field" aria-hidden="true" width="1080" height="640"></canvas>${slides}
-     </div>
-     <div class="inert-code" hidden>
-       <div class="term-title"><i></i><i></i><i></i>categories.lua <span>Lua example</span></div>
+     <div class="kq-lua" hidden>
+       <div class="kq-filename">categories.lua</div>
        <pre aria-label="Lua example. Focus to pause and scroll manually." role="region" tabindex="0"><code>${example}</code></pre>
      </div>
+     <div class="kq-views" role="group" aria-label="Showcase view" hidden>
+       <button type="button" aria-pressed="true" data-view="showcase">${glyph('M8 6h8c3 0 4 2 5 7l.6 3.5c.4 2.7-2 3.5-3.6 2L15 15H9l-3 3.5c-1.6 1.5-4 .7-3.6-2L3 13c1-5 2-7 5-7ZM6 10.6h4M8 8.6v4M15 11.8h.1M17.3 9.4h.1')}Games</button>
+       <button type="button" aria-pressed="false" data-view="code">${glyph('m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18')}Code</button>
+     </div>
+     <button class="kq-enlarge" type="button" aria-label="Expand artwork" hidden>${glyph('M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5')}</button>
    </div>
-   <div class="caption-bar" hidden>
-     <span class="art-caption"></span>
-     <div class="n3-ticks" aria-hidden="true">${entries.map(()=>'<i></i>').join('')}</div>
-     <div class="kq-steppers"><button type="button" aria-label="Previous game">←</button>
-       <span></span><button type="button" aria-label="Next game">→</button></div>
+   <div class="kq-transport" hidden>
+    <button class="kq-play" type="button" aria-label="Pause game rotation"></button>
+    <div class="kq-seek" aria-label="Choose a game" role="group">${entries.map(([, [name]])=>'<button type="button" aria-label="Show '+esc(name)+'"><i></i></button>').join('')}</div>
+    <span class="kq-sr" aria-live="off"></span>
+    ${playback}
    </div>
- </div></div></section>`;
+   <dialog class="kq-viewer" aria-label="Game artwork">
+    <div><img alt=""><button type="button" aria-label="Close artwork" class="kq-close" autofocus>${glyph('m6 6 12 12M6 18 18 6')}</button></div>
+    <footer><span aria-live="polite"></span>${playback}</footer>
+   </dialog>
+ </div>
+</div></section>`;
 const directory=`<section id="games" tabindex="-1" class="wrap n3xdir-entry"><div><span class="n3-kicker">Game directory</span><h2>Browse by game</h2></div>
     <label class="n3-filter" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input aria-label="Filter games by game or category" type="search" placeholder="Find a game or category" maxlength="50" autocomplete="off"></label>
@@ -86,8 +113,8 @@ const directory=`<section id="games" tabindex="-1" class="wrap n3xdir-entry"><di
     <button type="button" hidden data-clear-filter>Clear filter</button>
     <a class="market-jump" href="/store">Explore catalogue ↗</a></div>
     <nav class="n3xdir-tabs" aria-label="Games">`+
-  entries.map(([id,[name,labels]],i)=>`<a href="/free/${id}" data-game="${id}" data-keywords="${esc(labels.join(' ').toLowerCase())}">
-    ${terrain(i)}<small>${labels.length} categories</small><strong>${esc(name)}</strong><span aria-hidden="true">↗</span></a>`).join('')+'</nav></section>';
+  entries.map(([id,[name,labels]])=>`<a href="/free/${id}" data-game="${id}" data-keywords="${esc(labels.join(' ').toLowerCase())}">
+    ${artwork(id,'tile')}<small>${labels.length} categories</small><strong>${esc(name)}</strong><span aria-hidden="true">↗</span></a>`).join('')+'</nav></section>';
 const help=anchors(`<section class="wrap kq-checklist"><div class="n3-intro"><span class="n3-kicker">Server checklist</span><h2>Before you install</h2></div>
     <div><h3>Check compatibility</h3><p>Compare the game version, framework and dependencies with your server setup.</p><a href="/docs/compatibility">Compatibility guide ↗</a></div>
     <div><h3>Read the licence</h3><p>Check permissions for modification, redistribution and commercial use, even for free items.</p></div>
@@ -98,7 +125,7 @@ const help=anchors(`<section class="wrap kq-checklist"><div class="n3-intro"><sp
       <details><summary>Can I buy or download an asset?</summary>
         <p>No. All categories are empty. Checkout and downloads are closed, including free items.</p></details>
       <details><summary>What do the game names mean?</summary>
-        <p>They help you navigate the proposed categories. They don’t indicate an affiliation, approval or permission to distribute content.</p></details>
+        <p>The original illustrations are concept art. Game names help you navigate the proposed categories. They don’t indicate an affiliation, approval or permission to distribute content.</p></details>
       <details><summary>Where can I ask about an existing order?</summary>
         <p>See the <a href="/support/orders">order support guide</a>. Keep payment and account details private.</p></details>
       <a href="/support/">Visit support ↗</a>
@@ -115,7 +142,7 @@ const categoryAdvice:Record<string,string>={
   'Server tools':'Check the supported runtime, permissions and backup procedure.',
   Worlds:'Keep a backup and check the save format and game version.',
 };
-for(const [i,[id,[name,labels]]] of entries.entries()){
+for(const [id,[name,labels]] of entries){
   function gamePage(section?:string){
     const selected=section&&sectionNames.get(section);
     const list=selected&&!labels.includes(selected)?[selected,...labels]:labels;
@@ -129,7 +156,7 @@ for(const [i,[id,[name,labels]]] of entries.entries()){
     }).join('');
     return article(name+' categories',summary,`<section class="wrap kq-categories"><a href="/#games">← All games</a>
     <div class="category-cover" data-game="${id}"><div><span class="n3-kicker">Kwelq Store / Game directory</span>
-    <h1>${esc(name)} categories</h1><p>No products are published and purchases are closed.</p></div>${terrain(i)}</div>
+    <h1>${esc(name)} categories</h1><p>No products are published and purchases are closed.</p></div>${artwork(id,'detail')}</div>
     <div class="kq-options">${options}</div>
     <nav class="game-help" aria-label="Server and order help">${link('/store','Catalogue ↗')}${link(url('docs','/compatibility'),'Check compatibility ↗')}${link(url('docs','/installation'),'Installation checklist ↗')}${link(url('support','/products'),'Product support ↗')}${link(url('support','/orders'),'Existing orders ↗')}</nav></section>`);
   }

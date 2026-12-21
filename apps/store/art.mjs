@@ -1,0 +1,31 @@
+// Only the store Worker and the asset packager need the gallery allowlist.
+import {publicMedia} from '../public-media.mjs';
+publicMedia.store.push(
+  'kq-ark-512.webp',
+  'kq-ark-896.webp',
+  'kq-ark-1168.webp',
+  'kq-factorio-512.webp',
+  'kq-factorio-896.webp',
+  'kq-factorio-1168.webp',
+  'kq-fivem-512.webp',
+  'kq-fivem-896.webp',
+  'kq-fivem-1664.webp',
+  'kq-redm-512.webp',
+  'kq-redm-896.webp',
+  'kq-redm-1168.webp',
+  'kq-minecraft-512.webp',
+  'kq-minecraft-896.webp',
+  'kq-minecraft-1168.webp',
+  'kq-terraria-512.webp',
+  'kq-terraria-896.webp',
+  'kq-terraria-1168.webp',
+  'kq-valheim-512.webp',
+  'kq-valheim-896.webp',
+  'kq-valheim-1168.webp',
+  'kq-luanti-512.webp',
+  'kq-luanti-896.webp',
+  'kq-luanti-1168.webp',
+  'kq-rust-512.webp',
+  'kq-rust-896.webp',
+  'kq-rust-1168.webp'
+);
