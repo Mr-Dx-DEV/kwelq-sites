@@ -12,7 +12,7 @@ export function assemble(bundle, origin, wrapper) {
     assert(/^assets\/[a-z0-9][a-z0-9.-]+$/.test(n));
     const name = n.slice(7), data = bundle.get(n), type = mime[name.split('.').pop()];
     assert(type && !Object.hasOwn(files, name));
-    assets['/'+name] = {size:data.length, sha256:sha(data), mime:type};
+    assets['/'+name] = {size:Buffer.byteLength(data), sha256:sha(data), mime:type};
     files[name] = data;
   }
   const code = bundle.get('index.js').toString();

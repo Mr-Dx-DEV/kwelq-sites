@@ -62,14 +62,23 @@ for (const id of ids) {
   assert.equal((await run('https://preview.' + id + '.pages.dev/site.css')).status, 404);
   assert.equal((await run('/admin')).status, 404);
   assert.equal((await run('/', 'POST')).status, 405);
-  const asset = new Request(origin+'/site.css');
-  const serve = data => app.fetch(asset,{ASSETS:{fetch:async()=>new Response(data)}},{});
-  assert.equal((await serve(files['site.css'])).status,200);
-  assert.equal((await serve('truncated')).status,503);
-  const changed = Buffer.from(files['site.css']);
-  assert(changed.length > 0);
-  changed[0] ^= 1;
-  assert.equal((await serve(changed)).status,503);
+  // Exercise the packaged Worker with the same UTF-8 bytes Pages will serve.
+  for (const name of names) {
+    const asset = new Request(origin + '/' + name);
+    const bytes = Buffer.from(files[name]);
+    const serve = data => app.fetch(asset, {ASSETS:{fetch:async input=>{
+      assert.equal(input.url, asset.url);
+      return new Response(data);
+    }}}, {});
+    const response = await serve(bytes);
+    assert.equal(response.status, 200, id + '/' + name);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes);
+    assert(bytes.length > 0);
+    assert.equal((await serve(bytes.subarray(1))).status, 503);
+    const changed = Buffer.from(bytes);
+    changed[0] ^= 1;
+    assert.equal((await serve(changed)).status, 503);
+  }
   // Simulate switching back to the closed Worker while the previous assets still exist.
   // This only verifies routing in the package. Hosted rollback needs its own rehearsal.
   for(const path of ['/','/sitemap.xml','/robots.txt','/admin',...names.map(name=>'/'+name)]){
