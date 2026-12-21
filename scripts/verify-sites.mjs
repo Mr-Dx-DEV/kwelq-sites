@@ -1,7 +1,8 @@
 // Run from a clean checkout. Never supply release approvals or publish output.
 import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {assemble} from './assemble.mjs';
+import {existsSync, readFileSync} from 'node:fs';
 import {projects, preflight, sha} from '../pages.mjs';
 import pins from './expected.json' with {type: 'json'};
 import {candidate} from '../apps/build.mjs';
@@ -50,13 +51,24 @@ for (const id of ids) {
     names.map(name => 'assets/' + name));
   for (const name of names) assert.equal(sha(bundle.get('assets/' + name)), pins[id][name], name);
 
-  const code = Buffer.from(bundle.get('index.js')).toString('base64');
+  const files = assemble(bundle, origin, readFileSync('scripts/adapter.template','utf8'));
+  assert.deepEqual(Object.keys(files).sort(), Object.keys(pins[id]).sort());
+  for(const [name, data] of Object.entries(files))assert.equal(sha(data),pins[id][name],id+' '+name);
+  const code = Buffer.from(files['_worker.js']).toString('base64');
   const {default: app} = await import('data:text/javascript;base64,' + code);
   const run = (path, method = 'GET') =>
     app.fetch(new Request(new URL(path, origin), {method}), {}, {});
   assert.equal((await run('https://' + id + '.pages.dev/')).status, 404);
   assert.equal((await run('/admin')).status, 404);
   assert.equal((await run('/', 'POST')).status, 405);
+  const asset = new Request(origin+'/site.css');
+  const serve = data => app.fetch(asset,{ASSETS:{fetch:async()=>new Response(data)}},{});
+  assert.equal((await serve(files['site.css'])).status,200);
+  assert.equal((await serve('truncated')).status,503);
+  const changed = Buffer.from(files['site.css']);
+  assert(changed.length > 0);
+  changed[0] ^= 1;
+  assert.equal((await serve(changed)).status,503);
   const map = await run('/sitemap.xml');
   assert.equal(map.status, 200);
   const urls = [...(await map.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
