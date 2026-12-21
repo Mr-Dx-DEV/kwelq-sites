@@ -87,7 +87,7 @@ const choices=[
 const picker='<div class="pick-help" aria-label="Choose a project need">'+choices.map(([id,label])=>link(brief+id,label+' ↗')).join('')+'</div>';
 const topics=Object.fromEntries(Object.entries(services).map(([path,p])=>[path.slice('/services/'.length),p.title]));
 const pages:Pages={
-  '/services':article('Services','Choose the part of your project you want to build, fix or review.',picker+directory(services)+expertise+completion),
+  '/services':article('Services','Choose the part of your project you want to build, fix or review.',picker+'<section class="service-finder" hidden><label for="service-filter">Find a service</label><input type="search" id="service-filter" placeholder="Try database, bug or VPS" maxlength="80" autocomplete="off"><p role="status"></p></section>'+directory(services)+expertise+completion),
   ...Object.fromEntries(Object.entries(services).map(([key,p])=>{
     const service=key.slice('/services/'.length);
     const start=link('https://requests.kwelq.com/enquiry#'+service,'Request a quote ↗','button');

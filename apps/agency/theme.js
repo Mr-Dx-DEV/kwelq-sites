@@ -262,3 +262,20 @@ for(const box of document.querySelectorAll('.agency .sculpture, .agency .process
   mark(0);
 })();
 
+
+;(()=>{
+ const finder=document.querySelector('.service-finder');
+ if(!finder)return;
+ const links=[...finder.nextElementSibling.querySelectorAll('a')];
+ const input=finder.querySelector('input');
+ finder.hidden=false;
+ input.addEventListener('input',()=>{
+  const terms=input.value.trim().toLowerCase().split(/\s+/);
+  let n=0;
+  for(const a of links){
+   const text=(a.innerText+' '+a.textContent+' '+a.pathname).toLowerCase();
+   a.hidden=!terms.every(t=>text.includes(t));if(!a.hidden)n++;
+  }
+  finder.querySelector('p').textContent=n?n+' service'+(n===1?'':'s'):'No match. Try fewer words or choose help identifying the problem.';
+ });
+})();

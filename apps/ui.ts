@@ -77,7 +77,7 @@ export const switcher = (label:string, names:string[]) =>
   '<div class="switcher" role="group" hidden aria-label="'+esc(label)+'">'+names.map((name,i)=>
     '<button type="button" aria-pressed="'+(i===0)+'">'+esc(name)+'</button>').join('')+'</div>';
 export const section = (title:string,body:string,action='') => `<section class="wrap band"><div class="row"><h2>${esc(title)}</h2>${action}</div>${body}</section>`;
-export const buttons = (first:string,second='') => '<div class="actions">'+first+second+'</div>';
+export const buttons = (first:string,...more:string[]) => '<div class="actions">'+first+more.join('')+'</div>';
 export const search = (placeholder:string,value='') => `<form class="finder" role="search" action="/search">${icon('search')}<input type="search" required maxlength="80" placeholder="${placeholder}" value="${esc(value)}" name="q" aria-label="${placeholder}"><button>Search</button></form>`;
 export function guidance(id:'docs'|'support') {
   return `<div class="guidance" hidden><div><strong>Did this answer your question?</strong><small>Your choice stays on this page.</small></div>
