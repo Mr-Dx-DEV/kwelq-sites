@@ -118,7 +118,7 @@ export function layout(id:Site,path:string,p:Article,index=false) {
     <meta property="og:type" content="website"><meta property="og:url" content="${esc(url(id,path))}">`;
   const schema=path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
     .replaceAll('<','\\u003c'):'';
-  const cta = id==='agency'?link('https://requests.kwelq.com/enquiry','Start a project ↗','button ink'):id==='support'?link('https://requests.kwelq.com/ticket','Open ticket ↗','button ink'):link(url('support'),'Support ↗','button ink');
+  const cta = id==='agency'?link('https://requests.kwelq.com/enquiry','Enquire ↗','button ink'):id==='support'?link('https://requests.kwelq.com/ticket','Open ticket ↗','button ink'):link(url('support'),'Support ↗','button ink');
   const links = menus[id].map(([href,label])=>{
     const active=path===href||path.startsWith(href+'/')||
       (id==='docs'&&href==='/'&&!['/products','/search','/404'].includes(path))||
