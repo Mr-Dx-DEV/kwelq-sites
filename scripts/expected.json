@@ -7,7 +7,7 @@
     "dm.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
     "site.css": "d129257eb6412bd5c8d0e4420647fce48f5146e8bb7b76a8f40114bba31d452b",
     "site.js": "d2aa91930ca7e6838e5c16a6d8d9bec3feae9cab734dc64f5b80ec5d4da6c268",
-    "_worker.js": "cd3103e2ccbcb17aded51428d5828f8a40015def4d9c2bdf80f6ac58c196a23f"
+    "_worker.js": "b32418218f7f864e32f8cc574b059a66518093bf1ce0514f6231d2fc11609660"
   },
   "kwelq-store": {
     "_routes.json": "681a11dea21db27454abb43420956f4024990cf0d1ba1801165fc285757db6af",
@@ -45,7 +45,7 @@
     "kq-valheim-896.webp": "b40c7961c1bcf4251d5c5062c6931e94960eea125c3b819d2ac59b2c76dabc31",
     "site.css": "80c2b5a7d48adb3b7022e54d6a28394cc25b0b8d741638172221102f73a75255",
     "site.js": "5c0d435944ce567d7ac0bd99872e6f9f673102bea6793753fe3f8420fb2a199d",
-    "_worker.js": "0db1fef9c38b68fe25232fd46d213e1999e800c3d11c8977ab03d0f08640d44d"
+    "_worker.js": "8f7a4ab6970a5226bb5d17eac52496629e58a977fb24ac4ed41045610210bb48"
   },
   "kwelq-docs": {
     "_routes.json": "681a11dea21db27454abb43420956f4024990cf0d1ba1801165fc285757db6af",
@@ -54,7 +54,7 @@
     "dm.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
     "site.css": "4d54b9e2a35556b04221774e996d141d7ea2a73142ddacf0cc11e1295753c113",
     "site.js": "f13dda7ceca1c5d42bb58e3c2955092db1a5a2c72ff1da81aba06ab37eee11a3",
-    "_worker.js": "da1e70e426b406adde485135dff65f84ef2cde4082b830320c49de4923ffe76a"
+    "_worker.js": "584c0235b3409f0af76b480186b449b4e380d33472f8b1081de065b11e85e1ac"
   },
   "kwelq-support": {
     "_routes.json": "681a11dea21db27454abb43420956f4024990cf0d1ba1801165fc285757db6af",
@@ -63,6 +63,6 @@
     "dm.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
     "site.css": "58c68918e6258f448124760b5e173f21c6f6a097fd41d18851f1601adce05944",
     "site.js": "f13dda7ceca1c5d42bb58e3c2955092db1a5a2c72ff1da81aba06ab37eee11a3",
-    "_worker.js": "3e55f01fad06e350474bbfb72cd40deb8dc0206ecdb0f124e543ffe8cfddae1c"
+    "_worker.js": "2b6ed9bdba0970ff07f16570025903ca76111571bbd8744a01c68e1226a2f867"
   }
 }
