@@ -97,7 +97,7 @@ export function itemPage(r:RecordView,search:string){
 }
 function groupCard(name:string,group:typeof entries){
   return `<article class="market-topic"><div>${icon(icons[name]??'box')}<h2>${esc(name)}</h2></div>
-    <div>${group.map(([id,[game]])=>link('/free/'+id+'#category-'+categoryKey(name),game+' ↗')).join('')}</div></article>`;
+    <div>${group.map(([id,[game]])=>link('/games/'+id+'#category-'+categoryKey(name),game+' ↗')).join('')}</div></article>`;
 }
 function pager(p:Filters,count:number,page:number){
   const pages=Math.ceil(count/9);
@@ -154,10 +154,10 @@ export function catalogue(raw:Filters,search:string){
   const priceFilter=kind!=='all'||framework!=='all'||p.min||p.max;
   return article(title,summary,`<section class="wrap market">
     <div class="market-intro"><div><span class="n3-kicker">Kwelq Store / ${review?'Local review':'Directory'}</span>
-    <h1>${title}</h1></div><p>${review?'Local records only. Rights and compatibility need review. Purchases and downloads are closed.':'Explore categories by game. No products are published. Purchases and downloads are closed.'}</p></div>
+    <h1>${title}</h1></div><p>${review?'Local records only. Rights and compatibility need review. Purchases and downloads are closed.':'Select a game and category to request a resource, or try the free tools below.'}</p></div>
     ${tools(p)}
     <div class="market-count"><div role="status"><h2>${esc(result)}</h2></div>
-    ${gameName?link('/free/'+game,gameName+' categories ↗'):link('/#games','Browse games ↗')}</div>
+    ${gameName?link('/games/'+game,gameName+' categories ↗'):link('/#games','Browse games ↗')}</div>
     ${!review&&priceFilter?'<p class="market-hint">No published products match these filters. Browse the category directory below.</p>':''}
     ${cards.length&&!invalid?`<div class="market-grid">${cards.join('')}</div>`:
       `<div class="market-empty">${icon('search')}<p>Try a shorter search or change the filters.</p>${link('/store','Clear all filters','market-action')}</div>`}

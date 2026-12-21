@@ -59,8 +59,8 @@ function directory(id:Site){
 }
 type Nav = [string,string][];
 const menus: Record<Site,Nav> = {
-  agency:[['/services','Services'],['/contact','Contact'],['/about','About'],['/#developers','Developers'],['/blog','Resources'],[url('store'),store.brand+' ↗']],
-  store:[['/','Home'],['/store','Catalogue'],['/#games','Games'],['/#developers','Developers'],['/#questions','FAQ'],[url('agency'),'Kwelq Agency ↗'],[url('agency','/contact'),'Contact ↗']],
+  agency:[['/services','Services'],['/contact','Contact'],['/about','About'],['/portfolio','Portfolio'],['/blog','Resources'],[url('store'),store.brand+' ↗']],
+  store:[['/','Home'],['/store','Catalogue'],['/#games','Games'],['/#tools','Tools'],['/#questions','FAQ'],[url('agency'),'Kwelq Agency ↗'],[url('agency','/contact'),'Contact ↗']],
   docs:[['/','Guides'],['/products','Resources'],[url('store'),store.brand+' ↗']],
   support:[['/knowledge','Knowledge base'],['/orders','Orders'],['/faq','FAQ'],[url('docs'),'Docs ↗']],
 };
@@ -95,23 +95,30 @@ function footer(id:Site){
       <div class="end-contact">${brand(id)}
         <span>Contact Kwelq</span><strong>support@kwelq.com</strong>
         <small>For support, privacy and content questions. Please omit sensitive details.</small></div>
-      ${group('Kwelq',[[url('agency'),'Agency'],[url('agency','/services'),'Services'],[url('agency','/about'),'About Kwelq'],[url('agency','/quote'),'Project brief guide']])}
+      ${group('Kwelq',[['https://requests.kwelq.com/enquiry','Start a project'],[url('agency'),'Agency'],[url('agency','/services'),'Services'],[url('agency','/about'),'About Kwelq'],[url('agency','/quote'),'Project brief guide']])}
       ${group('Explore',[['https://requests.kwelq.com/order','Request an order'],[url('store'),store.brand],[url('store','/#games'),'Game categories'],[url('docs'),'Documentation'],[url('agency','/blog'),'Agency articles']])}
-      ${group('Get help',[['https://requests.kwelq.com/ticket','Open a ticket'],[url('support'),'Support centre'],[url('agency','/contact'),'Agency support'],[url('support','/products'),'Kwelq Store help'],[url('support','/orders'),'Existing orders']])}
+      ${group('Get help',[['https://requests.kwelq.com/case','Check a request'],['https://requests.kwelq.com/ticket','Open a ticket'],[url('support'),'Support centre'],[url('agency','/contact'),'Agency support'],[url('support','/products'),'Kwelq Store help'],[url('support','/orders'),'Existing orders']])}
     </div>
     <div class="fine"><span>${id==='store'?'Kwelq Store · Independent of Rockstar Games and Cfx.re.':'Kwelq'}</span>
       ${link(url('agency','/privacy'),'Privacy')}${link(url('agency','/legal'),'Legal')}${link(url('agency','/terms'),'Terms')}${link(url('agency','/contact'),'Contact')}<a href="#main">Back to top ↑</a></div>
   </div></footer>`;
 }
 
-export function layout(id:Site,path:string,p:Article) {
+export function discoverable(id:Site,path:string){
+ if(path==='/')return true;
+ if(id==='agency')return /^\/(?:services(?:\/[a-z-]+)?|about|portfolio|blog(?:\/[a-z-]+)?)$/.test(path);
+ if(id==='store')return path==='/store'||path==='/tools/load-order'||path==='/tools/launch-checklist';
+ if(id==='docs')return !['/404','/search'].includes(path);
+ return ['/knowledge','/faq','/products','/orders','/agency','/refunds','/delivery'].includes(path);
+}
+export function layout(id:Site,path:string,p:Article,index=false) {
   const name = id==='store'?store.brand:id==='agency'?'Kwelq Technology Agency':id==='docs'?'Kwelq Docs':'Kwelq Support';
   // Keep search terms, empty inventory and unverified reviews out of structured data.
   const metadata=path==='/search'||path==='/404'?'':`<link rel="canonical" href="${esc(url(id,path))}">
     <meta property="og:type" content="website"><meta property="og:url" content="${esc(url(id,path))}">`;
   const schema=path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
     .replaceAll('<','\\u003c'):'';
-  const cta = id==='agency'?link('/quote','Brief guide ↗','button ink'):id==='support'?link('/contact','Get help ↗','button ink'):link(url('support'),'Support ↗','button ink');
+  const cta = id==='agency'?link('https://requests.kwelq.com/enquiry','Start a project ↗','button ink'):id==='support'?link('https://requests.kwelq.com/ticket','Open ticket ↗','button ink'):link(url('support'),'Support ↗','button ink');
   const links = menus[id].map(([href,label])=>{
     const active=path===href||path.startsWith(href+'/')||
       (id==='docs'&&href==='/'&&!['/products','/search','/404'].includes(path))||
@@ -121,12 +128,14 @@ export function layout(id:Site,path:string,p:Article) {
   }).join('');
   const launcher='<details class="launcher"><summary aria-label="Explore Kwelq platforms">'+icon('launch')+'</summary>'+directory(id)+'</details>';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(p.title)} · ${esc(name)}</title><meta name="description" content="${esc(p.summary)}"><meta name="robots" content="noindex,nofollow">
+<title>${esc(p.title)} · ${esc(name)}</title><meta name="description" content="${esc(p.summary)}"><meta name="robots" content="${index?'index,follow':'noindex,nofollow'}">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.summary)}"><meta property="og:site_name" content="${esc(name)}">${metadata}
 ${schema?'<script type="application/ld+json">'+schema+'</script>':''}
 <link rel="preload" href="/dm.woff2" as="font" type="font/woff2" crossorigin><script src="/appearance.js"></script><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script></head><body class="${id}${id==='store'?' classic':''} ${path==='/'?'home':'inner'}">
 <a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">${brand(id)}
 <button hidden class="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><span></span><span></span></button>
 <nav id="navigation" aria-label="Main">${links}</nav><div class="tools">${launcher}<button class="kq-theme" type="button" hidden></button>${cta}</div></div></header>
-<main id="main" tabindex="-1">${p.body}${id==='support'&&!['/','/contact','/search','/knowledge'].includes(path)?'<div class="wrap">'+guidance('support')+'</div>':''}</main>${footer(id)}</body></html>`;
+<main id="main" tabindex="-1">${p.body}${id==='support'&&!['/','/contact','/search','/knowledge'].includes(path)?'<div class="wrap">'+guidance('support')+'</div>':''}${path==='/'||path==='/store'||path==='/services'||path==='/portfolio'?'<section class="wrap kq-feed" data-editions hidden></section>':''}
+${id==='docs'&&path!=='/'&&path!=='/search'&&path!=='/404'?'<section class="wrap kq-vote"><strong>Was this guide helpful?</strong> <button type="button">Yes</button> <button type="button">No</button><span role="status"></span></section>':''}
+${path==='/'?'<section class="wrap kq-feedback" data-reviews hidden aria-label="Customer feedback"></section>':''}</main>${footer(id)}</body></html>`;
 }

@@ -1,10 +1,11 @@
 import './art.mjs';
+import {tools,planners} from './planners';
 import {catalogue,categoryKey,entries,itemPage,query,sectionNames} from './catalogue';
 import {records} from './records';
 import { escapeHtml as esc } from '../escape';
 import { site } from '../site';
 import { article, layout, link, url, type Article } from '../ui';
-import { anchors, closing, reviews } from '../sections';
+import { anchors, closing } from '../sections';
 
 
 // Static example only. Highlight known tokens after escaping every segment.
@@ -56,7 +57,7 @@ const artwork = (id:string, view:'poster'|'tile'|'detail', first=false) => {
 const glyph=(d:string)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${d}"/></svg>`;
 const allArt=entries.map(([id],i)=>artwork(id,'poster',i===0)).join('');
 const slides=entries.map(([id,[name,labels]],i)=>`<div class="poster-label" data-key="${esc(id)}"${i?' hidden':''}>
-  <h2><a href="/free/${esc(id)}" aria-label="View ${esc(name)} categories">${esc(name)}${glyph('M5 19 19 5M6 5h13v13')}</a></h2>
+  <h2><a href="/games/${esc(id)}" aria-label="View ${esc(name)} categories">${esc(name)}${glyph('M5 19 19 5M6 5h13v13')}</a></h2>
   <p>${labels.map(label=>'<span>'+esc(label)+'</span>').join('')}</p>
 </div>`).join('');
 const prev=glyph('m14.5 5-7 7 7 7'), next=glyph('m9.5 5 7 7-7 7');
@@ -109,11 +110,11 @@ const hero=`<section class="kq-spotlight" aria-label="Kwelq Store game resources
 const directory=`<section id="games" tabindex="-1" class="wrap n3xdir-entry"><div><span class="n3-kicker">Game directory</span><h2>Browse by game</h2></div>
     <label class="n3-filter" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input aria-label="Filter games by game or category" type="search" placeholder="Find a game or category" maxlength="50" autocomplete="off"></label>
-    <div class="directory-feedback"><p role="status" class="n3-status">All games · No products listed</p>
+    <div class="directory-feedback"><p role="status" class="n3-status">All games · Custom requests</p>
     <button type="button" hidden data-clear-filter>Clear filter</button>
     <a class="market-jump" href="/store">Explore catalogue ↗</a></div>
     <nav class="n3xdir-tabs" aria-label="Games">`+
-  entries.map(([id,[name,labels]])=>`<a href="/free/${id}" data-game="${id}" data-keywords="${esc(labels.join(' ').toLowerCase())}">
+  entries.map(([id,[name,labels]])=>`<a href="/games/${id}" data-game="${id}" data-keywords="${esc(labels.join(' ').toLowerCase())}">
     ${artwork(id,'tile')}<small>${labels.length} categories</small><strong>${esc(name)}</strong><span aria-hidden="true">↗</span></a>`).join('')+'</nav></section>';
 const help=anchors(`<section class="wrap kq-checklist"><div class="n3-intro"><span class="n3-kicker">Server checklist</span><h2>Before you install</h2></div>
     <div><h3>Check compatibility</h3><p>Compare the game version, framework and dependencies with your server setup.</p><a href="/docs/compatibility">Compatibility guide ↗</a></div>
@@ -123,16 +124,16 @@ const help=anchors(`<section class="wrap kq-checklist"><div class="n3-intro"><sp
 <div class="wrap after-collection">
     <section class="classic-faq" id="questions" tabindex="-1"><div><span class="n3-kicker">Support</span><h2>Store FAQ</h2></div><div>
       <details><summary>Can I buy or download an asset?</summary>
-        <p>No. All categories are empty. Checkout and downloads are closed, including free items.</p></details>
+        <p>Use the free browser tools now or request a custom resource. Paid checkout and asset downloads are unavailable.</p></details>
       <details><summary>What do the game names mean?</summary>
         <p>The original illustrations are concept art. Game names help you navigate the proposed categories. They don’t indicate an affiliation, approval or permission to distribute content.</p></details>
       <details><summary>Where can I ask about an existing order?</summary>
         <p>See the <a href="/support/orders">order support guide</a>. Keep payment and account details private.</p></details>
       <a href="/support/">Visit support ↗</a>
-    </div></section>${reviews({site:'store',subjects:Object.fromEntries(records.filter(r=>r.path.startsWith('/products/')).map(r=>[r.path,r.title]))})}</div>`);
-const summary='Browse game asset categories. No listings, downloads or purchases.';
-const home=article('Game assets and server tools',summary,hero+directory+help+closing('store'));
-const routes=new Map<string,Article>();
+    </div></section><aside class="kq-next"><h2>Need a different resource?</h2><p>Describe your setup, framework and the task you want to solve.</p><a href="https://requests.kwelq.com/order">Request a resource ↗</a></aside></div>`);
+const summary='Explore game resources, plan a server release with free tools and request custom work.';
+const home=article('Game assets and server tools',summary,hero+directory+tools+help+closing('store'));
+const routes=new Map<string,Article>(planners);
 const categories=[...sectionNames.keys()];
 const categoryAdvice:Record<string,string>={
   Maps:'Check map boundaries and dependencies against your existing world.',
@@ -149,19 +150,20 @@ for(const [id,[name,labels]] of entries){
     const options=list.map(label=>{
       const key=categoryKey(label);
       const count=id==='fivem'?records.filter(r=>r.category===key||(key==='free-assets'&&r.cents===null)).length:0;
-      return `<details id="category-${key}" name="game-category"${label===selected?' open':''}><summary><strong>${esc(label)}</strong><span>${count?count+' held':'0 items'}</span></summary>
-        <p>${esc(name)} · ${esc(label)} — ${count?'Local review only.':'No listings.'} Downloads and purchases are unavailable.</p>
+      return `<details id="category-${key}" name="game-category"${label===selected?' open':''}><summary><strong>${esc(label)}</strong><span>${count?count+' held':'Request'}</span></summary>
+        <p>${esc(name)} · ${esc(label)} — Tell us about your setup and the result you need.</p>
         <small class="category-tip">${esc(categoryAdvice[label]??'Check compatibility and the author’s usage terms before installing.')}</small>
-        ${count?link('/c/'+key,'View records ↗','market-jump'):''}</details>`;
+        ${link('https://requests.kwelq.com/order#'+encodeURIComponent(name+' · '+label),'Request custom work ↗','market-jump')}</details>`;
     }).join('');
-    return article(name+' categories',summary,`<section class="wrap kq-categories"><a href="/#games">← All games</a>
+    const heading=selected?name+' · '+selected:name+' categories';
+    return article(heading,'Request '+(selected||'custom resources')+' for '+name+' and check compatibility.',`<section class="wrap kq-categories"><a href="/#games">← All games</a>
     <div class="category-cover" data-game="${id}"><div><span class="n3-kicker">Kwelq Store / Game directory</span>
-    <h1>${esc(name)} categories</h1><p>No products are published and purchases are closed.</p></div>${artwork(id,'detail')}</div>
+    <h1>${esc(heading)}</h1><p>Choose a category to request a custom resource.</p></div>${artwork(id,'detail')}</div>
     <div class="kq-options">${options}</div>
     <nav class="game-help" aria-label="Server and order help">${link('/store','Catalogue ↗')}${link(url('docs','/compatibility'),'Check compatibility ↗')}${link(url('docs','/installation'),'Installation checklist ↗')}${link(url('support','/products'),'Product support ↗')}${link(url('support','/orders'),'Existing orders ↗')}</nav></section>`);
   }
   const page=gamePage();
-  routes.set('/free/'+id,page);
+
   routes.set('/games/'+id,page);
   if(id==='redm') for(const key of categories) routes.set('/games/redm/'+key,gamePage(key));
   if(id==='fivem') for(const key of categories) routes.set('/c/'+key,gamePage(key));
@@ -175,6 +177,7 @@ const aliases=new Map([
 ]);
 // Legacy item aliases stay unavailable. Keep known category and help routes.
 const redirects=new Map(aliases);
+for(const [id] of entries)redirects.set('/free/'+id,'/games/'+id);
 for(const path of ['/pricing','/pricing.html','/welcome','/welcome.html'])redirects.set(path,'/store');
 for(const path of ['/free-resources','/free-assets.html'])redirects.set(path,'/c/free-assets');
 redirects.set('/sitemap.php','/sitemap.xml');
@@ -219,7 +222,7 @@ export default site('store',home,{},{
     const item=records.find(row=>row.path===u.pathname);
     if(item)return itemPage(item,u.search);
     if(/^\/(?:products|resources)\//.test(u.pathname))return unavailable(404);
-    if(u.pathname==='/store')return catalogue(p,u.search);
+    if(u.pathname==='/store'){const page=catalogue(p,u.search);return !u.search&&!(page instanceof Response)?{...page,body:page.body+tools}:page;}
     if(!routes.has(u.pathname))return null;
     const category=u.pathname.startsWith('/c/')?u.pathname.slice(3):undefined;
     if(category&&(records.length||u.search)){
