@@ -45,6 +45,8 @@ export function reviewedDestination(item:unknown,records:readonly unknown[],pins
 }
 
 export const serviceRoutes = {
+  'finish-ai-project':{provider:'unavailable',intended:'scope-review'},
+  'bug-fixing':{provider:'unavailable',intended:'scope-review'},
   ai:{provider:'unavailable',intended:'stripe'},
   web:{provider:'unavailable',intended:'stripe'},
   cloud:{provider:'unavailable',intended:'stripe'},

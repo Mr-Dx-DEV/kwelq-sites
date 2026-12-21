@@ -1,8 +1,6 @@
-// Public Workers supply no records. Render only a trusted moderation projection.
-export const serviceNames={
-  ai:'AI development & repair',web:'Websites & web apps',cloud:'Cloud, VPS & DevOps',
-  automation:'n8n & business automation',games:'FiveM & RedM development',consulting:'Consulting & IT support', database:'Database services',security:'Security & hardening',maintenance:'Maintenance & support'
-};
+import serviceNames from './services.json' with {type:'json'};
+export {serviceNames};
+
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const stars=[1,2,3,4,5];
 export function reviewList({page=1,pages=1,items=[],total=0,average=null,counts=[]}={}){

@@ -107,3 +107,25 @@
    if(data){editions(data.entries);reviews(data.reviews)}
  }).catch(()=>{});
 })();
+
+;(()=>{
+ if(!document.body.classList.contains('docs'))return;
+ const finder=document.querySelector('input[name=q]');
+ document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&finder&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
+   e.preventDefault();finder.focus();
+  }
+ });
+ const btn=document.querySelector('[data-copy-guide]');
+ if(!btn)return;
+ const progress=document.createElement('progress');progress.className='guide-meter';progress.setAttribute('aria-label','Reading progress');progress.max=100;
+ document.body.append(progress);
+ function measure(){progress.value=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)}
+ addEventListener('scroll',measure,{passive:true});addEventListener('resize',measure);measure();
+ if(navigator.clipboard){
+  btn.hidden=false;btn.onclick=async()=>{
+   try{await navigator.clipboard.writeText(location.origin+location.pathname);btn.nextElementSibling.textContent='Link copied.'}
+   catch{btn.nextElementSibling.textContent='Copy the address from your browser.'}
+  };
+ }
+})();

@@ -77,7 +77,7 @@ export const switcher = (label:string, names:string[]) =>
   '<div class="switcher" role="group" hidden aria-label="'+esc(label)+'">'+names.map((name,i)=>
     '<button type="button" aria-pressed="'+(i===0)+'">'+esc(name)+'</button>').join('')+'</div>';
 export const section = (title:string,body:string,action='') => `<section class="wrap band"><div class="row"><h2>${esc(title)}</h2>${action}</div>${body}</section>`;
-export const buttons = (first:string,second='') => '<div class="actions">'+first+second+'</div>';
+export const buttons = (first:string,...more:string[]) => '<div class="actions">'+first+more.join('')+'</div>';
 export const search = (placeholder:string,value='') => `<form class="finder" role="search" action="/search">${icon('search')}<input type="search" required maxlength="80" placeholder="${placeholder}" value="${esc(value)}" name="q" aria-label="${placeholder}"><button>Search</button></form>`;
 export function guidance(id:'docs'|'support') {
   return `<div class="guidance" hidden><div><strong>Did this answer your question?</strong><small>Your choice stays on this page.</small></div>
@@ -116,7 +116,7 @@ export function layout(id:Site,path:string,p:Article,index=false) {
   // Keep search terms, empty inventory and unverified reviews out of structured data.
   const metadata=path==='/search'||path==='/404'?'':`<link rel="canonical" href="${esc(url(id,path))}">
     <meta property="og:type" content="website"><meta property="og:url" content="${esc(url(id,path))}">`;
-  const schema=path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
+  const schema=id==='agency'&&path.startsWith('/services/')?JSON.stringify({'@context':'https://schema.org','@type':'Service',name:p.title,description:p.summary,url:url(id,path),provider:{'@type':'Organization',name:'Kwelq',url:url(id)}}).replaceAll('<','\\u003c'):path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
     .replaceAll('<','\\u003c'):'';
   const cta = id==='agency'?link('https://requests.kwelq.com/enquiry','Start a project ↗','button ink'):id==='support'?link('https://requests.kwelq.com/ticket','Open ticket ↗','button ink'):link(url('support'),'Support ↗','button ink');
   const links = menus[id].map(([href,label])=>{
@@ -134,7 +134,28 @@ ${schema?'<script type="application/ld+json">'+schema+'</script>':''}
 <link rel="preload" href="/dm.woff2" as="font" type="font/woff2" crossorigin><script src="/appearance.js"></script><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script></head><body class="${id}${id==='store'?' classic':''} ${path==='/'?'home':'inner'}">
 <a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">${brand(id)}
 <button hidden class="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><span></span><span></span></button>
-<nav id="navigation" aria-label="Main">${links}</nav><div class="tools">${launcher}<button class="kq-theme" type="button" hidden></button>${cta}</div></div></header>
+<nav id="navigation" aria-label="Main">${links}<span class="compact-cta">${cta}</span></nav><div class="tools">
+<button hidden type="button" class="region-toggle" aria-haspopup="dialog" aria-controls="region" translate="no"><span class="region-flag"></span><span class="region-code">USD</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+${launcher}<button class="kq-theme" type="button" hidden></button>${cta}</div></div></header>
+<dialog id="region" aria-labelledby="region-title" translate="no">
+  <div class="region-head"><h2 id="region-title">Language &amp; currency</h2><button type="button" class="region-close" aria-label="Close">×</button></div>
+  <label for="region-language">Language</label>
+  <div class="region-language"><span class="region-flag"></span><select id="region-language" autofocus></select></div>
+  <p class="region-help"></p>
+  <label for="region-currency">Display currency</label>
+  <select id="region-currency"></select>
+  <div class="region-example" dir="ltr">
+    <label><span>USD</span><input id="region-amount" type="number" min="0" max="999999999" step="0.01" inputmode="decimal" value="1" aria-label="Amount in US dollars"></label>
+    <span aria-hidden="true">→</span><output for="region-amount region-currency"></output>
+  </div>
+  <p class="region-rate"></p>
+  <div class="region-buttons"><button type="button" class="region-reset">Reset</button><button type="button" class="region-save">Apply</button></div>
+  <details class="region-more"><summary>More languages · Google Translate</summary>
+    <label for="region-google">Translate this public page</label><select id="region-google"></select>
+    <p>Google receives only the public page address. Searches, drafts and form entries stay here.</p>
+    <a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open Google Translate ↗</a>
+  </details>
+</dialog>
 <main id="main" tabindex="-1">${p.body}${id==='support'&&!['/','/contact','/search','/knowledge'].includes(path)?'<div class="wrap">'+guidance('support')+'</div>':''}${path==='/'||path==='/store'||path==='/services'||path==='/portfolio'?'<section class="wrap kq-feed" data-editions hidden></section>':''}
 ${id==='docs'&&path!=='/'&&path!=='/search'&&path!=='/404'?'<section class="wrap kq-vote"><strong>Was this guide helpful?</strong> <button type="button">Yes</button> <button type="button">No</button><span role="status"></span></section>':''}
 ${path==='/'?'<section class="wrap kq-feedback" data-reviews hidden aria-label="Customer feedback"></section>':''}</main>${footer(id)}</body></html>`;

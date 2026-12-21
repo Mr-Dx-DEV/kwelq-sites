@@ -11,17 +11,20 @@ const guidance:Record<string,string>={
   database:'List database engines, approximate size, downtime limits and the rollback window. Do not send a dump.',
   security:'Describe the system you control, access boundaries and the security outcome you need. Do not include secrets.',
   maintenance:'List recurring tasks, hours of coverage and the updates you need help with.',
+  'bug-fixing':'What did you expect? Give the shortest steps that show the failure and the last working version.',
+  'finish-ai-project':'Which screens exist? Describe one feature that needs a real data connection.',
   finish:'What works so far? Describe one unfinished feature and how you would test it.'
 };
 
 export function enquiry(services:Record<string,string>){
-  const topics=[...Object.values(services),'Developer request','SEO or marketing enquiry','Website performance','Existing project support','Other need or problem'];
+  const topics=[...Object.values(services),'I’m not sure'];
   const guides=Object.entries(services).map(([slug,title])=>{
     const hint=guidance[slug];
     if(!hint)throw Error('Missing service brief guidance');
     return `<p id="brief-${esc(slug)}" tabindex="-1"><strong>${esc(title)}</strong>${esc(hint)}</p>`;
   }).join('');
   return `<section class="kq-intake" data-intake="guide" aria-labelledby="intake-title">
+  <p><a class="button" href="https://requests.kwelq.com/enquiry">Request a free quote ↗</a></p>
   <span class="overline">Project planning</span><h2 id="intake-title">What to include in a brief</h2>
   <p data-availability>Start with the task and who needs to complete it. Describe what happens now, what should change and how to check the result. Note any budget or timing constraints.</p>
   <p>Copy your notes, then <a href="https://requests.kwelq.com/enquiry">send a project enquiry ↗</a>. This worksheet stays in the browser.</p></section>

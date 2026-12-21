@@ -8,10 +8,10 @@ export const root=fileURLToPath(new URL('../',import.meta.url));
 const shared=['apps/public-media.mjs','apps/identity.ts','apps/hosts.mjs','apps/site.ts','apps/ui.ts','apps/escape.ts',...targets.slice(0,4).map(n=>'apps/'+n+'/app.json')];
 const visual=(...modules)=>modules.map(name=>'kwelq-visual/'+name+'.mjs');
 const perSite={
-  agency:['apps/agency/enquiry.ts','apps/providers.ts','apps/agency/art.ts','apps/forms.ts','apps/sections.ts','apps/review-panel.mjs',...visual('developers','ribbons','contact','services')],
+  agency:['apps/agency/notes.ts','apps/agency/offers.ts','apps/services.json','apps/agency/enquiry.ts','apps/providers.ts','apps/agency/art.ts','apps/forms.ts','apps/sections.ts','apps/review-panel.mjs',...visual('developers','ribbons','contact','services')],
   support:['apps/forms.ts'],
   docs:visual('guides'),
-  store:['apps/store/planners.ts','apps/store/art.mjs','apps/store/catalogue.ts','apps/store/records.ts','apps/sections.ts','apps/review-panel.mjs',...visual('developers','categories','showcase','terrain')],
+  store:['apps/services.json','apps/store/planners.ts','apps/store/art.mjs','apps/store/catalogue.ts','apps/store/records.ts','apps/sections.ts','apps/review-panel.mjs',...visual('developers','categories','showcase','terrain')],
 };
 const entry=id=>'apps/'+id+(['store','docs'].includes(id)?'/public.ts':'/index.ts');
 export function workerInputs(id){

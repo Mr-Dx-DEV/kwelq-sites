@@ -1,3 +1,5 @@
+import {offer,proof} from './offers';
+import {notes,nextStep} from './notes';
 import { anchors, closing, serviceNames } from '../sections';
 import { contact } from '../../kwelq-visual/contact.mjs';
 import { ribbons } from '../../kwelq-visual/ribbons.mjs';
@@ -10,14 +12,18 @@ import { directory, sculpture, processExample } from './art';
 import { serviceRoutes } from '../providers';
 
 const services:Pages={
+  '/services/finish-ai-project':article(serviceNames['finish-ai-project'],'Your prototype looks ready but login, saved data or deployment still fails. We can take over partial work and connect the missing pieces.',
+    '<h2>Bring the project you already have</h2><p>For example, a founder has a working sign-in screen, but dashboard changes disappear after reload. We trace one action from the screen to the API and database and retest it in a separate session.</p><p>We can assess code written by hand or generated with Cursor, Lovable, Bolt, Replit or v0. We check your stack, ownership and access before committing to a rescue plan. A full rewrite is a separate decision.</p><p><a href="/blog/rescue-a-prototype">Try the save and reload example →</a></p>','code'),
+  '/services/bug-fixing':article(serviceNames['bug-fixing'],'Bring a crash, failed build, broken form, slow query or regression in existing code. No AI or game framework required.',
+    '<h2>Start with one failing step</h2><p>For developers and teams working in Python, JavaScript, PHP, Lua or another stack. Tell us the shortest reproduction, expected and actual results and the last working version. If the stack is unknown, describe the visible symptom.</p><p>For example, an API returns success but a form saves twice. We isolate the failing path, propose a narrow fix and test retries. Initial assessment is open to any stack. Feasibility and timing depend on the diagnosis.</p>','code'),
   '/services/ai':article(serviceNames.ai,'Build an AI feature or find out why an existing one fails.','<h2>Start with a failing example</h2><p>Describe what the model sees, what it returns and how a good answer differs. We can review retrieval, tool calls and prompts, then design a repeatable evaluation using synthetic examples.</p>','ai'),
   '/services/web':article(serviceNames.web,'Design responsive websites, dashboards and customer tools.','<h2>Start with a user journey</h2><p>Pick the task visitors need to complete. List the screens, data sources and integrations it crosses. Define success on mobile, desktop and keyboard before implementation.</p>','code'),
-  '/services/cloud':article(serviceNames.cloud,'Deploy a site to a VPS, plan a migration or investigate reliability issues.','<h2>Map the current setup</h2><p>Identify the services that must stay available, the acceptable maintenance window and who can restore a backup. A migration plan should include a rehearsal and a rollback decision.</p>','cloud'),
+  '/services/cloud':article(serviceNames.cloud,'Deploy an app, troubleshoot Linux or Windows VPS, RDP, DNS, TLS and reverse proxy issues.','<h2>Map the current setup</h2><p>Identify the services that must stay available, the acceptable maintenance window and who can restore a backup. A migration plan should include a rehearsal and a rollback decision.</p>','cloud'),
   '/services/automation':article(serviceNames.automation,'Connect business tools and automate recurring tasks.','<h2>Trace a single run</h2><p>Which event starts the workflow? Identify the systems it should update, how duplicates are handled and where a person should intervene after an error.</p>','nodes'),
-  '/services/games':article(serviceNames.games,'Scope scripts, server integrations and performance work.','<h2>Describe the player experience</h2><p>Include the framework version, dependencies, rights to source assets and steps to reproduce any slowdown. FiveM product sales require Tebex. This enquiry cannot place an order or unlock content.</p>'+link(url('store'),'Explore Kwelq Store →'),'game'),
+  '/services/games':article(serviceNames.games,'Scope scripts, server integrations and performance work.','<h2>Describe the player experience</h2><p>For authorized Lua and MySQL work, include QBCore, Qbox or ESX versions, dependencies, rights to source assets, resource conflicts and steps to reproduce any slowdown. FiveM product sales require Tebex. This enquiry cannot place an order or unlock content.</p>'+link(url('store'),'Explore Kwelq Store →'),'game'),
   '/services/database':article(serviceNames.database,'Plan a database move, diagnose slow queries and rehearse recovery.','<h2>Plan around the data</h2><p>Tell us the engines, approximate data size and downtime window. Keep production data out of your message.</p>','server'),
   '/services/security':article(serviceNames.security,'Review access permissions, deployment settings and recovery gaps.','<h2>Identify the boundary</h2><p>Start with a list of systems you manage and the roles that need access. We agree on scope before reviewing settings.</p>','support'),
-  '/services/maintenance':article(serviceNames.maintenance,'Plan updates, backups, routine checks and release support.','<h2>Define the maintenance window</h2><p>Identify your platforms, working hours and who can approve a release. Agree on responsibilities before changing a live service.</p>','nodes'),
+  '/services/maintenance':article(serviceNames.maintenance,'Compare monthly care plans for updates, backups, small fixes and release support.','<h2>Define the maintenance window</h2><p>Identify your platforms, working hours and who can approve a release. Agree on responsibilities before changing a live service.</p>','nodes'),
   '/services/consulting':article(serviceNames.consulting,'Review technical decisions or get remote help diagnosing software problems.','<h2>Define the decision</h2><p>Describe the choices you are weighing, constraints and symptoms. A useful review ends with a prioritized set of checks and a way to confirm the fix.</p>','support'),
 };
 if(Object.keys(services).length!==Object.keys(serviceRoutes).length ||
@@ -48,20 +54,23 @@ const help=anchors(`
         <details><summary>Where can I get help with existing work?</summary>
           <p>Reply in your original project thread. Include the step that failed, what you expected and what happened instead.</p></details>
         <a href="/agency/contact">Agency support ↗</a> · <a href="/support/agency">Help centre ↗</a>
-      </section><section class="kq-next"><h2>See our work</h2><p>Explore three internal Kwelq builds and try the tools yourself.</p><a href="/portfolio">View portfolio ↗</a></section>
+      </section><section class="kq-next"><h2>See our work</h2><p>See how we fixed a failed restart and prevented duplicate signups in two local tests.</p><a href="/portfolio">View portfolio ↗</a></section>
     </div>`);
-const posts:Pages={
+const posts:Pages={...notes,
   '/blog/repair-brief':article('How to brief an AI repair','Turn an unreliable result into a test a developer can repeat.',
     '<h2>Keep the input small</h2><p>Replace customer records with made-up examples. Remove one part at a time until removing more would make the failure disappear.</p><h2>Write a pass condition</h2><p>For an assistant that invents stock levels, give it a catalogue with one missing quantity. A passing answer should flag the missing value. Keep a second example where the quantity is present.</p><h2>Repeat the test</h2><p>Run both examples several times and record which responses meet the condition. Include the model version and any tools it called.</p>','ai'),
   '/blog/workflows':article('What happens when a workflow runs twice?','Plan for retries before connecting an n8n workflow to live records.',
     '<h2>Follow one event</h2><p>Imagine a signup that creates a contact. If the destination saves the contact but its reply times out, a retry could create a duplicate.</p><h2>Give each event an identity</h2><p>Use a stable source event ID and check how the destination handles repeat writes. Try sending the same sample twice in a test environment. Confirm that one contact remains and that the second run has a clear outcome.</p>','nodes')
 };
+for(const [path,p] of Object.entries(posts))posts[path]={...p,body:p.body+nextStep(path)};
 const deliverables:Record<string,string>={
  ai:'A small set of repeatable examples, a proposed fix and a comparison of the results.',
  web:'A responsive implementation plan, a walkthrough of the main task and a browser test checklist.',
  automation:'A workflow map, test events and a recovery plan for interrupted runs.',
  cloud:'A deployment plan, configuration notes and a rollback checklist.',
  games:'A resource specification, dependency list and in-game acceptance checklist.',
+ 'finish-ai-project':'An inventory of unfinished features, scoped implementation, acceptance tests and a launch and handover checklist.',
+ 'bug-fixing':'Reproduction steps, cause or findings, an agreed patch where feasible, regression tests and handover notes.',
  consulting:'A decision summary with alternatives, risks and a practical next step.',
  database:'A migration sequence, comparison queries and a rehearsed recovery checklist.',
  security:'A prioritized hardening checklist with ownership and verification steps.',
@@ -71,19 +80,25 @@ const showcases=`<div class="kq-studies">
 <article><small>01 / Kwelq Store</small><h2>From a game to a request</h2><p>A visitor can explore nine illustrated worlds, filter the directory and carry a selected category into a request. The gallery supports keyboard navigation and reduced motion.</p><a href="https://store.kwelq.com/#games">Try the game directory ↗</a></article>
 <article><small>02 / Browser utility</small><h2>Make dependencies visible</h2><p>Our resource planner reads a local list, orders dependencies and flags missing references or loops before a server change. The input stays on the device.</p><a href="https://store.kwelq.com/tools/load-order">Try the planner ↗</a></article>
 <article><small>03 / Kwelq Support</small><h2>From a question to a guide</h2><p>Search billing and setup guidance, narrow down the problem and open a support ticket when an article is not enough.</p><a href="https://support.kwelq.com/">Explore support ↗</a></article></div>`;
+const brief='https://requests.kwelq.com/enquiry#';
+const choices=[
+ ['finish-ai-project','Finish my AI-built app'],['bug-fixing','Fix a bug in existing code'],['web','Build a site, app or API'],['cloud','Deploy or fix a server'],
+ ['ai','Repair an AI feature'],['automation','Automate a workflow'],['games','Customize a game server'],['maintenance','Maintain an existing project'],['unsure','Help me identify the problem']
+] as const;
+const picker='<div class="pick-help" aria-label="Choose a project need">'+choices.map(([id,label])=>link(brief+id,label+' ↗')).join('')+'</div>';
 const topics=Object.fromEntries(Object.entries(services).map(([path,p])=>[path.slice('/services/'.length),p.title]));
 const pages:Pages={
-  '/services':article('Services','Choose the part of your project you want to build, fix or review.',directory(services)+expertise+completion),
+  '/services':article('Services','Choose the part of your project you want to build, fix or review.',picker+'<section class="service-finder" hidden><label for="service-filter">Find a service</label><input type="search" id="service-filter" placeholder="Try database, bug or VPS" maxlength="80" autocomplete="off"><p role="status"></p></section>'+directory(services)+expertise+completion),
   ...Object.fromEntries(Object.entries(services).map(([key,p])=>{
     const service=key.slice('/services/'.length);
-    const start=link('https://requests.kwelq.com/enquiry#'+encodeURIComponent(p.title),'Enquire about this service ↗','button');
+    const start=link('https://requests.kwelq.com/enquiry#'+service,'Request a quote ↗','button');
     const quote=link('/quote#brief-'+key.slice('/services/'.length),'Prepare a brief ↗');
     const extra=key==='/services/ai'?completion:['/services/cloud','/services/games'].includes(key)?expertise:'';
-    return [key,{...p,body:processExample(key)+p.body+'<h2>What we can deliver</h2><p>'+esc(deliverables[service]! )+'</p><p>Tell us your goal, current setup and timing. We confirm scope, price and delivery separately.</p>'+buttons(start,quote,link('/services','All services'))+extra}];
+    return [key,{...p,body:processExample(key)+p.body+offer(service)+'<h2>What we can deliver</h2><p>'+esc(deliverables[service]!)+'</p><h2>What to send</h2><p>Describe your goal, current setup, expected result and timing. Redact personal data and secrets. Keep source archives and access credentials private.</p><details><summary>What does it cost?</summary><p>Requesting a quote is free. Scope, complexity, testing and deployment determine the price. If technical investigation requires paid time, we agree on fees first and reuse the findings in the fix.</p></details><details><summary>What happens next?</summary><p>We review the brief, ask for missing details and confirm scope, exclusions and timing. Third-party costs, extra features and ongoing support need separate agreement. Support follows agreed hours.</p></details>'+buttons(start,quote,link('/services','All services'))+extra}];
   })),
   '/about':article('About Kwelq','Kwelq is a technology agency for software development, project repair and infrastructure.',
     '<h2>How we approach a project</h2><p>Start with the task a person needs to complete. Agree on an example that shows what success looks like. Test the smallest useful change against it, then document how to operate and maintain the result.</p><h2>Kwelq Store</h2><p>Explore the game directory and free server planning tools. Paid checkout is unavailable.</p>'+buttons(link(url('store'),'Visit Kwelq Store ↗','button'),link('/legal','Legal information'))),
-  '/portfolio':article('Portfolio','Three internal Kwelq projects. Explore the live interfaces and see how each one solves a specific task.',showcases+buttons(link('/services','Explore services ↗'),link('https://requests.kwelq.com/enquiry','Discuss a project ↗','button'))),
+  '/portfolio':article('Portfolio','See the tests behind two repairs and try three Kwelq tools.',proof+showcases+buttons(link('/services','Explore services ↗'),link('https://requests.kwelq.com/enquiry','Discuss a project ↗','button'))),
   '/blog':article('Blog & resources','Practical notes on software projects, repairs and automation.',directory(posts)+buttons(link(url('docs'),'Read the documentation ↗'))),...posts,
   '/quote':article('Project brief guide','Use this guide to describe the task, the problem and the result you need. Send your finished outline through the project form.',
     enquiry({...topics,finish:'Finish an AI-started site or app'})+
@@ -91,26 +106,32 @@ const pages:Pages={
   '/contact':article('Contact Kwelq','Email Kwelq about website support, privacy or content. Start a project or request a call.',anchors(contact)),
   '/privacy':article('Privacy','How information moves through Kwelq Agency, Store, Docs and Support. Updated 21 December 2026.',
     '<h2>Visiting and searching</h2><p>Cloudflare handles web requests to serve and protect these sites. A request includes your IP address, browser headers and the address you visit. Search and filter terms in a URL travel with the request and may appear in browser history and hosting logs. Keep names, account details and private links out of searches.</p>'+
+    '<h2>Language and currency</h2><p>English and USD are the defaults. If you choose other settings, a preference cookie stores the two codes for up to 180 days across kwelq.com and its subdomains. Reset clears it. Other currencies use estimated rates. Your browser can request a public USD rate table from jsDelivr, which receives network information such as your IP address. Your amount stays on this page. If you open Google Translate, Google receives the public page address without any search terms or fragments. Browser translation may download a language pack.</p>'+
     '<h2>What stays in your browser</h2><p>When you choose an appearance, this site saves that preference under <code>kwelq.appearance</code> in local storage. Clear site data for each host to remove it. We count views by day, site and public page path. These totals contain no visitor ID, IP address, search term or query string. We do not use tracking cookies. The counter skips browsers that send a Do Not Track or Global Privacy Control signal.</p>'+
-    '<p>Project briefs and support notes stay on the page. Leave out personal information and clear your draft when finished. Your browser may restore form fields. The sites do not open an account, accept uploads or create a customer record from these drafts.</p>'+
+    '<p>Draft worksheets stay on the page. The request forms submit only after confirmation. To recover a receipt after reload, the form keeps a random retry identifier, reference and submission time in this tab for up to an hour. Leave out personal information and clear your draft when finished. Your browser may restore form fields. The sites do not open an account, accept uploads or create a customer record from these drafts.</p>'+
     '<h2>Project enquiries, order requests and support tickets</h2><p>When you submit a form on requests.kwelq.com, we store your email, subject, message, reference and time in Cloudflare D1 so the owner can respond and track the request. Cloudflare Turnstile checks for automated submissions. An owner-issued private code gives access to the case title, messages, meeting time and status for up to 48 hours. Protect the code. Shared messages are stored with the case. Only send information needed to handle your request. Leave out credentials and payment details. Request history and revisions remain in the private console when archived. Contact support about corrections or removal.</p><h2>Feedback and local tools</h2><p>Guide votes are grouped by page and day. With permission, we may display a nickname, subject, rating and review after moderation. You can withdraw it in your case or contact support. The Store keeps saved items and comparisons in browser storage. Clear site data to remove them. Resource lists and checklists run on your device.</p><h2>Email and retention</h2><p>Email is separate from the site. If you write to us, your address, message and any attachments pass through mail providers so we can read and respond to your request. Messages can remain in mailboxes and backups. Hosting and mail providers may keep technical records for operations and security. The site code keeps no search database.</p>'+
     '<h2>Your choices</h2><p>To ask about access, correction or deletion, email <strong>support@kwelq.com</strong> with the site and approximate date. Leave out sensitive information. We may need to verify the request. Following a link to another service takes you to its own privacy practices.</p>'+link('/contact','Contact Kwelq →')),
   '/legal':article('Legal information','Kwelq publishes these four informational sites under the Kwelq name. Updated 21 December 2026.',
     '<h2>Scope</h2><p>Kwelq Agency describes services, Kwelq Store illustrates game categories, Kwelq Docs provides guides and Kwelq Support explains where to get help. These pages do not take orders, collect payment or deliver products.</p>'+
     '<h2>Credits and rights</h2><p>Game and service names identify topics and belong to their respective owners. Their appearance does not imply sponsorship, partnership or endorsement. Kwelq is independent of Rockstar Games and Cfx.re.</p>'+
+    '<p>Circle Flags by HatScripts is provided under the MIT License. Currency estimates use the open exchange rates published by Fawaz Ahmed. The original price and transaction currency take precedence.</p>'+
     '<p>DM Sans and Barlow Condensed are distributed under the SIL Open Font License. The site software includes Hono and Zod under the MIT License. The respective notices accompany the files.</p>'+
     '<h2>Report a concern</h2><p>For a content correction or rights concern, send the page address, a description and your connection to the material to <strong>support@kwelq.com</strong>. Do not attach identity documents or private project files.</p>'+buttons(link('/privacy','Privacy'),link('/terms','Terms'))),
   '/terms':article('Terms of use','These terms cover browsing the four Kwelq sites. Updated 21 December 2026.',
     '<h2>Using the examples</h2><p>Service descriptions, code and guides are for information. Check an example against your own environment and permissions before using it. Respect the rights of authors and the licences that accompany third-party materials.</p>'+
-    '<h2>Service availability</h2><p>Send project enquiries, meeting requests, order requests and support tickets through requests.kwelq.com. Meetings require confirmation. Eligible customers may share feedback from a private case. Developer applications remain closed. A request does not place a paid order. Do not enter sensitive information, upload files, interfere with other visitors or try to bypass access controls.</p>'+
+    '<h2>Service availability</h2><p>Send project enquiries, meeting requests, product requests and support tickets through requests.kwelq.com. Meetings require confirmation. Eligible customers may share feedback from a private case. Developer applications remain closed. A request does not place a paid order. Do not enter sensitive information, upload files, interfere with other visitors or try to bypass access controls.</p>'+
     '<h2>Orders and other services</h2><p>No purchase, subscription or service agreement is made here. For an existing purchase, consult the receipt and the original seller or payment provider for support and refund terms. These pages do not change existing agreements or mandatory consumer rights. External services set their own terms.</p>'+
     buttons(link(url('support','/orders'),'Existing order help ↗'),link('/contact','Contact Kwelq')))
 };
-export default site('agency',article('Software development & repair','Web, AI, cloud and automation services from Kwelq.',
+export default site('agency',article('Finish AI-built projects and fix existing code','Complete an unfinished website or app, diagnose a bug or deploy existing software with Kwelq.',
   `<div class="studio">${ribbons}<section class="hero wrap"><div><span class="overline">Kwelq / Technology agency</span>
-  <h1><span>Software,</span><br><em>built to fit.</em></h1>
-  <p class="lead">Build a web app, finish a project you started with AI or fix a server issue. Start with the problem you want to solve.</p>
-  ${buttons(link('/services','Explore services ↗','button'),link('https://requests.kwelq.com/enquiry','Start a project ↗'))}</div>${sculpture}</section></div>`+
-  '<section class="practice wrap"><div><span class="overline">Expertise</span><h2>Services</h2>'+link('/services','All services ↗')+
+  <h1>Finish your AI-built website or app.<br><em>Fix broken code.</em></h1>
+  <p class="lead">Stuck on login, missing data or a failed launch? We diagnose the issue, repair your code and deploy your app to a VPS. Monthly care is available after launch.</p>
+  ${buttons(link('https://requests.kwelq.com/enquiry','Get help with my project ↗','button'),link(brief+'cloud','Deploy my app ↗'))}
+  <nav class="problem-links" aria-label="Quick project help">${picker}<a href="https://requests.kwelq.com/ticket">Get support ↗</a></nav></div>${sculpture}</section></div>`+
+  '<section class="wrap"><h2>What do you need?</h2>'+picker+
+  '<div class="kq-cards quote-options"><article><small>01 / Diagnosis</small><h3>Find the cause</h3><p>Show us one broken action. Get a test result and a plan for the repair.</p><a href="/services/bug-fixing">See diagnostic scope →</a></article>'+
+  '<article><small>02 / Deployment</small><h3>Get your app online</h3><p>Move one app to a VPS and check that it comes back after a restart.</p><a href="/portfolio#restart">See the restart test →</a></article>'+
+  '<article><small>03 / After launch</small><h3>Keep it running</h3><p>Choose monthly support for updates, backups and small fixes.</p><a href="/services/maintenance#monthly-care">Compare monthly plans →</a></article></div></section><section class="practice wrap"><div><span class="overline">Expertise</span><h2>Services</h2>'+link('/services','All services ↗')+
     '<div class="sequence" aria-hidden="true">'+Object.values(services).map(p=>icon(p.icon)).join('')+'</div>'+'</div>'+directory(services)+'</section>'+
   expertise+completion+journey+help+closing('agency')),pages);

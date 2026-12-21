@@ -310,3 +310,34 @@ body.agency .studio .hero>div:first-child p {text-wrap:pretty}
 @media(max-width:355px){
   html[data-appearance] body.agency .bar .brand svg{display:none}
 }
+
+.agency .studio .hero h1{font-size:clamp(39px,4.8vw,74px);letter-spacing:-.058em;line-height:1.04;text-wrap:balance}
+.agency .studio .hero h1 em{letter-spacing:-.055em}
+.agency .studio .hero .lead{margin-top:18px;max-width:490px}
+.agency .studio .hero .actions{margin:22px 0 14px;gap:14px}
+.agency .pick-help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px;margin:18px 0 30px}
+.agency .pick-help a{padding:15px 18px;border:1px solid var(--line);border-radius:14px;font-size:15px;font-weight:600;line-height:1.35;color:var(--ink);background:var(--surface)}
+.agency .problem-links .pick-help{grid-template-columns:1fr 1fr;margin:12px 0}
+.agency .problem-links .pick-help a:nth-child(n+3){display:none}
+.agency .problem-links>a{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.agency .pick-help a:is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent)}
+@media(max-width:880px){.agency .studio .hero h1{font-size:clamp(36px,9vw,62px)}.agency .problem-links .pick-help a{padding:12px;font-size:14px}.agency .studio .hero .overline{margin-bottom:14px}}
+
+.agency .service-finder input{display:block;margin:8px 0 12px;padding:14px;border-radius:12px;background:var(--surface);color:var(--ink);width:100%;border:1px solid var(--line);font:inherit;font-size:16px}
+.agency .directory a[hidden]{display:none}
+.agency .copy:has(.kq-studies,#monthly-care){max-width:1190px}
+@media(min-width:960px){
+ .agency .copy:has(.process)>#monthly-care{grid-column:1/-1}
+ .agency .copy:has(#monthly-care)>.process{grid-row:1/6}
+}
+.agency .offer-block{margin-block:32px;padding-block:26px;border-block:1px solid var(--line)}
+.agency .offer-block>h2{margin:0 0 16px;font-size:clamp(27px,3vw,42px)}
+.agency .offer-block>p{margin:16px 0;max-width:70ch}
+.agency .offer-block a{color:var(--accent);text-underline-offset:4px;text-decoration:underline}
+.agency .quote-options>article{display:flex;flex-direction:column}
+.agency .quote-options>article a{margin-top:auto}
+.agency .quote-options strong{font-variant-numeric:tabular-nums}
+.agency :is(.quote-options,.offer-block,.kq-studies){overflow-wrap:anywhere}
+.agency :is(.kq-studies article,.offer-block){scroll-margin-block-start:110px}
+.agency .kq-studies details{margin-bottom:22px}
+.agency .copy:has(#restart) .kq-studies:first-of-type{grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr))}

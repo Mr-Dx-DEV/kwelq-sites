@@ -5,6 +5,10 @@ import { draft } from '../forms';
 const tebex=link('https://www.tebex.io/support','Tebex Support ↗','button');
 const help=buttons(tebex,link('/contact','Other contact options'));
 const options=`<nav class="wrap help-routes" aria-label="Choose support">
+  <a href="https://requests.kwelq.com/enquiry">${icon('code')}<span><strong>New project</strong><small>Request a free quote</small></span>${icon('arrow')}</a>
+  <a href="https://requests.kwelq.com/ticket#existing-project">${icon('support')}<span><strong>Existing project</strong><small>Get help with work already under way</small></span>${icon('arrow')}</a>
+  <a href="https://requests.kwelq.com/ticket#existing-order">${icon('box')}<span><strong>Order problem</strong><small>Follow up on an order</small></span>${icon('arrow')}</a>
+  <a href="https://requests.kwelq.com/ticket#installation">${icon('server')}<span><strong>Installation support</strong><small>Ask for technical help</small></span>${icon('arrow')}</a>
   <a href="${url('agency','/contact')}">${icon('code')}<span><strong>Agency support</strong><small>New briefs and existing projects</small></span>${icon('arrow')}</a>
   <a href="/products">${icon('box')}<span><strong>Kwelq Store product help</strong><small>Resources and purchase guidance</small></span>${icon('arrow')}</a>
   <a href="${url('docs','/troubleshooting')}">${icon('book')}<span><strong>Troubleshooting</strong><small>Work through the server checklist</small></span>${icon('arrow')}</a>

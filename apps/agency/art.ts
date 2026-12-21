@@ -3,6 +3,12 @@ import { escapeHtml as esc } from '../escape';
 
 // Each study traces one example from input to a checkable outcome.
 const projects=[
+  ['Finish app','finish-ai-project',[
+    ['Audit','List screens, data sources and missing actions.'],['Connect','Wire one signed-in action to persistent storage.'],['Test','Reload and confirm that the saved result survives.']
+  ]],
+  ['Fix bugs','bug-fixing',[
+    ['Reproduce','Create a minimal failing example.'],['Patch','Change only the behavior that caused the failure.'],['Retest','Check the original case and neighboring inputs.']
+  ]],
   ['Web apps','web',[
     ['Booking form','A visitor picks a time for a call.'],
     ['Check availability','Check that the slot is still open.'],
@@ -61,6 +67,6 @@ export const sculpture = `<div class="sculpture" data-switch="0" data-columns="3
   ${walkthrough}</div></div>`;
 export function directory(items:Pages){
   return '<div class="directory">'+Object.entries(items).map(([path,p],i)=>
-    `<a href="${path}"><small>0${i+1}</small>${icon(p.icon)}<strong>${esc(p.title)}</strong><p>${esc(p.summary)}</p>${icon('arrow')}</a>`
+    `<a href="${path}"><small>${String(i+1).padStart(2,'0')}</small>${icon(p.icon)}<strong>${esc(p.title)}</strong><p>${esc(p.summary)}</p>${icon('arrow')}</a>`
   ).join('')+'</div>';
 }
