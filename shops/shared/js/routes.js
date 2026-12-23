@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var FIXED = { home: '/', all: '/products', support: '/support', guidelines: '/guidelines', custom: '/custom-work', checkout: '/checkout', done: '/order-complete',
-    tools: '/tools', 'tool-load-order': '/tools/load-order', 'tool-launch-checklist': '/tools/launch-checklist', faq: '/faq', track: '/track', community: '/community' };
+    tools: '/tools', 'tool-load-order': '/tools/load-order', 'tool-launch-checklist': '/tools/launch-checklist', faq: '/faq', track: '/track', community: '/community', payment: '/payment' };
   function path(key) {
     if (Object.prototype.hasOwnProperty.call(FIXED, key)) return FIXED[key];
     if (key.indexOf('p-') === 0) return '/products/' + key.slice(2);
