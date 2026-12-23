@@ -10,7 +10,7 @@ Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valh
 
 - Preview: run `node shops/build.mjs /tmp/shops`, then serve one folder in it with any static server. It shows what the real site shows. Add `samples` at the end to fill RedM with sample products.
 - Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Samples are left out. Search engines are kept out until sales are open. Until then listings say "Not on sale yet", show no price and do not contact Tebex.
-- Put a site live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.fivem.jsonc`. It is the Worker `kwelq-fivem-shop` on `fivem.kwelq.com`. Merging does not deploy it. The other sites need their own Worker settings first.
+- Put a site live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.<game>.jsonc`. Each game is its own Worker, `kwelq-<game>-shop` on `<game>.kwelq.com`. `wrangler.5m.jsonc` sends `5m.kwelq.com` to the FiveM site. Merging does not deploy anything.
 - Check the content: run `node shops/check.mjs`.
 - Change a name: edit the label in `js/data.js`. "Debadged" is one value at the top of the FiveM file.
 
@@ -48,5 +48,7 @@ The four listings from the N3X store are The Raider's work under the MIT Licence
 The game hosts redirect to the Store today, and the new Store redirects to the game hosts. Released in the wrong order, they send visitors in a circle.
 
 1. Accept the other games' origins in `requests.kwelq.com`, and allow their hosts in Turnstile.
-2. Give each game host its own Worker, and point `5m.kwelq.com` at `https://fivem.kwelq.com`. Check that no game host redirects to the Store any more.
+2. Deploy each game's Worker, then `wrangler.5m.jsonc` last. Check that no game host redirects to the Store any more.
 3. Release the Store, Docs, Agency and Support sites.
+
+To undo it, go the other way: restore the old Store first, then the game hosts.

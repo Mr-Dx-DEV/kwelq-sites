@@ -1,0 +1,10 @@
+{
+  // 5m.kwelq.com, the short address of the FiveM site. This Worker used to send every game to the Store.
+  "name": "kwelq-game-landings",
+  "main": "5m.mjs",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "routes": [{ "pattern": "5m.kwelq.com", "custom_domain": true }]
+}

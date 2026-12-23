@@ -30,6 +30,8 @@ for (const id of Object.keys(live)) {
     assert(shop.details[c.slug]?.length, c.slug + ': no listing details');
     for (const file of [c.photo, ...c.subs.map(s => s[3])]) if (file) assert(existsSync(join(here, id, file)), file + ' is missing');
   }
+  const settings = JSON.parse(readFileSync(join(here, 'wrangler.' + id + '.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+  assert.deepEqual([settings.name, settings.assets.directory, settings.routes], ['kwelq-' + id + '-shop', './dist/' + id, [{pattern: id + '.kwelq.com', custom_domain: true}]]);
   assert(shop.site.legal && shop.site.part && shop.site.setup, 'The site needs its own legal line and tool words');
   // Old Store addresses must land on a page this site has.
   const window = {SHOP: shop};
@@ -70,3 +72,7 @@ for (const id of Object.keys(live)) {
   assert(!shop.tebex.sales || shop.tebex.token, 'Sales need the Tebex token');
   console.log(id + ': ' + (shop.listings.length ? shop.listings.length + ' products' : 'no products yet' + (ids.length ? ', ' + ids.length + ' samples for previews only' : '')) + ' checked');
 }
+const {default: short} = await import('./5m.mjs');
+for (const [path, to] of [['/', '/'], ['/scripts?x=1', '/scripts'], ['//example.com/', '//example.com/']])
+  assert.equal((await short.fetch(new Request('https://5m.kwelq.com' + path))).headers.get('location'), 'https://fivem.kwelq.com' + to);
+assert.equal((await short.fetch(new Request('https://5m.kwelq.com/', {method: 'POST'}))).status, 405);
