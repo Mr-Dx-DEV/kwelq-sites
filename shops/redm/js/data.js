@@ -10,6 +10,7 @@ window.SHOP = {
     // Colours of the drawn artwork: centre, middle, edge, line.
     ink: ['#6a3416', '#2f190d', '#150e09', '#f3c58d'],
     footer: 'RedM horses, wagons, weapons, outfits, scripts, maps and server packs.',
+    nav: [['server-packs', 'Full Server Packs'], ['scripts', 'Scripts'], [['maps', 'horses', 'wagons', 'outfits', 'weapons'], 'Assets']],
     open: ['horses', 'wagons'],
     search: 'Search horses, wagons, scripts…',
     // Shown once the shop has real listings.

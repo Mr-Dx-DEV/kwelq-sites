@@ -56,7 +56,7 @@
     track: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>',
     cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.700 12.400a2 2 0 0 0 2 1.600h8.600a2 2 0 0 0 2-1.500L22 7H6"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    tag: '<path d="M12.600 2.600 21 11a2 2 0 0 1 0 2.800L13.800 21a2 2 0 0 1-2.800 0L2.600 12.600A2 2 0 0 1 2 11.200V4a2 2 0 0 1 2-2h7.200a2 2 0 0 1 1.400.600z"/><circle cx="7.500" cy="7.500" r="1.200"/>', plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     down: '<path d="m6 9 6 6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
@@ -172,13 +172,14 @@
       treeLink('#home', I('home'), 'Home', r.view === 'home') + treeLink('#all', I('grid'), 'Products', r.view === 'list' && !r.cat) + (SHARED ? treeLink('#community', I('users'), 'Community', r.view === 'community') : '') + '</div>' +
       '<h2>Categories</h2>' +
       C.map(function (c) {
-        var on = c === current, open = c.slug === first, id = 'menu-' + c.slug, subs = c.subs.length;
+        var on = c === current, open = c.slug === first, id = 'menu-' + c.slug, subs = c.subs.length || framed(c);
         return '<div class="tree-cat' + (on ? ' on' : '') + (open && subs ? ' open' : '') + '"><div class="tree-row">' + treeLink('#c-' + c.slug, tile(c), c.name, on && !r.sub && !r.p, count(c.slug)) +
           (subs ? '<button type="button" data-tree="' + c.slug + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + esc(c.name) + ' sections">' + I('down') + '</button>' : '') + '</div>' +
-          (subs ? '<div class="tree-fold" id="' + id + '"><div class="tree-subs">' + c.subs.map(function (s) {
+          (subs ? '<div class="tree-fold" id="' + id + '"><div class="tree-subs">' + (framed(c) ? byFramework(c) : '') + c.subs.map(function (s) {
             return treeLink('#c-' + c.slug + '-' + s[0], '', s[1], on && (r.p ? r.p.sub : r.sub) === s[0], count(c.slug, s[0]));
           }).join('') + '</div></div>' : '') + '</div>';
       }).join('') +
+      '<h2>Work with Kwelq</h2><div class="tree-join">' + JOIN.map(function (j) { return treeLink(j[0], I(j[1]), j[4]); }).join('') + '</div>' +
       '<h2>' + SERVICES + '</h2><div class="tree-more">' +
       treeLink('#support', I('help'), 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + treeLink(BUG, I('bug'), 'Report a bug', r.intent === 'support' && r.key === 'bug') +
       treeLink('#track', I('track'), 'Track a request', r.view === 'track') + treeLink('#guidelines', I('doc'), 'Guidelines', r.view === 'guidelines') +
@@ -207,17 +208,35 @@
   function drop(id, name, body) {
     return '<div class="nav-item" data-menu="' + id + '"><button type="button" class="nav-link" aria-expanded="false" aria-controls="mp-' + id + '">' + esc(name) + caret + '</button><div class="mp mp-' + id + '" id="mp-' + id + '">' + body + '</div></div>';
   }
+  // Selling and developer work: shown in the services panel, on the home page and in the phone menu.
+  var JOIN = (SHARED ? [['https://client.kwelq.com/#sell', 'tag', 'Sell on Kwelq', 'Made something for ' + G.name + '? Apply as a seller. We check each item first.', 'Become a seller']] : [])
+    .concat([[APPLY, 'code', 'Work as a developer', 'Send your skills, CV and contact details for paid project work.', 'Apply as a developer']]);
+  var join = function () { return JOIN.map(function (j) { return '<a class="join" href="' + j[0] + '"' + ext(j[0]) + '><span class="di">' + I(j[1]) + '</span><span><b>' + j[2] + '</b><small>' + esc(j[3]) + '</small></span><span class="join-go">' + j[4] + ' →</span></a>'; }).join(''); };
+  function catLink(c) { return '<a class="mp-link" href="#c-' + c.slug + '"><span class="mp-pic">' + (c.photo ? '<img src="' + c.photo + '" alt="" loading="lazy" decoding="async">' : I(c.icon)) + '</span><span><b>' + esc(c.name) + '</b><small>' + esc(c.text) + '</small></span></a>'; }
+  // Scripts are chosen by framework: each choice opens the list with that filter on.
+  var framed = function (c) { return c.slug === 'scripts' && G.frameworks.length > 1; };
+  var byFramework = function (c) {
+    return G.frameworks.map(function (f) { var n = P.filter(function (p) { return p.cat === c.slug && p.fw.indexOf(f) >= 0; }).length; return '<a href="#c-' + c.slug + '" data-fw="' + f + '"><span>' + f + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</a>'; }).join('');
+  };
+  function catBox(c) {
+    return '<div class="mp-cat">' + catLink(c) + (c.subs.length ? '<div class="mp-subs">' + c.subs.map(function (s) { return '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  // The bar: one category, or several under one name. Whatever it leaves out waits under More.
+  var BAR = G.nav.map(function (n) { return { slugs: [].concat(n[0]), name: n[1] }; });
+  var inBar = function (slug) { return BAR.find(function (b) { return b.slugs.indexOf(slug) >= 0; }); };
   function topMenu() {
     var by = function (h) { return MEGA.find(function (m) { return m[0] === h; }); };
-    var products = '<div class="mp-cats">' + C.map(function (c) {
-      var n = count(c.slug);
-      return '<div class="mp-cat"><a class="mp-link" href="#c-' + c.slug + '"><span class="mp-pic">' + (c.photo ? '<img src="' + c.photo + '" alt="" loading="lazy" decoding="async">' : I(c.icon)) + '</span><span><b>' + esc(c.name) + (n ? ' <i>' + n + '</i>' : '') + '</b>' + (c.subs.length ? '' : '<small>' + esc(c.text) + '</small>') + '</span></a>' +
-        (c.subs.length ? '<div class="mp-subs">' + c.subs.map(function (s) { return '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>'; }).join('') + '</div>' : '') + '</div>';
-    }).join('') + '<a class="mp-cat mp-all' + (C.length % 4 ? '' : ' wide') + '" href="#all">See all products →</a></div>';
-    return '<nav class="nav" aria-label="Main">' + drop('products', 'Products', products) +
-      drop('services', SERVICES, group('Get help', [by('#support'), by(BUG), by('#track')]) + group('Guides and tools', [by('#guidelines'), by('#tools'), by('#faq')]) + group('Made for you', [by('#custom')])) +
-      (SHARED ? drop('community', 'Community', group('Share and join', [by('#community'), [FORMS + 'share#' + G.id, 'plus', 'Share your work', 'Post a free script or map'], [APPLY, 'code', 'Work with us', 'Apply as a developer']])) : '') +
-      drop('games', 'Games', group('Our game shops', SITES.map(function (g) { return g[0] === G.id ? ['#home', g[2], g[1], 'You are here'] : ['https://' + g[0] + '.kwelq.com/', g[2], g[1], 'Open the shop']; }).concat([[STORE + '#games', 'grid', 'All games', 'Open and upcoming games']]))) + '</nav>';
+    var rest = C.filter(function (c) { return !inBar(c.slug); });
+    return '<nav class="nav" aria-label="Main">' + BAR.map(function (b) {
+      var c = cat(b.slugs[0]);
+      if (b.slugs.length > 1) return drop(c.slug, b.name, '<div class="mp-cats">' + b.slugs.map(cat).map(catBox).join('') + '</div>');
+      if (framed(c)) return drop(c.slug, b.name, '<div class="mp-group"><h2>Choose your framework</h2><div class="mp-fw">' + byFramework(c) + '</div><a class="mp-every" href="#c-' + c.slug + '">All scripts →</a></div>');
+      return '<div class="nav-item" data-menu="' + c.slug + '"><a class="nav-link" href="#c-' + c.slug + '">' + esc(b.name) + '</a></div>';
+    }).join('') +
+      drop('services', SERVICES, group('Get help', [by('#support'), by(BUG), by('#track')]) + group('Guides and tools', [by('#guidelines'), by('#tools'), by('#faq')]) + group('Made for you', [by('#custom')]) + '<div class="mp-join">' + join() + '</div>') +
+      drop('more', 'More', (rest.length ? '<div class="mp-group"><h2>More categories</h2>' + rest.map(catLink).join('') + '</div>' : '') +
+        (SHARED ? group('Community', [by('#community'), [FORMS + 'share#' + G.id, 'plus', 'Share your work', 'Post a free script or map']]) : '') +
+        group('Our game shops', SITES.filter(function (g) { return g[0] !== G.id; }).map(function (g) { return ['https://' + g[0] + '.kwelq.com/', g[2], g[1], 'Open the shop']; }).concat([[STORE + '#games', 'grid', 'All games', 'Open and upcoming games']]))) + '</nav>';
   }
   function header() {
     put($('site-promo'), '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">' + (DEMO ? 'Preview · Sample products · No checkout' : EMPTY ? 'No products yet. The tools, guides and support are open.' : CLOSED ? 'Sales are not open yet. Have a look around.' : G.promo) + '</span><a href="' + (EMPTY ? '#tools">Free tools' : '#all">Explore') + ' →</a></div>');
@@ -281,7 +300,8 @@
       '<section class="section fx"><div class="container"><div class="section-head center reveal"><div><h2 class="section-title fx-title">' + H.build[0] + '<span class="hl-accent">' + H.build[1] + '</span>' + H.build[2] + '</h2><p class="section-sub">Explore the resources and details that help you plan your next build.</p></div></div><div class="fx-grid">' + H.feats.map(function (f) { return '<div class="fx-card reveal"><span class="fx-ico">' + I(f[0]) + '</span><h3>' + esc(f[1]) + '</h3><p>' + f[2] + '</p></div>'; }).join('') + '</div></div></section>' +
       (packs ? '<section class="section"><div class="container"><div class="pack reveal"><div><span class="eyebrow">Server Packs</span><h2>Complete Server Packs</h2><p class="pack-sub">Explore complete builds for your next server</p><a class="btn btn-primary btn-lg" href="#c-server-packs">View Server Packs</a></div><div class="pack-benefits">' + ['Compare included systems', 'Review framework support', 'Explore pack details'].map(function (b) { return '<div class="pack-benefit">' + I('check') + b + '</div>'; }).join('') + '</div></div></div></section>' : '') +
       '<section class="section section-alt"><div class="container">' + head('How buying works', CLOSED ? 'Once sales open, every payment goes through Tebex' : 'Every payment goes through Tebex', 'Checkout') + buying() + '</div></section>') +
-      '<section class="section"><div class="container"><div class="cta-band reveal"><h2>Something not working?</h2><p>Report a bug, or get help with an order or a project.</p><div class="page-acts" style="justify-content:center"><a class="btn btn-lg" href="' + BUG + '">Report a bug</a><a class="btn btn-lg" href="#support">Get support</a></div></div></div></section>' +
+      '<section class="section"><div class="container">' + head('Work with Kwelq', 'Sell what you make, or build for our clients', 'Join us') + '<div class="join-row">' + join() + '</div></div></section>' +
+      '<section class="section section-alt"><div class="container">' + head('Need help?', 'Ask a question, report a problem or follow your request', G.name + ' Services') + '<div class="help-row">' + MEGA.slice(0, 4).map(entry).join('') + '</div></div></section>' +
       '<section class="rv" data-reviews data-site="' + G.id + '" data-wrap="container" hidden aria-label="Customer reviews"></section>';
   }
 
@@ -713,8 +733,10 @@
   function drops(item, hold) {
     clearTimeout(timer); held = Boolean(item && hold);
     if (shown === item) return;
-    [shown, item].forEach(function (x) { if (x) { x.classList.toggle('open', x === item); x.firstChild.setAttribute('aria-expanded', x === item); } });
+    [shown, item].forEach(function (x) { if (x) { x.classList.toggle('open', x === item); if (x.lastChild !== x.firstChild) x.firstChild.setAttribute('aria-expanded', x === item); } });
     shown = item;
+    // The panel opens under its name, and moves left only as far as the bar needs.
+    if (item && item.lastChild !== item.firstChild) { var p = item.lastChild, bar = p.offsetParent; p.style.left = Math.max(0, Math.min(item.offsetLeft, bar.clientWidth - p.offsetWidth)) + 'px'; }
   }
   function hover(e) {
     if (e.pointerType !== 'mouse') return;
@@ -737,8 +759,9 @@
     trees(); terminal();
     if (r.view === 'home') REVIEWS.show();
     var h = here();
-    document.querySelectorAll('.mp a').forEach(function (a) { if (keyOf(a) === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    var part = r.view === 'list' || r.view === 'product' ? 'products' : r.view === 'community' ? r.view : ['home', 'checkout', 'done', 'missing'].indexOf(r.view) < 0 ? 'services' : '';
+    document.querySelectorAll('.mp a').forEach(function (a) { if (keyOf(a) === h && (!('fw' in a.dataset) || a.dataset.fw === F.fw)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var now = r.cat ? r.cat.slug : r.p ? r.p.cat : '';
+    var part = now ? (inBar(now) ? inBar(now).slugs[0] : 'more') : r.view === 'community' ? 'more' : ['home', 'list', 'checkout', 'done', 'missing'].indexOf(r.view) < 0 ? 'services' : '';
     document.querySelectorAll('[data-menu]').forEach(function (x) { x.firstChild.classList.toggle('active', x.dataset.menu === part); });
     v.querySelectorAll('.reveal').forEach(function (e) { if (io) io.observe(e); else e.classList.add('in'); });
     if (!keep) scrollTo(0, 0);
@@ -778,6 +801,7 @@
       var key = keyOf(b);
       // A search stays in place while its results are being opened.
       if (key.indexOf('p-') !== 0) F.q = '';
+      if (b.closest('.nav, .drawer')) F.fw = b.dataset.fw || '';
       menu(false); if (!$('searchOverlay').hidden) search(false); if (cd && cd.classList.contains('open')) showCart(false);
       if (key === here()) { e.preventDefault(); render(); } else if (PATHS) { e.preventDefault(); go(key); }
     }

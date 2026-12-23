@@ -45,7 +45,7 @@ for (const id of Object.keys(live)) {
   assert.throws(() => window.TOOLS.order('a: b\nb: a', 'mod'), /need each other/);
   assert.throws(() => window.TOOLS.order('a: b', 'mod'), /Missing mod: b/);
   assert(shop.home.featured.every(x => ids.includes(x)), 'A featured product does not exist');
-  assert([...shop.home.tabs, ...shop.site.open].every(x => slugs.includes(x)));
+  assert([...shop.home.tabs, ...shop.site.open, ...shop.site.nav.flatMap(n => n[0])].every(x => slugs.includes(x)));
   // The form hands over to the live request pages, so its choices must exist there.
   assert.deepEqual(Object.fromEntries(Object.entries(shop.services).map(([k, v]) => [k, v[0]])), game.services);
   const {bug, ...support} = shop.support;
