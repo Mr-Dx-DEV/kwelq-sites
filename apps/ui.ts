@@ -5,6 +5,10 @@ import store from './store/app.json';
 import support from './support/app.json';
 import { escapeHtml as esc } from './escape';
 
+// Content versions of the packaged files, supplied by apps/build.mjs.
+declare const KQ_ASSET_VERSIONS:Record<string,string>;
+export const asset=(path:string)=>Object.hasOwn(KQ_ASSET_VERSIONS,path)?path+'?v='+KQ_ASSET_VERSIONS[path]:path;
+
 export const plans = { agency, store, docs, support };
 export type Site = keyof typeof plans;
 export const url = (site: Site, path='/') => plans[site].origin + path;
@@ -118,7 +122,10 @@ export function layout(id:Site,path:string,p:Article,index=false) {
   // Keep search terms, empty inventory and unverified reviews out of structured data.
   const normalized=id==='store'?(path.startsWith('/c/')?'/games/fivem/store':/^\/games\/redm\/(scripts|props|vehicles|mlos-maps|clothing|server-packs|free-assets|horses|wagons|outfits)$/.test(path)?'/games/redm/store':path):path;
   const metadata=path==='/search'||path==='/404'?'':`<link rel="canonical" href="${esc(url(id,normalized))}">
-    <meta property="og:type" content="website"><meta property="og:url" content="${esc(url(id,normalized))}">`;
+    <meta property="og:type" content="website"><meta property="og:url" content="${esc(url(id,normalized))}">
+    <meta property="og:image" content="${esc(url(id,asset('/preview-'+id+'.jpg')))}"><meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(name)}">
+    <meta name="twitter:card" content="summary_large_image">`;
   const schema=id==='store'&&/^\/games\/[a-z0-9]+$/.test(path)?
     JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:p.title,description:p.summary,url:url(id,path),isPartOf:{'@type':'WebSite',name,url:url(id)}}).replaceAll('<','\\u003c'):
     id==='agency'&&path.startsWith('/services/')?JSON.stringify({'@context':'https://schema.org','@type':'Service',name:p.title,description:p.summary,url:url(id,path),provider:{'@type':'Organization',name:'Kwelq',url:url(id)}}).replaceAll('<','\\u003c'):path==='/'?JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name,url:url(id),description:p.summary})
@@ -138,7 +145,7 @@ export function layout(id:Site,path:string,p:Article,index=false) {
 <title>${esc(p.title)} · ${esc(name)}</title><meta name="description" content="${esc(p.summary)}"><meta name="robots" content="${index?'index,follow':'noindex,nofollow'}">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.summary)}"><meta property="og:site_name" content="${esc(name)}">${metadata}
 ${schema?'<script type="application/ld+json">'+schema+'</script>':''}
-<link rel="preload" href="/dm.woff2" as="font" type="font/woff2" crossorigin><script src="/appearance.js"></script><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script></head><body class="${id}${id==='store'?' classic':''} ${path==='/'?'home':'inner'}">
+<link rel="preload" href="/dm.woff2" as="font" type="font/woff2" crossorigin><script src="${asset('/appearance.js')}"></script><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="${asset('/site.css')}"><script src="${asset('/site.js')}" defer></script></head><body class="${id}${id==='store'?' classic':''} ${path==='/'?'home':'inner'}">
 <a class="skip" href="#main">Skip to content</a><header><div class="wrap bar">${brand(id)}
 <button hidden class="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><span></span><span></span></button>
 <nav id="navigation" aria-label="Main">${links}<span class="compact-cta">${cta}</span></nav><div class="tools">

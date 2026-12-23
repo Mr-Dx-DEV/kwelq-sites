@@ -20,17 +20,21 @@ export function workerInputs(id){
 }
 export async function candidate(id){
   const allowed=workerInputs(id);
+  const files=assets(id);
+  // Styles and scripts change between releases at the same path. Version their links.
+  const versions=Object.fromEntries([...files].filter(([name])=>/\.(?:js|css|jpg)$/.test(name))
+    .map(([name,data])=>[name.replace('assets/','/'),sha(data).slice(0,12)]));
 
   // Catalogue, private drafts and old resource renderers are outside this graph.
   const result=await build({entryPoints:[entry(id)],nodePaths:[tools.modules],
-    bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,metafile:true,write:false});
+    bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,metafile:true,write:false,
+    define:{KQ_ASSET_VERSIONS:JSON.stringify(versions)}});
   for(const input of Object.keys(result.metafile.inputs)){
     const path=input.replace(/ with \{ type: 'json' \}$/,'');
-    if(tools.isDependency(path)) continue;
+    if(tools.isDependency(path)||path==='<define:KQ_ASSET_VERSIONS>') continue;
     if(!allowed.has(path)) throw Error('Unexpected input '+path);
     safe(path);
   }
-  const files=assets(id);
   safe('THIRD-PARTY-NOTICES.txt');
   const notices=readFileSync('THIRD-PARTY-NOTICES.txt');
   if(sha(notices)!=='1a7d879136e795540de7ad7d2c774a7c2b4e9f705eba529f6f6e39756991da9e')throw Error('Incorrect dependency notices');
