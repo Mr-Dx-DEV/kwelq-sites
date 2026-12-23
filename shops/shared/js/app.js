@@ -9,7 +9,7 @@
   var P = DEMO ? D.products.map(function (p, i) {
     return { id: p[0].toLowerCase().replace(/[^a-z0-9]+/g, '-'), title: p[0], cat: p[1], sub: p[2], fw: p[3].split(','), price: p[4], free: !p[4], open: !p[4] || p[5] === 'open', order: i, pics: [] };
   }) : D.listings.map(function (p, i) {
-    return { id: p.slug, tebex: p.tebex, url: p.url, title: p.title, cat: p.category, sub: p.section || '', fw: p.frameworks, price: p.type === 'free' ? 0 : null, free: p.type === 'free', open: p.type !== 'protected', order: i, pics: p.pictures || [], text: p.text, facts: p.details || [] };
+    return { id: p.slug, tebex: p.tebex, url: p.url, title: p.title, cat: p.category, sub: p.section || '', fw: p.frameworks, price: p.type === 'free' ? 0 : null, free: p.type === 'free', open: p.type !== 'protected', order: i, pics: p.pictures || [], own: p.own, text: p.text, facts: p.details || [] };
   });
   var SERVICES = G.name + ' Services';
   // How a buyer receives a product. Both kinds are paid through Tebex.
@@ -628,13 +628,14 @@
   var hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(function () { return { F: F, R: R }; });
   var start = function (d) { if (d && d.F) { F = Object.assign(F, d.F); R = Object.assign(R, d.R); } render(); load(); };
-  // Tebex owns the price, pictures and description. A listing it does not know cannot be bought.
+  // Tebex owns the price, and the pictures and description unless the listing has its own.
+  // A listing it does not know cannot be bought.
   function load() {
     if (!TOKEN) return;
     TEBEX.load().then(function (all) {
       P.forEach(function (p) {
         var x = all[p.tebex];
-        if (!p.free && x) { p.price = x.price; p.currency = x.currency; p.about = x.about; if (!p.pics.length) p.pics = x.pics; }
+        if (!p.free && x) { p.price = x.price; p.currency = x.currency; if (!p.own) { p.about = x.about; if (!p.pics.length) p.pics = x.pics; } }
       });
       state = 'ready';
     }, function () { state = 'failed'; }).then(function () {

@@ -1,6 +1,6 @@
 # Game shops (preview)
 
-FiveM and RedM shops, each with its own look. Nothing here is built, deployed or linked by the four public sites. All products are samples and checkout is closed.
+FiveM and RedM shops, each with its own look. Nothing here is built, deployed or linked by the four public sites. FiveM has four draft listings, RedM has samples, and checkout is closed.
 
 | Folder | Holds |
 | --- | --- |
@@ -28,14 +28,16 @@ FiveM and RedM shops, each with its own look. Nothing here is built, deployed or
   tebex: 1234567, text: 'One line about it.', details: ['Needs ox_lib'] }
 ```
 
-`type` is `protected`, `open` or `free`. A free product has `url`, its public download address, in place of `tebex`. `pictures` is optional and replaces the Tebex pictures.
+`type` is `protected`, `open` or `free`. A free product has `url`, its public download address, in place of `tebex`. `pictures` is optional and replaces the Tebex pictures. `own: true` keeps the Tebex description and pictures out, for a listing whose Tebex page is wrong or not cleared.
+
+The four listings from the N3X store are The Raider's work under the MIT Licence. Keep the credit in their text and the copyright line in their files. Their files are drafts and are not in Tebex yet.
 
 3. Put the public token in `tebex.token`. Never the private key.
 4. Turn on Test Mode in Tebex (Settings, Checkout), set `sales: true` in a protected test build and complete one order of each type. Remove test payments afterwards.
 
 ## Before this can go live
 
-- Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, and RedM needs its own store and token.
+- Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex, Loot System and Roulette need server-side checks on what they pay out, and RedM needs its own store and token.
 - Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
 - In Cloudflare Turnstile, allow `fivem.kwelq.com` and `redm.kwelq.com` for the request form's widget. Without this the check on the form fails.
 - Point `fivem.kwelq.com` and `redm.kwelq.com` here. They redirect to the Store today.

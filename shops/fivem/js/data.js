@@ -1,5 +1,5 @@
 /* FiveM shop content. Categories, services and guides follow the live request pages.
-   Products are SAMPLES. Nothing here is a real listing. */
+   The products list is SAMPLES, shown only while listings is empty. */
 (function () {
   'use strict';
   // To rename a section, change its label here. The first value is part of the address.
@@ -49,7 +49,22 @@
     // Set sales to true only after a test payment has worked.
     tebex: { token: 'qe0e-9d28d248ef3f603f969454976ec486a998339ab4', sales: false },
     // Real products. The first one removes every sample. The README shows how to write one.
-    listings: [],
+    // All four are The Raider's scripts under the MIT Licence, which needs the credit to stay.
+    listings: [
+      { slug: 'shieldx', title: 'ShieldX', category: 'scripts', section: '', frameworks: ['Standalone'], type: 'open', tebex: 7147700, own: true,
+        text: 'Checks your server scripts for text used by known FiveM backdoors, each time it starts. Original script by The Raider, MIT Licence.',
+        details: ['Prints the resource, file and matching text in the server console', 'Optional Discord webhook alert', 'Stops the server on a match, unless you turn that off', 'Searches a fixed word list, so it cannot find every backdoor', 'Skips files that a resource lists with a wildcard'] },
+      { slug: 'blips-creator', title: 'Blips Creator', category: 'scripts', section: '', frameworks: ['QBCore'], type: 'open', tebex: 7147944, own: true,
+        text: 'Create, edit and delete map blips from an in-game menu. Original script by The Raider, MIT Licence.',
+        details: ['Opens with /createblip or F7', 'Icon and colour lists, or your own numbers', 'Saves blips in a JSON file', 'Needs qb-core, qb-menu and qb-input', 'Any player can open the menu. It has no admin check yet'] },
+      { slug: 'loot-system', title: 'Loot System', category: 'scripts', section: '', frameworks: ['QBCore', 'ESX'], type: 'open', tebex: 7229484, own: true,
+        text: 'Players search bins and other props for items or cash. Original script by The Raider, MIT Licence.',
+        details: ['Set items, amounts and chances in one config file', 'A searched prop stays empty until the resource restarts', 'Item names must exist on your server', 'Rewards are not checked by the server yet'] },
+      { slug: 'roulette', title: 'Roulette', category: 'scripts', section: '', frameworks: ['QBCore', 'ESX'], type: 'open', tebex: 7229546, own: true,
+        pictures: ['images/products/roulette.jpg'],
+        text: 'A colour roulette that players open at a dealer, with bets in in-game cash. Original script by The Raider, MIT Licence.',
+        details: ['Red and black pay 2x, green pays 14x', 'Set the place and the dealer in one config file', 'No number bets, map blip or sound', 'Winnings are not checked by the server yet'] }
+    ],
     // [title, category, section, frameworks, sample price, 'open' when sold as open source]
     products: [
       ['Compact SMG', 'weapons', 'singles', 'Standalone', 8],
