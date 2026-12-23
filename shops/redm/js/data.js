@@ -9,7 +9,9 @@ window.SHOP = {
     footer: 'RedM horses, wagons, weapons, outfits, scripts, maps and server packs.',
     nav: [['server-packs', 'Complete Server Pack'], ['horses', 'Horses'], ['wagons', 'Wagons'], ['outfits', 'Outfits'], ['scripts', 'Scripts'], ['maps', 'Maps']],
     open: ['horses', 'wagons'],
-    search: 'Search horses, wagons, scripts…'
+    search: 'Search horses, wagons, scripts…',
+    // Shown once the shop has real listings.
+    promo: 'Horses, wagons, scripts and complete servers', live: 'Ready-made RedM resources'
   },
   home: {
     title: [['RedM', ' Horses,'], ['Wagons', ', Outfits'], ['', '& Town Scripts']],
@@ -38,6 +40,11 @@ window.SHOP = {
     { slug: 'server-packs', name: 'Server Packs', icon: 'server', photo: 'images/server-packs.jpg', text: 'Complete server builds, ready to configure.', subs: [] },
     { slug: 'free', name: 'Free Resources', icon: 'gift', text: 'Resources that cost nothing.', subs: [] }
   ],
+  // Public token from https://creator.tebex.io/developers/api-keys. Never the private key.
+  // Set sales to true only after a test payment has worked.
+  tebex: { token: '', sales: false },
+  // Real products. The first one removes every sample. The README shows how to write one.
+  listings: [],
   // [title, category, section, frameworks, sample price, 'open' when sold as open source]
   products: [
     ['Bay Riding Horse', 'horses', 'breeds', 'Standalone', 8],

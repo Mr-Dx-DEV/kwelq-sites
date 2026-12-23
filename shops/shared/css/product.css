@@ -102,3 +102,6 @@
 .pd-near { padding-bottom: 80px; }
 .prose ul { list-style: disc; }
 @media (max-width: 1020px) { .pd { grid-template-columns: minmax(0, 1fr); } .buybox { position: static; } }
+.buy-price b.wait { font-size: 20px; }
+.pc-add[disabled] { opacity: .5; cursor: not-allowed; }
+.pc-foot .price.wait { font-size: 14px; line-height: 1.3; }

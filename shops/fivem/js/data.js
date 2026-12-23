@@ -13,7 +13,9 @@
       footer: 'FiveM weapons, vehicles, scripts, clothing, maps and server packs.',
       nav: [['server-packs', 'Complete Server Pack'], ['scripts', 'Scripts'], ['clothing', 'Clothes'], ['vehicles', 'Vehicles'], ['maps', 'Maps & MLOs']],
       open: ['weapons', 'vehicles'],
-      search: 'Search weapons, vehicles, scripts…'
+      search: 'Search weapons, vehicles, scripts…',
+      // Shown once the shop has real listings.
+      promo: 'Scripts, MLOs, vehicles and complete servers', live: 'Ready-made FiveM resources'
     },
     home: {
       title: [['FiveM', ' Premium'], ['Scripts', ', MLOs &'], ['', 'Server Packs']],
@@ -43,6 +45,11 @@
       { slug: 'server-packs', name: 'Server Packs', icon: 'server', photo: 'images/photos/server-packs-640.jpg', text: 'Complete server builds, ready to configure.', subs: [] },
       { slug: 'free', name: 'Free Resources', icon: 'gift', photo: 'images/photos/free-assets-640.jpg', text: 'Resources that cost nothing.', subs: [] }
     ],
+    // Public token from https://creator.tebex.io/developers/api-keys. Never the private key.
+    // Set sales to true only after a test payment has worked.
+    tebex: { token: '', sales: false },
+    // Real products. The first one removes every sample. The README shows how to write one.
+    listings: [],
     // [title, category, section, frameworks, sample price, 'open' when sold as open source]
     products: [
       ['Compact SMG', 'weapons', 'singles', 'Standalone', 8],

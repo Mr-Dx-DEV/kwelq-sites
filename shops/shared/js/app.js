@@ -3,8 +3,13 @@
 (function () {
   'use strict';
   var D = window.SHOP, G = D.site, H = D.home, C = D.categories;
-  var P = D.products.map(function (p, i) {
-    return { id: p[0].toLowerCase().replace(/[^a-z0-9]+/g, '-'), title: p[0], cat: p[1], sub: p[2], fw: p[3].split(','), price: p[4], open: !p[4] || p[5] === 'open', order: i };
+  // With real listings the samples and every "sample" label disappear.
+  var DEMO = !D.listings.length, SALES = !DEMO && D.tebex.sales === true, TOKEN = !DEMO && D.tebex.token;
+  var state = TOKEN ? 'loading' : 'ready', word = DEMO ? 'sample ' : '';
+  var P = DEMO ? D.products.map(function (p, i) {
+    return { id: p[0].toLowerCase().replace(/[^a-z0-9]+/g, '-'), title: p[0], cat: p[1], sub: p[2], fw: p[3].split(','), price: p[4], free: !p[4], open: !p[4] || p[5] === 'open', order: i, pics: [] };
+  }) : D.listings.map(function (p, i) {
+    return { id: p.slug, tebex: p.tebex, url: p.url, title: p.title, cat: p.category, sub: p.section || '', fw: p.frameworks, price: p.type === 'free' ? 0 : null, free: p.type === 'free', open: p.type !== 'protected', order: i, pics: p.pictures || [], text: p.text, facts: p.details || [] };
   });
   var SERVICES = G.name + ' Services';
   // How a buyer receives a product. Both kinds are paid through Tebex.
@@ -13,7 +18,7 @@
     locked: { name: 'Protected', short: 'Locked with Cfx.re asset escrow.', get: 'The resource is added to your Cfx.re account. Download it from the Cfx.re Portal.' },
     free: { name: 'Free', short: 'Open source, at no cost.', get: 'Download it from the product page.' }
   };
-  var kind = function (p) { return KIND[!p.price ? 'free' : p.open ? 'open' : 'locked']; };
+  var kind = function (p) { return KIND[p.free ? 'free' : p.open ? 'open' : 'locked']; };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var svg = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
@@ -48,7 +53,20 @@
   };
   var I = function (k) { return svg(RAW[k]); };
   var caret = I('down').replace('<svg', '<svg class="caret"');
-  var money = function (n) { return n ? '$' + n : 'Free'; };
+  // A price is only known once Tebex has answered.
+  function money(p) {
+    if (p.free) return 'Free';
+    if (p.price === null) return state === 'loading' ? 'Loading price' : 'Not available';
+    return DEMO ? '$' + p.price : new Intl.NumberFormat('en', { style: 'currency', currency: p.currency }).format(p.price);
+  }
+  // Sold only with a price from Tebex.
+  var off = function (p) { return p.price === null ? ' disabled' : ''; };
+  function total(items) {
+    var paid = items.filter(function (p) { return !p.free; });
+    if (paid.some(function (p) { return p.price === null; })) return '';
+    var sum = paid.reduce(function (n, p) { return n + p.price; }, 0);
+    return DEMO ? '$' + sum : paid.length ? new Intl.NumberFormat('en', { style: 'currency', currency: paid[0].currency }).format(sum) : '';
+  }
   var cat = function (slug) { return C.find(function (c) { return c.slug === slug; }); };
   var count = function (c, s) { return P.filter(function (p) { return p.cat === c && (!s || p.sub === s); }).length; };
   var BUG = '#request-support-bug', CASE = 'https://requests.kwelq.com/case', DOCS = 'https://docs.kwelq.com/';
@@ -61,13 +79,14 @@
   var section = function (p) { return cat(p.cat).subs.find(function (x) { return x[0] === p.sub; }); };
   // A section can bring its own photo or icon: [slug, label, icon, photo].
   function art(p) {
+    if (p.pics && p.pics.length) return p.pics[0];
     var s = section(p);
     return s && s[3] ? s[3] : s && s[2] ? drawn(s[2]) : catArt(cat(p.cat));
   }
 
   // ---------- State ----------
   var F = { q: '', fw: '', kind: '', sort: 'featured' };
-  var CART = 'kwelq-' + G.id + '-preview-cart', THEME = 'kwelq-' + G.id + '-theme';
+  var CART = 'kwelq-' + G.id + (DEMO ? '-preview-cart' : '-cart'), THEME = 'kwelq-' + G.id + '-theme';
   var mem = [];
   function item(id) { return P.find(function (p) { return p.id === id; }); }
   var cart = {
@@ -90,9 +109,25 @@
     var v = Object.prototype.hasOwnProperty.call(list, key) ? list[key] : '';
     return Array.isArray(v) ? v[0] : v;
   }
+  var PATHS = document.documentElement.getAttribute('data-routes') === 'path';
+  var here = function () { return PATHS ? ROUTES.key(location.pathname) : location.hash.slice(1) || 'home'; };
+  // Pages are written with #keys. On a real site they become normal addresses.
+  function put(el, html) {
+    el.innerHTML = PATHS ? html.replace(/ href="#([a-z0-9-]+)"/g, function (m, k) { return ' href="' + ROUTES.path(k) + '"'; }) : html;
+  }
+  function keyOf(a) {
+    var h = a.getAttribute('href') || '';
+    if (!PATHS) return h.charAt(0) === '#' ? h.slice(1) : '';
+    return h.charAt(0) === '/' ? ROUTES.key(h) : '';
+  }
+  function go(key, swap) {
+    if (!PATHS) { if (swap) history.replaceState(null, '', '#' + key); else location.hash = key; return; }
+    history[swap ? 'replaceState' : 'pushState'](null, '', ROUTES.path(key));
+    if (!swap) render();
+  }
   function route() {
-    var h = location.hash.slice(1);
-    if (h === 'support' || h === 'guidelines' || h === 'custom' || h === 'checkout') return { view: h };
+    var h = here();
+    if (h === 'support' || h === 'guidelines' || h === 'custom' || h === 'checkout' || h === 'done') return { view: h };
     if (h === 'all') return { view: 'list' };
     if (h.indexOf('p-') === 0) return { view: 'product', p: item(h.slice(2)) };
     var q = /^request-(service|support)-([a-z]+)$/.exec(h);
@@ -104,7 +139,7 @@
         return { view: 'list', cat: c, sub: c.subs.some(function (x) { return x[0] === s; }) ? s : '' };
       }
     }
-    return { view: 'home' };
+    return { view: h === 'home' || !PATHS ? 'home' : 'missing' };
   }
 
   // ---------- Sidebar and drawer ----------
@@ -141,9 +176,9 @@
   ];
   var ext = function (h) { return /^https/.test(h) ? ' target="_blank" rel="noopener"' : ''; };
   function header() {
-    $('site-promo').innerHTML = '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">Preview · Sample products · No checkout</span><a href="#all">Explore →</a></div>';
+    put($('site-promo'), '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">' + (DEMO ? 'Preview · Sample products · No checkout' : G.promo) + '</span><a href="#all">Explore →</a></div>');
     var links = [['#home', 'Home']].concat(G.nav.map(function (n) { return ['#c-' + n[0], n[1]]; }));
-    $('site-header').innerHTML = '<header class="header"><div class="container header-inner"><a class="logo" href="#home" aria-label="Kwelq ' + G.name + ' home">' + logo + '</a>' +
+    put($('site-header'), '<header class="header"><div class="container header-inner"><a class="logo" href="#home" aria-label="Kwelq ' + G.name + ' home">' + logo + '</a>' +
       '<nav class="nav" aria-label="Main">' + links.map(function (l, i) { return '<div class="nav-item' + (i ? ' nav-cat' : '') + '"><a class="nav-link" href="' + l[0] + '">' + esc(l[1]) + '</a></div>'; }).join('') +
       '<div class="nav-item"><a class="nav-link" href="#all">All products</a></div>' +
       '<div class="nav-item nav-mega-item"><a class="nav-link" href="#support">' + SERVICES + caret + '</a><div class="nav-drop nav-mega">' + MEGA.map(function (m) {
@@ -155,30 +190,30 @@
       '<button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">' + I('menu') + '</button></div></div></header>' +
       '<div class="drawer-backdrop" id="backdrop"></div><aside class="drawer" id="drawer" inert aria-label="Menu"><div class="drawer-head"><a class="logo" href="#home">' + logo + '</a><button class="icon-btn" id="drawerClose" type="button" aria-label="Close menu">' + I('close') + '</button></div><div id="drawerTree"></div></aside>' +
       '<div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Search the shop" hidden><div class="search-panel"><form class="search-form" id="searchForm" role="search">' + I('search') + '<input id="searchInput" maxlength="100" placeholder="' + G.search + '" autocomplete="off" aria-label="Search"><button type="button" class="search-esc" id="searchClose">Esc</button></form>' +
-      '<div class="search-cats"><span>Browse categories</span><div>' + C.map(function (c) { return '<a class="search-chip" href="#c-' + c.slug + '"><span class="di">' + I(c.icon) + '</span>' + esc(c.name) + '</a>'; }).join('') + '</div></div></div></div>';
+      '<div class="search-cats"><span>Browse categories</span><div>' + C.map(function (c) { return '<a class="search-chip" href="#c-' + c.slug + '"><span class="di">' + I(c.icon) + '</span>' + esc(c.name) + '</a>'; }).join('') + '</div></div></div></div>');
     var li = function (h, t) { return '<li><a href="' + h + '"' + ext(h) + '>' + esc(t) + '</a></li>'; };
-    $('site-footer').innerHTML = '<footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="#home">' + logo + '</a><p>' + G.footer + '</p></div>' +
+    put($('site-footer'), '<footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="#home">' + logo + '</a><p>' + G.footer + '</p></div>' +
       '<div><h2>Products</h2><ul>' + C.slice(0, 4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + '</ul></div>' +
       '<div><h2>More</h2><ul>' + C.slice(4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + li('#all', 'All products') + '</ul></div>' +
       '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + '</ul></div>' +
       '<div><h2>Kwelq</h2><ul>' + li('https://store.kwelq.com/', 'All games') + li('https://kwelq.com/', 'kwelq.com') + '</ul></div></div>' +
-      '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' +
-      '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>Not affiliated with Rockstar Games or Cfx.re.</span></div></div></footer>';
+      (DEMO ? '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' : '') +
+      '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>Not affiliated with Rockstar Games or Cfx.re.</span></div></div></footer>');
   }
 
   // ---------- Cards ----------
   function card(p) {
     var c = cat(p.cat), s = section(p), to = 'href="#p-' + p.id + '"';
-    return '<article class="product-card"><div class="pc-media"><a ' + to + ' tabindex="-1" aria-hidden="true"><img src="' + art(p) + '" alt="" loading="lazy"></a><span class="pc-badge">Sample</span></div><div class="pc-body">' +
-      '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + f + '</span>'; }).join('') + (p.price ? '<span class="chip kind">' + kind(p).name + '</span>' : '') + '</div>' +
+    return '<article class="product-card"><div class="pc-media"><a ' + to + ' tabindex="-1" aria-hidden="true"><img src="' + art(p) + '" alt="" loading="lazy"></a>' + (DEMO ? '<span class="pc-badge">Sample</span>' : '') + '</div><div class="pc-body">' +
+      '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + f + '</span>'; }).join('') + (!p.free ? '<span class="chip kind">' + kind(p).name + '</span>' : '') + '</div>' +
       '<a class="pc-title" ' + to + '>' + esc(p.title) + '</a><div class="pc-rating"><span>' + esc(c.name + (s ? ' / ' + s[1] : '')) + '</span></div>' +
-      '<div class="pc-foot"><div class="price' + (p.price ? '' : ' free') + '">' + money(p.price) + '</div>' +
-      (p.price ? '<button type="button" class="pc-add" data-add="' + p.id + '" aria-label="Add ' + esc(p.title) + ' to cart">' + I('plus') + '<span>Add to cart</span></button>' : '<a class="pc-claim" ' + to + '>Details</a>') + '</div></div></article>';
+      '<div class="pc-foot"><div class="price' + (p.free ? ' free' : p.price === null ? ' wait' : '') + '">' + money(p) + '</div>' +
+      (!p.free ? '<button type="button" class="pc-add" data-add="' + p.id + '" aria-label="Add ' + esc(p.title) + ' to cart"' + off(p) + '>' + I('plus') + '<span>Add to cart</span></button>' : '<a class="pc-claim" ' + to + '>Details</a>') + '</div></div></article>';
   }
 
   // ---------- Home ----------
-  var TABS = { featured: ['Featured', H.featured, '#all'] };
-  H.tabs.forEach(function (k) { TABS[k] = [k === 'free' ? 'Free' : cat(k).name, null, '#c-' + k]; });
+  var TABS = { featured: ['Featured', DEMO ? H.featured : P.slice(0, 8).map(function (p) { return p.id; }), '#all'] };
+  H.tabs.filter(function (k) { return count(k); }).forEach(function (k) { TABS[k] = [k === 'free' ? 'Free' : cat(k).name, null, '#c-' + k]; });
   var tabItems = function (k) { return (TABS[k][1] ? TABS[k][1].map(item).filter(Boolean) : P.filter(function (p) { return p.cat === k; })).slice(0, 8).map(card).join(''); };
   function head(t, s, e) { return '<div class="section-head center reveal"><div><span class="eyebrow">' + e + '</span><h2 class="section-title">' + t + '</h2><p class="section-sub">' + s + '</p></div></div>'; }
   function home() {
@@ -187,7 +222,7 @@
     var visual = H.terminal ? '<div class="hx-term-wrap"><div class="hx-term" role="img" aria-label="Animated terminal creating a script"><div class="hx-term-bar"><span class="r"></span><span class="y"></span><span class="g"></span><em>&gt;_ kwelq@terminal</em></div><div class="hx-term-body" id="term"></div></div></div>' :
       '<div class="scene"><img src="' + H.scene.image + '" srcset="' + H.scene.small + ' 896w, ' + H.scene.image + ' 1168w" sizes="(max-width: 1020px) 92vw, 46vw" alt="A rider on horseback above a river town at sunset"></div>';
     return '<section class="hx"><div class="hx-glow" aria-hidden="true"></div><div class="hx-grid" aria-hidden="true"></div><svg class="hx-curve" viewBox="0 0 900 120" aria-hidden="true"><path d="M10 40 C 300 0, 600 10, 880 90" fill="none" stroke="var(--accent)" stroke-opacity=".5" stroke-width="2"/><path d="M866 76 l16 15 -20 4" fill="none" stroke="var(--accent)" stroke-opacity=".7" stroke-width="2"/></svg>' +
-      '<div class="container hx-inner"><div class="hx-copy"><span class="hx-live"><i></i>Catalogue preview</span><h1 class="hx-title">' + H.title.map(hl).join('') + '</h1>' +
+      '<div class="container hx-inner"><div class="hx-copy"><span class="hx-live"><i></i>' + (DEMO ? 'Catalogue preview' : G.live) + '</span><h1 class="hx-title">' + H.title.map(hl).join('') + '</h1>' +
       '<svg class="hx-swoosh" viewBox="0 0 400 14" aria-hidden="true"><path d="M2 10 C 120 2, 260 2, 398 7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>' +
       '<p class="hx-sub">' + H.sub + '</p><p class="hx-checks">' + H.checks.map(function (c, i) { return '<span class="c' + i + '">✓ ' + c + '</span>'; }).join('<span class="dot">·</span>') + '</p>' +
       '<div class="hx-cta"><a class="btn btn-primary btn-lg hx-main" href="#all">Browse the store <span aria-hidden="true">→</span></a><a class="btn btn-ghost btn-lg" href="#c-server-packs">View Server Packs</a></div></div>' +
@@ -195,8 +230,8 @@
       '<section class="trust"><div class="container"><div class="trust-grid reveal">' + H.trust.map(function (t) { return '<div class="trust-item ' + t[0] + '"><i class="trust-ico">' + I(t[1]) + '</i><b>' + t[2] + '</b><span>' + t[3] + '</span></div>'; }).join('') + '</div><div class="fw-strip reveal"><span>Works with</span>' + H.works.map(function (f) { return '<b>' + f + '</b>'; }).join('') + '</div></div></section>' +
       '<section class="marquee" aria-label="Categories"><div class="mq-track"><div class="mq-row">' + strip + '</div><div class="mq-row" aria-hidden="true">' + strip.replace(/<a /g, '<a tabindex="-1" ') + '</div></div></section>' +
       '<section class="section"><div class="container">' + head('Shop by Category', 'Everything you need to build your server', 'Categories') + '<div class="cat-grid">' + C.map(function (c) {
-        return '<a class="cat-card reveal" href="#c-' + c.slug + '"><span class="cat-media"><img src="' + catArt(c) + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I(c.icon) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.text) + '</p>' + (c.subs.length ? '<span class="pc-fw">' + c.subs.slice(0, 3).map(function (s) { return '<span class="chip">' + esc(s[1]) + '</span>'; }).join('') + '</span>' : '') + '<span class="meta"><span>' + count(c.slug) + ' samples</span><span class="go">Browse →</span></span></span></a>';
-      }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + drawn('grid') + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + P.length + ' samples</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>' +
+        return '<a class="cat-card reveal" href="#c-' + c.slug + '"><span class="cat-media"><img src="' + catArt(c) + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I(c.icon) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.text) + '</p>' + (c.subs.length ? '<span class="pc-fw">' + c.subs.slice(0, 3).map(function (s) { return '<span class="chip">' + esc(s[1]) + '</span>'; }).join('') + '</span>' : '') + '<span class="meta"><span>' + count(c.slug) + ' ' + (DEMO ? 'samples' : 'products') + '</span><span class="go">Browse →</span></span></span></a>';
+      }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + drawn('grid') + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + P.length + ' ' + (DEMO ? 'samples' : 'products') + '</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>' +
       '<section class="section section-alt"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Shop</span><h2 class="section-title">Featured Resources</h2></div><div class="ptab-pills" role="group" aria-label="Product lists">' + Object.keys(TABS).map(function (k, i) { return '<button type="button" data-tab="' + k + '" aria-pressed="' + !i + '" class="' + (i ? '' : 'on') + '">' + TABS[k][0] + '</button>'; }).join('') + '</div></div><div class="product-grid" id="tabGrid">' + tabItems('featured') + '</div><div style="text-align:center;margin-top:26px"><a class="btn btn-ghost" id="tabMore" href="#all">View all →</a></div></div></section>' +
       '<section class="section fx"><div class="container"><div class="section-head center reveal"><div><h2 class="section-title fx-title">' + H.build[0] + '<span class="hl-accent">' + H.build[1] + '</span>' + H.build[2] + '</h2><p class="section-sub">Explore the resources and details that help you plan your next build.</p></div></div><div class="fx-grid">' + H.feats.map(function (f) { return '<div class="fx-card reveal"><span class="fx-ico">' + I(f[0]) + '</span><h3>' + esc(f[1]) + '</h3><p>' + f[2] + '</p></div>'; }).join('') + '</div></div></section>' +
       '<section class="section"><div class="container"><div class="pack reveal"><div><span class="eyebrow">Server Packs</span><h2>Complete Server Packs</h2><p class="pack-sub">Explore complete builds for your next server</p><a class="btn btn-primary btn-lg" href="#c-server-packs">View Server Packs</a></div><div class="pack-benefits">' + ['Compare included systems', 'Review framework support', 'Explore pack details'].map(function (b) { return '<div class="pack-benefit">' + I('check') + b + '</div>'; }).join('') + '</div></div></div></section>' +
@@ -218,7 +253,7 @@
   function list(r) {
     var c = r.cat, s = c && c.subs.find(function (x) { return x[0] === r.sub; });
     return '<section class="page-hero' + (c ? ' has-art' : '') + '" id="catHero"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span class="sep">/</span>' + (c ? '<a href="#all">Store</a><span class="sep">/</span>' + (s ? '<a href="#c-' + c.slug + '">' + esc(c.name) + '</a><span class="sep">/</span><span>' + esc(s[1]) + '</span>' : '<span>' + esc(c.name) + '</span>') : '<span>Store</span>') + '</nav>' +
-      '<h1><span class="di di-lg">' + I(c ? c.icon : 'grid') + '</span>' + esc(s ? s[1] : c ? c.name : 'All products') + '</h1><p>' + esc(c ? c.text : 'Every sample product in one place.') + '</p>' +
+      '<h1><span class="di di-lg">' + I(c ? c.icon : 'grid') + '</span>' + esc(s ? s[1] : c ? c.name : 'All products') + '</h1><p>' + esc(c ? c.text : 'Every ' + word + 'product in one place.') + '</p>' +
       (c && c.subs.length ? '<div class="subcats"><a class="subcat' + (r.sub ? '' : ' active') + '" style="padding-left:14px" href="#c-' + c.slug + '">All</a>' + c.subs.map(function (x) { return '<a class="subcat' + (r.sub === x[0] ? ' active' : '') + '" style="padding-left:14px" href="#c-' + c.slug + '-' + x[0] + '">' + esc(x[1]) + '<small>' + count(c.slug, x[0]) + '</small></a>'; }).join('') + '</div>' : '') + '</div></section>' +
       '<section class="container listing"><div class="frow"><input class="input" id="fq" maxlength="100" value="' + esc(F.q) + '" placeholder="Search here…" aria-label="Search products">' +
       '<select class="input" id="ffw" aria-label="Framework">' + opt([['', 'All frameworks']].concat(G.frameworks.map(function (f) { return [f, f]; })), F.fw) + '</select>' +
@@ -229,8 +264,8 @@
   function fill() {
     var r = route(), a = found(r);
     if (!$('grid')) return;
-    $('count').textContent = a.length + (a.length === 1 ? ' sample product' : ' sample products');
-    $('grid').innerHTML = a.length ? a.map(card).join('') : '<div class="empty" style="grid-column:1/-1"><b>No products found</b>Try another word or clear the filters.<br><br><button type="button" class="btn btn-ghost" data-clear>Clear filters</button></div>';
+    $('count').textContent = a.length + ' ' + word + (a.length === 1 ? 'product' : 'products');
+    put($('grid'), a.length ? a.map(card).join('') : '<div class="empty" style="grid-column:1/-1"><b>' + (state === 'ready' ? 'No products found' : 'Nothing to show yet') + '</b>Try another word or clear the filters.<br><br><button type="button" class="btn btn-ghost" data-clear>Clear filters</button></div>');
   }
 
   // ---------- Product page ----------
@@ -240,6 +275,8 @@
   };
   // A real listing brings its own screenshots. Samples show the category picture and drawn artwork.
   function shots(p) {
+    if (p.pics.length) return p.pics;
+    if (!DEMO) return [art(p)];
     var s = section(p), a = [art(p), drawn((s && s[2]) || cat(p.cat).icon)];
     return a[0] === a[1] ? a.slice(1) : a;
   }
@@ -249,27 +286,32 @@
     var c = cat(p.cat), s = section(p), pics = shots(p), trail = [[c.name, '#c-' + c.slug]];
     if (s) trail.push([s[1], '#c-' + c.slug + '-' + s[0]]);
     var near = P.filter(function (x) { return x !== p && x.cat === p.cat; }).sort(function (a, b) { return (b.sub === p.sub) - (a.sub === p.sub) || a.order - b.order; });
-    near = near.concat(P.filter(function (x) { return x.cat !== p.cat && H.featured.indexOf(x.id) >= 0; })).slice(0, 4);
-    var tabs = [
+    near = near.concat(P.filter(function (x) { return x.cat !== p.cat && (!DEMO || H.featured.indexOf(x.id) >= 0); })).slice(0, 4);
+    var tabs = DEMO ? [
       ['about', 'Description', '<div class="prose"><p>' + esc(p.title) + ' is a sample product, added to show how a listing looks. It is not for sale.</p><p>A real product has its own description, screenshots and video here.</p></div>'],
       ['details', 'Details', '<p class="muted" style="margin-bottom:14px">Each real listing in ' + esc(c.name) + ' answers these points:</p><ul class="feature-list">' + D.details[c.slug].map(function (f) { return '<li>' + I('check') + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>'],
       ['install', 'Installation', '<div class="prose"><p>Setup steps for the product go here. These guides apply to every resource:</p><ul>' + D.guides.slice(0, 3).map(function (g) { return '<li><a href="' + DOCS + g[0] + '" target="_blank" rel="noopener">' + esc(g[1]) + '</a></li>'; }).join('') + '</ul></div>'],
-      ['get', 'How you get it', '<ol class="how">' + (p.price ? steps([kind(p)]) : [['Open the page', 'Free resources need no payment.'], ['Download', 'The files are open source.']]).map(li).join('') + '</ol>'],
+      ['get', 'How you get it', '<ol class="how">' + (!p.free ? steps([kind(p)]) : [['Open the page', 'Free resources need no payment.'], ['Download', 'The files are open source.']]).map(li).join('') + '</ol>'],
       ['reviews', 'Reviews', '<p class="muted">No reviews yet. Buyers can leave one after sales open.</p>']
-    ];
-    return '<div class="container"><div class="pd"><div><div class="gallery-main g-stage" id="stage"' + (pics.length > 1 ? ' role="group" aria-label="Product pictures"' : '') + '><div class="g-track">' + pics.map(function (x, i) { return '<div class="g-slide' + (i ? '' : ' on') + '"><img src="' + x + '" alt="' + (i ? '' : 'Sample picture for ' + esc(p.title)) + '" draggable="false"></div>'; }).join('') + '</div><span class="pc-badge">Sample</span>' +
+    ] : [
+      ['about', 'Description', '<div class="prose">' + (p.about || (p.text ? '<p>' + esc(p.text) + '</p>' : '')) + '</div>'],
+      ['details', 'Details', '<ul class="feature-list">' + p.facts.map(function (f) { return '<li>' + I('check') + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>'],
+      ['install', 'Installation', '<div class="prose"><p>Follow the steps in the resource first. These guides apply to every resource:</p>' + guideList() + '</div>'],
+      ['get', 'How you get it', '<ol class="how">' + (p.free ? [['Open the download', 'Free resources need no payment.'], ['Install', 'The files are open source.']] : steps([kind(p)])).map(li).join('') + '</ol>']
+    ].filter(function (t) { return t[0] !== 'details' || p.facts.length; });
+    return '<div class="container"><div class="pd"><div><div class="gallery-main g-stage" id="stage"' + (pics.length > 1 ? ' role="group" aria-label="Product pictures"' : '') + '><div class="g-track">' + pics.map(function (x, i) { return '<div class="g-slide' + (i ? '' : ' on') + '"><img src="' + x + '" alt="' + (i ? '' : 'Sample picture for ' + esc(p.title)) + '" draggable="false"></div>'; }).join('') + '</div>' + (DEMO ? '<span class="pc-badge">Sample</span>' : '') + '' +
         (pics.length > 1 ? '<button type="button" class="gallery-nav prev" data-shot="-1" aria-label="Previous picture">‹</button><button type="button" class="gallery-nav next" data-shot="1" aria-label="Next picture">›</button><span class="g-count" id="shotNo">1 / ' + pics.length + '</span>' : '') + '</div>' +
         (pics.length > 1 ? '<div class="gallery-thumbs">' + pics.map(function (x, i) { return '<button type="button" data-shot="' + (i ? '1' : '-1') + '" data-at="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Show picture ' + (i + 1) + '"><img src="' + x + '" alt=""></button>'; }).join('') + '</div>' : '') + '</div>' +
       '<aside class="buybox" aria-label="Buy">' + '<div>' + crumbs(trail) + '<h1>' + esc(p.title) + '</h1></div>' +
         '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + f + '</span>'; }).join('') + '</div>' +
-        '<div class="buy-price"><b class="' + (p.price ? '' : 'up') + '">' + money(p.price) + '</b><span class="muted small">Sample price</span></div>' +
+        '<div class="buy-price"><b class="' + (p.free ? 'up' : p.price === null ? 'wait' : '') + '">' + money(p) + '</b>' + (DEMO ? '<span class="muted small">Sample price</span>' : '') + '</div>' +
         '<div class="buy-kind">' + I(p.open ? 'code' : 'lock') + '<span><b>' + kind(p).name + '</b>' + kind(p).short + ' ' + kind(p).get + '</span></div>' +
-        '<div class="buy-stack">' + (p.price ? '<button type="button" class="btn btn-primary btn-lg btn-block" data-add="' + p.id + '">Add to cart</button><button type="button" class="btn btn-ghost btn-lg btn-block" data-buy="' + p.id + '">Buy now</button>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Downloads are closed</button>') + '</div>' +
+        '<div class="buy-stack">' + (!p.free ? '<button type="button" class="btn btn-primary btn-lg btn-block" data-add="' + p.id + '"' + off(p) + '>Add to cart</button><button type="button" class="btn btn-ghost btn-lg btn-block" data-buy="' + p.id + '"' + off(p) + '>Buy now</button>' : p.url ? '<a class="btn btn-primary btn-lg btn-block" href="' + p.url + '" target="_blank" rel="noopener">Download</a>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Downloads are closed</button>') + '</div>' +
         '<dl class="facts"><div><dt>Category</dt><dd><a href="#c-' + c.slug + '">' + esc(c.name) + '</a></dd></div><div><dt>Section</dt><dd>' + (s ? '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>' : 'General') + '</dd></div><div><dt>Works with</dt><dd>' + p.fw.join(', ') + '</dd></div><div><dt>Type</dt><dd>' + kind(p).name + '</dd></div></dl>' +
         '<p class="buy-help">Already own it? <a href="' + BUG + '" data-about="' + p.id + '">Report a bug</a> or <a href="#support">get support</a>.</p></aside></div>' +
       '<section class="pd-tabs"><div class="ptabs" role="tablist" aria-label="Product information">' + tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab-' + t[0] + '" data-ptab="' + t[0] + '" aria-controls="pane-' + t[0] + '" aria-selected="' + !i + '" tabindex="' + (i ? -1 : 0) + '" class="' + (i ? '' : 'on') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         tabs.map(function (t, i) { return '<div role="tabpanel" id="pane-' + t[0] + '" aria-labelledby="tab-' + t[0] + '"' + (i ? ' hidden' : '') + '>' + t[2] + '</div>'; }).join('') + '</section>' +
-      '<section class="pd-near"><div class="section-head"><div><h2 class="section-title">Related resources</h2></div></div><div class="product-grid">' + near.map(card).join('') + '</div></section></div>';
+      (near.length ? '<section class="pd-near"><div class="section-head"><div><h2 class="section-title">Related resources</h2></div></div><div class="product-grid">' + near.map(card).join('') + '</div></section>' : '') + '</div>';
   }
   function shot(step) {
     var all = [].slice.call(document.querySelectorAll('#stage .g-slide')), now = all.findIndex(function (x) { return x.classList.contains('on'); });
@@ -328,12 +370,36 @@
   }
   function checkout() {
     var items = cart.get().map(item), kinds = [KIND.locked, KIND.open].filter(function (k) { return items.some(function (p) { return kind(p) === k; }); });
-    var hero = '<section class="page-hero"><div class="container">' + crumbs([['Store', '#all'], ['Checkout']]) + '<h1><span class="di di-lg">' + I('cart') + '</span>Checkout</h1><p>This preview shows the steps. No payment is taken.</p></div></section>';
+    var hero = '<section class="page-hero"><div class="container">' + crumbs([['Store', '#all'], ['Checkout']]) + '<h1><span class="di di-lg">' + I('cart') + '</span>Checkout</h1><p>' + (SALES ? 'Check your order, then pay on Tebex.' : 'This preview shows the steps. No payment is taken.') + '</p></div></section>';
     if (!items.length) return hero + '<div class="container"><div class="empty" style="margin:48px 0 80px"><b>Your cart is empty</b>Add a product to see the checkout steps.<br><br><a class="btn btn-primary" href="#all">Browse the store</a></div></div>';
     return hero + '<div class="container ck"><div><h2>Your order</h2><div class="ck-list">' + items.map(function (p) {
-      return '<div class="ck-line"><img src="' + art(p) + '" alt=""><div><a href="#p-' + p.id + '">' + esc(p.title) + '</a><p>' + kind(p).name + '. ' + kind(p).get + '</p></div><div><b>' + money(p.price) + '</b><br><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
+      return '<div class="ck-line"><img src="' + art(p) + '" alt=""><div><a href="#p-' + p.id + '">' + esc(p.title) + '</a><p>' + kind(p).name + '. ' + kind(p).get + '</p></div><div><b>' + money(p) + '</b><br><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
     }).join('') + '</div><h2>What happens next</h2><ol class="how">' + steps(kinds).map(li).join('') + '</ol></div>' +
-      '<aside class="ck-side" aria-label="Order total"><h2>Total</h2><div class="ck-sum"><span>Sample total</span><span>$' + items.reduce(function (n, p) { return n + p.price; }, 0) + '</span></div><button type="button" class="btn btn-primary btn-lg btn-block" disabled>Pay with Tebex</button><p>Payment is closed until the shop has real products.</p></aside></div>';
+      '<aside class="ck-side" aria-label="Order total"><h2>Total</h2><div class="ck-sum"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div><button type="button" class="btn btn-primary btn-lg btn-block" data-pay' + (SALES && state === 'ready' ? '' : ' disabled') + '>Pay with Tebex</button><p id="payNote" role="status">' + (SALES ? 'You sign in with Cfx.re on the next page.' : 'Payment is closed until the shop has real products.') + '</p></aside></div>';
+  }
+
+  var onSale = function () { return cart.get().map(item).filter(function (p) { return !p.free && p.price !== null; }).map(function (p) { return p.tebex; }); };
+  function pay(back) {
+    var b = document.querySelector('[data-pay]'), ids = onSale();
+    if (!SALES || !b || !ids.length) return;
+    b.disabled = true; $('payNote').textContent = back ? 'Opening the Tebex payment page…' : 'Opening Tebex…';
+    var at = location.origin + ROUTES.path('checkout');
+    (back ? TEBEX.finish(ids) : TEBEX.start(at, location.origin + ROUTES.path('done'))).catch(function () {
+      if (!b.isConnected) return;
+      b.disabled = false; $('payNote').textContent = 'Tebex did not answer, and you have not been charged here. Try again.';
+    });
+  }
+  function done() {
+    TEBEX.paid().then(function (ok) {
+      if (!$('doneT')) return;
+      if (ok) cart.set([]);
+      $('doneT').textContent = ok ? 'Payment received' : 'We could not confirm this payment';
+      $('doneP').textContent = ok ? 'Tebex has emailed your receipt. Your files arrive the way each product page says.' : 'If you paid, check the email from Tebex before you try again. Support can help with the order number in it.';
+    }, function () { if ($('doneT')) { $('doneT').textContent = 'We could not reach Tebex'; $('doneP').textContent = 'Check the email from Tebex before you pay again.'; } });
+    return '<section class="page-hero"><div class="container"><h1 id="doneT" role="status">Checking your payment…</h1><p id="doneP"></p><div class="page-acts"><a class="btn btn-primary" href="#all">Back to the store</a><a class="btn btn-ghost" href="#support">Get support</a></div></div></section>';
+  }
+  function missing() {
+    return '<div class="container"><div class="empty" style="margin:60px 0"><h1 style="font-size:24px">Page not found</h1><p>Check the address, or start from the store.</p><a class="btn btn-ghost" href="#all">Browse the store</a></div></div>';
   }
 
   // ---------- Request form ----------
@@ -353,7 +419,7 @@
         field(bug ? 'What happened' : 'Details', '<textarea class="input" name="notes" rows="7" required minlength="10" maxlength="3000"></textarea>', (bug ? 'Say what you did, what you expected and any console error. ' : '') + 'Leave out passwords, payment details and private links.') +
         '<label class="rq-ok"><input type="checkbox" name="consent" required><span>I agree that Kwelq may store my email and message to handle this request. <a href="https://kwelq.com/privacy" target="_blank" rel="noopener">Privacy</a></span></label>' +
         '<p class="rq-err" id="rqErr" role="alert"></p><button type="submit" class="btn btn-primary btn-lg">Review request</button></form>' +
-      '<section class="rq rq-sheet" id="sheet" hidden aria-labelledby="sheetT"><h2 id="sheetT" tabindex="-1">Check your request</h2><pre id="sheetText"></pre><p class="rq-note"><b>Nothing has been sent.</b> This preview can’t submit a request. Copy your text, then paste it into the current form.</p>' +
+      '<section class="rq rq-sheet" id="sheet" hidden aria-labelledby="sheetT"><h2 id="sheetT" tabindex="-1">Check your request</h2><pre id="sheetText"></pre><p class="rq-note"><b>Nothing has been sent.</b> This page can’t submit a request yet. Copy your text, then paste it into the current form.</p>' +
         '<div class="page-acts"><button type="button" class="btn btn-primary" data-copy>Copy details</button><a class="btn btn-ghost" id="sheetGo" target="_blank" rel="noopener">Open the current form</a><button type="button" class="btn btn-ghost" data-edit>Edit</button></div></section>' +
       '<aside class="rq-side"><h2>What happens next</h2><ol class="how"><li><b>You get a reference</b><p>Keep it. It opens your request later.</p></li><li><b>We review it</b><p>' + (service ? 'We confirm availability and scope after review.' : 'We reply by email with the next step.') + '</p></li><li><b>' + (service ? 'You decide' : 'We follow up') + '</b><p>' + (service ? 'No purchase is made here. Paid work needs your agreement first.' : 'We may ask for more detail. You can add to your request at any time.') + '</p></li></ol><a class="sv" href="' + CASE + '" target="_blank" rel="noopener">Track a request<span aria-hidden="true">↗</span></a></aside></div>';
   }
@@ -362,7 +428,7 @@
     ['email', 'about', 'framework', 'version', 'stage', 'timeline', 'notes'].forEach(function (n) { if (f[n]) R[n] = f[n].value; });
     var r = route();
     // Only the selected topic changes, so the form is not drawn again.
-    if (f.key.value !== r.key) { history.replaceState(null, '', ask(r.intent, f.key.value)); render(true); $('rq').elements.key.focus(); }
+    if (f.key.value !== r.key) { go(ask(r.intent, f.key.value).slice(1), true); render(true); $('rq').elements.key.focus(); }
   }
   function fillForm() {
     var f = $('rq').elements;
@@ -433,10 +499,10 @@
   function drawCart(fresh) {
     var items = cart.get().map(item);
     cd.querySelector('h2').textContent = 'Your cart' + (items.length ? ' (' + items.length + ')' : '');
-    cd.querySelector('.cd-body').innerHTML = items.length ? items.map(function (p) {
-      return '<div class="cd-line' + (p.id === fresh ? ' new' : '') + '"><img src="' + art(p) + '" alt=""><div class="cd-info"><a class="cd-title" href="#p-' + p.id + '">' + esc(p.title) + '</a><span class="cd-meta">Sample · ' + kind(p).name + '</span></div><div class="cd-price"><b>' + money(p.price) + '</b><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
-    }).join('') : '<div class="cd-empty"><div class="cd-empty-ico">' + I('cart') + '</div><b>Your cart is empty</b><span>Add a sample product to see how it looks.</span><a class="btn btn-primary" href="#all">Browse the store</a></div>';
-    cd.querySelector('.cd-foot').innerHTML = items.length ? '<div class="cd-row cd-total"><span>Sample total</span><span>$' + items.reduce(function (n, p) { return n + p.price; }, 0) + '</span></div><a class="btn btn-primary btn-lg btn-block" href="#checkout">Go to checkout</a><p>Preview only. No payment is taken.</p>' : '';
+    put(cd.querySelector('.cd-body'), items.length ? items.map(function (p) {
+      return '<div class="cd-line' + (p.id === fresh ? ' new' : '') + '"><img src="' + art(p) + '" alt=""><div class="cd-info"><a class="cd-title" href="#p-' + p.id + '">' + esc(p.title) + '</a><span class="cd-meta">' + (DEMO ? 'Sample · ' : '') + kind(p).name + '</span></div><div class="cd-price"><b>' + money(p) + '</b><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
+    }).join('') : '<div class="cd-empty"><div class="cd-empty-ico">' + I('cart') + '</div><b>Your cart is empty</b><span>Add a product and it shows up here.</span><a class="btn btn-primary" href="#all">Browse the store</a></div>');
+    put(cd.querySelector('.cd-foot'), items.length ? '<div class="cd-row cd-total"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div><a class="btn btn-primary btn-lg btn-block" href="#checkout">Go to checkout</a><p>' + (SALES ? 'Payment is handled by Tebex.' : 'No payment is taken yet.') + '</p>' : '');
   }
   function showCart(on, fresh) {
     if (!cd) {
@@ -470,20 +536,20 @@
   var side = $('side');
   function trees() {
     var r = route(), y = side.scrollTop;
-    side.innerHTML = tree(r, 'side'); $('drawerTree').innerHTML = tree(r, 'menu'); side.scrollTop = y;
+    put(side, tree(r, 'side')); put($('drawerTree'), tree(r, 'menu')); side.scrollTop = y;
   }
   function render(keep) {
     var r = route(), v = $('view');
-    v.innerHTML = { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list }[r.view](r);
-    document.title = (r.view === 'home' ? '' : v.querySelector('h1').textContent + ' · ') + 'Kwelq ' + G.name + ' shop preview';
+    put(v, { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list, done: done, missing: missing }[r.view](r));
+    document.title = (r.view === 'home' ? '' : v.querySelector('h1').textContent + ' · ') + 'Kwelq ' + G.name + (PATHS ? '' : ' shop preview');
     if (r.view === 'request') fillForm();
     if (r.view === 'list') {
       fill();
       if (r.cat) $('catHero').style.setProperty('--art', 'url("' + new URL(art({ cat: r.cat.slug, sub: r.sub }), document.baseURI).href + '")');
     }
     trees(); terminal();
-    var h = '#' + (location.hash.slice(1) || 'home');
-    document.querySelectorAll('.nav-link').forEach(function (a) { var x = a.getAttribute('href'); a.classList.toggle('active', h === x || (x.indexOf('#c-') === 0 && h.indexOf(x + '-') === 0)); });
+    var h = here();
+    document.querySelectorAll('.nav-link').forEach(function (a) { var x = keyOf(a); a.classList.toggle('active', h === x || (x.indexOf('c-') === 0 && h.indexOf(x + '-') === 0)); });
     v.querySelectorAll('.reveal').forEach(function (e) { if (io) io.observe(e); else e.classList.add('in'); });
     if (!keep) scrollTo(0, 0);
   }
@@ -493,31 +559,35 @@
     if ((b = t('[data-tree]'))) { var where = b.closest('.side') ? '.side' : '.drawer', slug = b.dataset.tree; opened[slug] = b.getAttribute('aria-expanded') !== 'true'; trees(); document.querySelector(where + ' [data-tree="' + slug + '"]').focus(); return; }
     if ((b = t('[data-add]'))) { var a = cart.get(); if (a.indexOf(b.dataset.add) < 0) cart.set(a.concat(b.dataset.add)); showCart(true, b.dataset.add); return; }
     if ((b = t('[data-rm]'))) { cart.set(cart.get().filter(function (x) { return x !== b.dataset.rm; })); if (route().view === 'checkout') render(true); if (cd && cd.classList.contains('open')) { drawCart(); cd.querySelector('.cd-head button').focus(); } return; }
-    if ((b = t('[data-buy]'))) { var had = cart.get(); if (had.indexOf(b.dataset.buy) < 0) cart.set(had.concat(b.dataset.buy)); location.hash = 'checkout'; return; }
+    if ((b = t('[data-buy]'))) { var had = cart.get(); if (had.indexOf(b.dataset.buy) < 0) cart.set(had.concat(b.dataset.buy)); go('checkout'); return; }
     if ((b = t('[data-about]'))) R.about = b.dataset.about;
+    if (t('[data-pay]')) return pay(false);
     if (t('[data-open-cart]')) return showCart(true);
     if (t('[data-close-cart]')) return showCart(false);
-    if ((b = t('[data-kind]'))) { F = { q: '', fw: '', kind: b.dataset.kind, sort: 'featured' }; location.hash = 'all'; return; }
+    if ((b = t('[data-kind]'))) { F = { q: '', fw: '', kind: b.dataset.kind, sort: 'featured' }; go('all'); return; }
     if (t('[data-clear]')) { F = { q: '', fw: '', kind: '', sort: F.sort }; render(true); return; }
     if ((b = t('[data-shot]'))) return shot(+b.dataset.shot);
     if ((b = t('[data-ptab]'))) return pick(b);
     if (t('[data-review]')) return review();
     if (t('[data-edit]')) { sheet(false); $('rq').elements.email.focus(); return; }
     if (t('[data-copy]')) return copy();
-    if ((b = t('[data-tab]'))) { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('tabGrid').innerHTML = tabItems(b.dataset.tab); $('tabMore').href = TABS[b.dataset.tab][2]; return; }
+    if ((b = t('[data-tab]'))) { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); put($('tabGrid'), tabItems(b.dataset.tab)); $('tabMore').href = PATHS ? ROUTES.path(TABS[b.dataset.tab][2].slice(1)) : TABS[b.dataset.tab][2]; return; }
     if (t('#searchBtn')) return search(true);
     if (t('#searchClose') || e.target.id === 'searchOverlay') return search(false);
     if (t('#menuBtn')) return menu(true);
     if (t('#drawerClose') || e.target.id === 'backdrop') return menu(false);
     if (t('#themeBtn')) { theme = theme === 'light' ? 'dark' : 'light'; hold(); try { localStorage.setItem(THEME, theme); } catch (x) {} return; }
-    if ((b = t('a[href^="#"]'))) {
+    if ((b = t('a.sr-only'))) { e.preventDefault(); $('view').focus(); return; }
+    if ((b = t('a[href]')) && keyOf(b)) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var key = keyOf(b);
       // A search stays in place while its results are being opened.
-      if (!b.classList.contains('sr-only') && b.getAttribute('href').indexOf('#p-') !== 0) F.q = '';
+      if (key.indexOf('p-') !== 0) F.q = '';
       menu(false); if (!$('searchOverlay').hidden) search(false); if (cd && cd.classList.contains('open')) showCart(false);
-      if (b.getAttribute('href') === (location.hash || '#home')) render();
+      if (key === here()) { e.preventDefault(); render(); } else if (PATHS) { e.preventDefault(); go(key); }
     }
   });
-  document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'rq') return review(); if (e.target.id !== 'searchForm') return; F.q = $('searchInput').value; search(false); if (location.hash === '#all') render(); else location.hash = 'all'; });
+  document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'rq') return review(); if (e.target.id !== 'searchForm') return; F.q = $('searchInput').value; search(false); if (here() === 'all') render(); else go('all'); });
   $('view').addEventListener('input', function (e) { var k = { fq: 'q', ffw: 'fw', fkind: 'kind', fsort: 'sort' }[e.target.id]; if (k) { F[k] = e.target.value; fill(); } if (e.target.form && e.target.form.id === 'rq') keep(); });
   document.addEventListener('keydown', function (e) {
     var tab = e.target.closest && e.target.closest('[data-ptab]'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -526,10 +596,25 @@
     else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); search(true); }
   });
   addEventListener('scroll', function () { $('site-header').classList.toggle('is-compact', scrollY > 24); }, { passive: true });
-  addEventListener('hashchange', function () { render(); });
+  addEventListener(PATHS ? 'popstate' : 'hashchange', function () { render(); });
   header(); badge();
   var hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(function () { return { F: F, R: R }; });
-  var start = function (d) { if (d && d.F) { F = Object.assign(F, d.F); R = Object.assign(R, d.R); } render(); };
+  var start = function (d) { if (d && d.F) { F = Object.assign(F, d.F); R = Object.assign(R, d.R); } render(); load(); };
+  // Tebex owns the price, pictures and description. A listing it does not know cannot be bought.
+  function load() {
+    if (!TOKEN) return;
+    TEBEX.load().then(function (all) {
+      P.forEach(function (p) {
+        var x = all[p.tebex];
+        if (!p.free && x) { p.price = x.price; p.currency = x.currency; p.about = x.about; if (!p.pics.length) p.pics = x.pics; }
+      });
+      state = 'ready';
+    }, function () { state = 'failed'; }).then(function () {
+      if (route().view !== 'request' && route().view !== 'done') render(true);
+      if (state === 'failed') toast('Prices could not be loaded. Reload the page to try again.');
+      else if (here() === 'checkout' && location.search === '?basket=ready') { history.replaceState(null, '', location.pathname); pay(true); }
+    });
+  }
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 })();

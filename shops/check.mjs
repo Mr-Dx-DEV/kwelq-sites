@@ -34,7 +34,23 @@ for (const id of ['fivem', 'redm']) {
   assert.deepEqual(shop.form.frameworks, game.frameworks);
   assert.equal(shop.form.question, game.question);
   assert.deepEqual(shop.guides.map(g => g[0]), game.guides);
-  // A paid file must only be sent by Tebex after payment.
-  assert(!/drive\.google|github\.com|dropbox|\.zip/i.test(source), 'A download address is public');
-  console.log(id + ': ' + ids.length + ' sample products checked');
+  // Real listings. A paid file must only be sent by Tebex after payment, so only a free one may have an address.
+  const seen = new Set();
+  for (const p of shop.listings) {
+    assert.match(p.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    assert(!seen.has(p.slug), p.slug + ': used twice');
+    seen.add(p.slug);
+    const c = shop.categories.find(x => x.slug === p.category);
+    assert(c, p.slug + ': unknown category');
+    assert(!p.section || c.subs.some(s => s[0] === p.section), p.slug + ': unknown section');
+    assert(p.title && p.text && p.frameworks.length, p.slug + ': title, text and frameworks are needed');
+    assert(p.frameworks.every(f => shop.site.frameworks.includes(f)), p.slug + ': unknown framework');
+    assert(['protected', 'open', 'free'].includes(p.type), p.slug + ': type is protected, open or free');
+    assert((p.type === 'free') === (p.category === 'free'), p.slug + ': free products go in the free category');
+    assert(p.type === 'free' ? /^https:\/\//.test(p.url) : Number.isInteger(p.tebex) && !p.url, p.slug + ': free needs url, paid needs only its Tebex number');
+  }
+  const paid = JSON.stringify([shop.products, shop.listings.filter(p => p.type !== 'free')]);
+  assert(!/drive\.google|github\.com|dropbox|\.zip/i.test(paid), 'A paid download address is public');
+  assert(!shop.tebex.sales || shop.tebex.token, 'Sales need the Tebex token');
+  console.log(id + ': ' + (shop.listings.length ? shop.listings.length + ' products' : ids.length + ' sample products') + ' checked');
 }
