@@ -58,6 +58,8 @@ function fill(id, dir) {
 for (const id of ['fivem', 'redm', ...ids]) {
   const dir = join(out, id);
   cpSync(join(here, 'shared'), dir, {recursive: true});
+  // The review strip is the same on every Kwelq site.
+  for (const kind of ['css', 'js']) cpSync(join(here, '../apps/reviews.' + kind), join(dir, kind, 'reviews.' + kind));
   if (ids.includes(id)) fill(id, dir); else cpSync(join(here, id), dir, {recursive: true});
   if (mode !== 'samples') {
     // Samples never leave this folder unless a preview asks for them.

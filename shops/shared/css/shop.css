@@ -215,3 +215,7 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .shared-foot { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 10px; font-size: 13px; color: var(--text-2); }
 .shared-foot span { flex: 1; min-width: 0; }
 .shared-foot a:last-child { text-decoration: underline; padding: 10px 0; }
+
+/* Customer reviews, in this shop's colours */
+.rv { --rv-ink: var(--text); --rv-dim: var(--text-2); --rv-card: var(--card); --rv-line: var(--border-strong); --rv-link: var(--accent); }
+:root:not([data-theme="light"]) .rv { --rv-star: #ffc145; }

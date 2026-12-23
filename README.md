@@ -25,6 +25,10 @@ The public contact is support@kwelq.com. Preserve notices, media licenses and th
 
 The public applications handle read-only requests. Game-specific intake links become active only when the current Store feed confirms availability. General request links and case tracking remain available separately. No purchase, identity, delivery or database service is enabled by this source.
 
+## Customer reviews
+
+Every home page ends with the review strip in `apps/reviews.js` and `apps/reviews.css`. The game sites in `shops` use the same two files. It reads `https://requests.kwelq.com/public/reviews` and shows only reviews the owner approved in the console. The server counts the rating and total from those reviews. Never write reviews, names, ratings or totals into this source. Without a review the strip invites the first one, and it stays hidden while the form is paused or unreachable. Release the console with the review form before the sites.
+
 ## Caching and links
 
 Pages are never stored. Styles, scripts and link previews carry a content version in their address and may be stored for a year. Fonts and artwork keep plain addresses and may be stored for 30 days, so give replaced artwork a new file name. Unknown query parameters and trailing slashes redirect to the canonical page.
