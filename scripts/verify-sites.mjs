@@ -96,7 +96,7 @@ for (const id of ids) {
     .map(m => m[1].replaceAll('&amp;', '&'));
   assert(urls.includes(origin + '/'));
   const key=id.slice(6);
-  assert.equal(urls.length, {agency:21,store:13,docs:11,support:8}[key]);
+  assert.equal(urls.length, {agency:21,store:2,docs:11,support:8}[key]);
   const campaign=await run('/?utm_source=test&utm_campaign=launch&gclid=abc');
   assert.equal(campaign.status,302);
   assert.equal(campaign.headers.get('location'),origin+'/');
@@ -130,42 +130,27 @@ for (const id of ids) {
     assert.equal(await cached('/'+name),'no-cache');
   }
   assert.equal(await cached('/dm.woff2'),'public, max-age=2592000');
-  const excluded={agency:'/quote',store:'/games/fivem/status',docs:'/search?q=install',support:'/contact'}[key];
+  const excluded={agency:'/quote',store:'/store?game=fivem',docs:'/search?q=install',support:'/contact'}[key];
   assert(!urls.includes(origin+excluded));
   const page=await run(excluded);
   assert.equal(page.status,200);
   assert.match(page.headers.get('x-robots-tag'),/noindex/);
   if(key==='store'){
-    const filtered=await run('/games/redm/store/?framework=vorp&ref=x&category=scripts');
-    assert.equal(filtered.headers.get('location'),origin+'/games/redm/store?framework=vorp&category=scripts');
-    const catalogue=await (await run('/store?game=fivem&category=scripts')).text();
-    assert(catalogue.includes('/games/fivem/store?category=scripts'));
+    // Old game addresses lead to the game's own site, or to the list while the game is upcoming.
     const registry=(await import('../apps/store/games.json',{with:{type:'json'}})).default;
     assert.equal(Object.keys(registry).length,9);
     assert.equal(new Set(Object.values(registry).flatMap(g=>g.hosts)).size,10);
-    for(const [id,g] of Object.entries(registry)){
-      const base='/games/'+id;
-      for(const part of ['','/services','/servers','/store','/free','/guides','/support','/status']){
-        const res=await run(base+part);
-        assert.equal(res.status,200,base+part);
-        const html=await res.text();
-        assert(html.includes('gw-'+g.theme)&&html.includes('data-game="'+id+'"'));
-        assert(!html.includes('enquiry#games'));
-      }
-      for(const alias of ['/game/'+id,'/free/'+id,base+'/',...(id==='fivem'?['/game/5m','/games/5m']:[])]){
-        const res=await run(alias);
-        assert.equal(res.status,301);
-        assert.equal(new URL(res.headers.get('location'),origin).pathname,base);
+    for(const id of Object.keys(registry)){
+      const open=['fivem','redm','minecraft'].includes(id),site='https://'+id+'.kwelq.com/';
+      assert(markup.includes((open?'href="'+site+'"':'class="upcoming"')+' data-game="'+id+'"'));
+      for(const path of ['/games/'+id,'/game/'+id]){
+        const res=await run(path);
+        assert.equal(res.status,302,path);
+        assert.equal(res.headers.get('location'),open?site:'/#games');
       }
     }
+    assert(!/href="\/(?:games|c|tools)\//.test(markup));
     for(const path of ['/games/unknown','/games/fivem/unknown'])assert.equal((await run(path)).status,404);
-    for(const path of ['/games/redm?framework=qbcore','/games/redm?game=fivem','/games/fivem?framework=vorp','/store?game=redm&framework=qbox','/games/fivem?game=fivem&game=redm'])assert.equal((await run(path)).status,400);
-    assert.equal((await run('/games/redm/store?framework=vorp&category=scripts')).status,200);
-    assert(catalogue.includes('Checkout and downloads are closed.'));
-    const redirect=await run('/free/fivem');
-    assert.equal(redirect.status,301);
-    assert.equal(new URL(redirect.headers.get('location'),origin).pathname,'/games/fivem');
-    assert(urls.includes(origin+'/tools/load-order'));
   }
   if(key==='agency'){
     const budgets={

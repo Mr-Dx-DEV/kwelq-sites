@@ -6,94 +6,74 @@ const bundle=await candidate('store');
 const {default:app}=await import('data:text/javascript;base64,'+Buffer.from(bundle.get('index.js')).toString('base64'));
 const origin='https://store.kwelq.com';
 const get=path=>app.fetch(new Request(origin+path),{},{});
-async function page(path){
-  const response=await get(path);
-  assert.equal(response.status,200,path);
-  return response.text();
-}
-function hasLink(html,href,label){
-  const links=[...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)];
-  assert(links.some(([,url,text])=>url.replaceAll('&amp;','&')===href&&text.startsWith(label)),label+' -> '+href);
+async function leadsTo(path,target,status=302){
+  const r=await get(path);
+  assert.equal(r.status,status,path);
+  assert.equal(r.headers.get('location'),target,path);
 }
 
-test('RV-01 game actions start closed while case tracking stays usable',async()=>{
-  for(const path of ['/games/fivem','/games/redm/store','/games/minecraft/support','/games/ark/free','/games/rust/status']){
-    const html=await page(path);
-    assert(!html.includes('href="https://requests.kwelq.com/games/'),path);
-    assert(html.includes('aria-disabled="true"'),path);
+test('old game sections open the matching page of the game site',async()=>{
+  for(const id of ['fivem','redm','minecraft']){
+    const site='https://'+id+'.kwelq.com';
+    for(const [view,page] of [['','/'],['/store','/products'],['/services','/custom-work'],['/free','/free'],['/guides','/guidelines'],['/support','/support'],['/status','/track']])
+      await leadsTo('/games/'+id+view,site+page);
+    await leadsTo('/free/'+id,site+'/free');
+  }
+  await leadsTo('/games/fivem/servers','https://fivem.kwelq.com/server-packs');
+  await leadsTo('/games/minecraft/servers','https://minecraft.kwelq.com/custom-work');
+  for(const id of ['terraria','valheim','luanti','rust','ark','factorio']){
+    for(const path of ['/games/'+id,'/game/'+id,'/free/'+id,'/games/'+id+'/store','/games/'+id+'/support','/games/'+id+'/status','/shop?game='+id,'/store?game='+id])
+      await leadsTo(path,'/#games');
+  }
+  for(const alias of ['/games/5m','/game/5m'])await leadsTo(alias,'https://fivem.kwelq.com/');
+});
+
+test('old categories, filters and tools keep their meaning',async()=>{
+  for(const [path,target] of [
+    ['/c/scripts','https://fivem.kwelq.com/scripts'],
+    ['/c/mlos-maps','https://fivem.kwelq.com/maps'],
+    ['/c/props','https://fivem.kwelq.com/products'],
+    ['/server-packs','https://fivem.kwelq.com/server-packs'],
+    ['/free-resources','https://fivem.kwelq.com/free'],
+    ['/games/redm/horses','https://redm.kwelq.com/horses'],
+    ['/games/redm/clothing','https://redm.kwelq.com/outfits'],
+    ['/games/redm/store?category=scripts&framework=vorp','https://redm.kwelq.com/scripts'],
+    ['/games/rust/store?category=mlos-maps','/#games'],
+    ['/shop?game=redm&category=scripts','https://redm.kwelq.com/scripts'],
+    ['/shop.html?game=rust&category=maps','/#games'],
+    ['/shop?category=blueprints','/#games'],
+    ['/store?category=blueprints','/#games'],
+    ['/shop.html?game=redm&category=maps','https://redm.kwelq.com/maps'],
+    ['/category?c=vehicle','https://fivem.kwelq.com/vehicles'],
+    ['/tools/load-order','https://fivem.kwelq.com/tools/load-order'],
+    ['/tools/launch-checklist','https://fivem.kwelq.com/tools/launch-checklist']
+  ])await leadsTo(path,target);
+  await leadsTo('/shop?game=all&category=worlds','/store?category=worlds',301);
+  await leadsTo('/category?c=worlds','/store?category=worlds',301);
+});
+
+test('unknown addresses are not sent anywhere',async()=>{
+  for(const path of ['/games/unknown','/games/fivem/unknown','/games/minecraft/horses','/games/rust/unknown','/c/unknown','/game/redm/store','/games/fivem/store/x','/games/constructor'])
+    assert.equal((await get(path)).status,404,path);
+  assert.equal((await get('/shop?category=scripts&c=maps')).status,400);
+});
+
+test('the Store links to game sites and offers no request for a product',async()=>{
+  for(const path of ['/','/store','/store?game=redm&category=scripts']){
+    const html=await (await get(path)).text();
+    assert(html.includes('href="https://redm.kwelq.com/'),path);
+    assert(!/href="\/(?:games|c|tools)\//.test(html),path);
+    assert(!/requests\.kwelq\.com\/(?:games|order)/.test(html),path);
     assert(html.includes('href="https://requests.kwelq.com/case"'),path);
   }
 });
 
-test('RV-02 follow legacy redirects to a compatible game and category',async()=>{
-  for(const [path,target] of [
-    ['/shop?game=redm&category=scripts','/games/redm/store?category=scripts'],
-    ['/category.html?c=script&game=redm&framework=vorp','/games/redm/store?category=scripts&framework=vorp'],
-    ['/shop.html?game=rust&category=maps','/games/rust/store?category=mlos-maps'],
-    ['/shop?category=vehicle&game=redm','/games/redm/vehicles'],
-    ['/shop?category=scripts&game=all','/store?category=scripts'],
-    ['/shop?game=all&category=worlds','/store?category=worlds'],
-    ['/category?c=worlds','/store?category=worlds'],
-    ['/category?c=vehicle','/c/vehicles']
-  ]){
-    const r=await get(path);
-    assert.equal(r.status,301,path);
-    assert.equal(r.headers.get('location'),target);
-    const html=await page(target);
-    assert(!html.includes('No matching resources'),target);
+test('upcoming games are shown and marked, but lead nowhere',async()=>{
+  const home=await (await get('/')).text(),list=await (await get('/store')).text();
+  for(const id of ['terraria','valheim','luanti','rust','ark','factorio']){
+    assert(home.includes('<a class="upcoming" data-game="'+id+'"'),id);
+    assert(!(home+list).includes('https://'+id+'.kwelq.com'),id);
+    assert(!list.includes('value="'+id+'"'),id);
   }
-});
-test('RV-02 reject incompatible legacy filters before permanent redirection',async()=>{
-  for(const path of ['/shop?category=scripts&game=redm&framework=qbox','/category?game=rust&c=scripts',
-    '/shop?game=redm&category=scripts&c=maps','/shop?game=redm&category=scripts&q=a&search=b']){
-    assert.equal((await get(path)).status,400,path);
-  }
-});
-
-test('RV-03 retired RedM categories explain the change and offer valid RedM choices',async()=>{
-  for(const slug of ['props','vehicles','clothing']){
-    const html=await page('/games/redm/'+slug);
-    assert(html.includes('no longer listed separately'),slug);
-    assert(html.includes('id="category-wagons"'),slug);
-    assert(!html.includes('No matching resources'),slug);
-  }
-  assert((await page('/games/redm/horses')).includes('id="category-horses"'));
-  assert.equal((await get('/games/redm/unknown')).status,404);
-});
-
-test('RV-04 generic and game-scoped support links use the correct destinations',async()=>{
-  for(const path of ['/','/store','/tools/launch-checklist']){
-    const html=await page(path);
-    hasLink(html,'https://support.kwelq.com/','Support ↗');
-    hasLink(html,'https://requests.kwelq.com/ticket','Open a ticket');
-  }
-  for(const [path,id] of [['/c/scripts','fivem'],['/games/redm/store','redm']]){
-    const html=await page(path);
-    for(const label of ['Support ↗','Open a ticket'])hasLink(html,'/games/'+id+'/support',label);
-  }
-});
-
-test('RV-05 compatible setup survives catalogue, services and in-game navigation',async()=>{
-  const html=await page('/store?game=fivem&framework=qbcore&category=scripts');
-  assert.match(html,/name="framework" value="qbcore"/);
-  assert((await page('/games/fivem/guides?framework=qbcore')).includes('#from-fivem?framework=qbcore'));
-  hasLink(html,'/games/fivem/services?framework=qbcore','Find game services');
-  hasLink(html,'/games/fivem/store?category=scripts&framework=qbcore','Request a product');
-  hasLink(html,'/games/fivem?framework=qbcore#category-scripts','FiveM');
-  const service=await page('/games/fivem/services?framework=qbcore');
-  assert(service.includes('#setup-qbcore'));
-  hasLink(service,'/games/fivem/servers?framework=qbcore','Server packages');
-  hasLink(service,'/games/fivem/support?framework=qbcore','Open a ticket');
-  hasLink(service,'/games/redm','RedM');
-  assert((await page('/games/redm/services?framework=vorp')).includes('#setup-vorp'));
-  for(const path of ['/games/redm/services?framework=qbcore','/games/fivem/support?framework=vorp','/games/fivem/services?q=test']){
-    assert.equal((await get(path)).status,400,path);
-  }
-});
-
-test('RV-05 selected setup remains in the filter form even with only generic choices',async()=>{
-  const html=await page('/games/valheim/store?framework=other');
-  assert(html.includes('name="framework"'));
-  assert(html.includes('value="other" selected'));
-  hasLink(html,'/games/valheim/store','Reset');
+  assert.equal(home.match(/<span>Upcoming<\/span>/g).length,6);
 });

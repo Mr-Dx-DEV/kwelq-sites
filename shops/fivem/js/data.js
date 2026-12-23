@@ -5,7 +5,10 @@
   var DEBADGED = 'Debadged';
   window.SHOP = {
     site: {
-      id: 'fivem', name: 'FiveM', theme: '#0a0a0d',
+      id: 'fivem', name: 'FiveM', theme: '#0a0a0d', cfx: true,
+      // Words for the free tools, and the line at the foot of every page.
+      part: 'resource', setup: 'framework', example: ['garage: core, maps', 'maps: core', 'core'],
+      legal: 'Not affiliated with Rockstar Games or Cfx.re.',
       frameworks: ['QBCore', 'QBox', 'ESX', 'Standalone'],
       // Colours of the drawn artwork: centre, middle, edge, line.
       ink: ['#5c1229', '#25101a', '#100d12', '#f4a9ba'],
