@@ -29,6 +29,8 @@
     server: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/>',
     code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
     car: '<path d="M5 16H3v-4l2-5h11l3 5h2v4h-2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M9.5 16.5h5M6 12h13"/>',
+    home: '<path d="M3.5 10.5 12 3.5l8.5 7M5.5 9v11.5h13V9M10 20.5v-6h4v6"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     building: '<path d="M4 21V5l8-3v19M12 8l8 3v10M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',
     shirt: '<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
     gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/>',
@@ -154,28 +156,27 @@
 
   // ---------- Sidebar and drawer ----------
   var opened = {};
-  function row(href, icon, label, on, extra) {
-    return '<div class="tree-row' + (on ? ' on' : '') + '"><a href="' + href + '"' + (on ? ' aria-current="page"' : '') + (/^https/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + I(icon) + esc(label) + (extra || '') + '</a>';
+  function treeLink(href, icon, label, on, n) {
+    return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + ext(href) + '>' + (icon ? '<span class="tree-ico">' + I(icon) + '</span>' : '') + '<span>' + esc(label) + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</a>';
   }
   function tree(r, where) {
-    return '<nav class="tree" aria-label="Categories"><h2>Shop</h2>' +
-      row('#home', 'building', 'Home', r.view === 'home') + '</div>' +
-      row('#all', 'grid', 'All products', r.view === 'list' && !r.cat, EMPTY ? '' : '<small>' + P.length + '</small>') + '</div>' +
+    return '<nav class="tree" aria-label="Categories"><div class="tree-top">' +
+      treeLink('#home', 'home', 'Home', r.view === 'home') + treeLink('#all', 'grid', 'All products', r.view === 'list' && !r.cat, P.length) + '</div>' +
       '<h2>Categories</h2>' +
       C.map(function (c) {
-        var on = r.cat === c || Boolean(r.p && r.p.cat === c.slug), open = c.slug in opened ? opened[c.slug] : on || G.open.indexOf(c.slug) >= 0, id = where + '-' + c.slug;
-        return row('#c-' + c.slug, c.icon, c.name, on && !r.sub && !r.p, c.subs.length || EMPTY ? '' : '<small>' + count(c.slug) + '</small>') +
-          (c.subs.length ? '<button type="button" data-tree="' + c.slug + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + esc(c.name) + ' sections">' + I('down') + '</button>' : '') + '</div>' +
-          (c.subs.length ? '<div class="tree-subs" id="' + id + '"' + (open ? '' : ' hidden') + '>' + c.subs.map(function (s) {
-            return '<a href="#c-' + c.slug + '-' + s[0] + '"' + (on && (r.p ? r.p.sub : r.sub) === s[0] ? ' aria-current="page"' : '') + '>' + esc(s[1]) + (EMPTY ? '' : '<small>' + count(c.slug, s[0]) + '</small>') + '</a>';
-          }).join('') + '</div>' : '');
+        var on = r.cat === c || Boolean(r.p && r.p.cat === c.slug), open = c.slug in opened ? opened[c.slug] : on || G.open.indexOf(c.slug) >= 0, id = where + '-' + c.slug, subs = c.subs.length;
+        return '<div class="tree-cat' + (on ? ' on' : '') + '"><div class="tree-row">' + treeLink('#c-' + c.slug, c.icon, c.name, on && !r.sub && !r.p, count(c.slug)) +
+          (subs ? '<button type="button" data-tree="' + c.slug + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + esc(c.name) + ' sections">' + I('down') + '</button>' : '') + '</div>' +
+          (subs ? '<div class="tree-subs" id="' + id + '"' + (open ? '' : ' hidden') + '>' + c.subs.map(function (s) {
+            return treeLink('#c-' + c.slug + '-' + s[0], '', s[1], on && (r.p ? r.p.sub : r.sub) === s[0], count(c.slug, s[0]));
+          }).join('') + '</div>' : '') + '</div>';
       }).join('') +
-      '<h2>' + SERVICES + '</h2>' +
-      row('#support', 'help', 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + '</div>' + row(BUG, 'bug', 'Report a bug', r.key === 'bug') + '</div>' +
-      row('#track', 'track', 'Track a request', r.view === 'track') + '</div>' + row('#guidelines', 'doc', 'Guidelines', r.view === 'guidelines') + '</div>' +
-      row('#tools', 'sliders', 'Free tools', r.view === 'tools' || r.view === 'tool') + '</div>' + row('#faq', 'ask', 'FAQ', r.view === 'faq') + '</div>' +
-      row('#custom', 'tool', 'Custom work', r.view === 'custom' || r.intent === 'service') + '</div>' +
-      '<h2>Kwelq Store</h2>' + row(STORE + '#games', 'grid', 'All games') + '</div></nav>';
+      '<h2>' + SERVICES + '</h2><div class="tree-more">' +
+      treeLink('#support', 'help', 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + treeLink(BUG, 'bug', 'Report a bug', r.intent === 'support' && r.key === 'bug') +
+      treeLink('#track', 'track', 'Track a request', r.view === 'track') + treeLink('#guidelines', 'doc', 'Guidelines', r.view === 'guidelines') +
+      treeLink('#tools', 'sliders', 'Free tools', r.view === 'tools' || r.view === 'tool') + treeLink('#faq', 'ask', 'FAQ', r.view === 'faq') +
+      treeLink('#custom', 'tool', 'Custom work', r.view === 'custom' || r.intent === 'service') + '</div>' +
+      '<a class="tree-store" href="' + STORE + '#games"' + ext(STORE) + '><span><b>All games</b><small>Kwelq Store</small></span>' + I('arrow') + '</a></nav>';
   }
 
   // ---------- Header and footer ----------
