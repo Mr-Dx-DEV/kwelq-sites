@@ -42,6 +42,10 @@
 :is(.kq-developers,.kq-specialties,.kq-reviews) summary span,.kq-specialties small,.kq-contact small {
   color:var(--accent); font:600 13px/1.5 DM,sans-serif; letter-spacing:.01em;
 }
+.kq-kinds { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:0;padding:0;list-style:none;align-content:start; }
+.kq-kinds li { border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--surface); }
+.kq-kinds h3 { font:680 17px/1.35 DM,sans-serif;letter-spacing:normal;text-transform:none;margin:0 0 6px; }
+.kq-developers > div > p { padding-top:12px; }
 .kq-specialties small { display:block; margin-top:15px; }
 :is(.kq-developers,.kq-reviews) details p+p { margin-top:14px; }
 .kq-contact { padding-block:clamp(36px,6vw,96px); }

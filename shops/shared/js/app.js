@@ -191,6 +191,7 @@
     ['#custom', 'tool', 'Custom work', 'Hire a developer for a one-off job', 'View options']
   ];
   var ext = function (h) { return /^https/.test(h) ? ' target="_blank" rel="noopener"' : ''; };
+  var APPLY = 'https://requests.kwelq.com/developers#' + window.SHOP.site.id;
   function header() {
     put($('site-promo'), '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">' + (DEMO ? 'Preview · Sample products · No checkout' : EMPTY ? 'No products yet. The tools, guides and support are open.' : CLOSED ? 'Sales are not open yet. Have a look around.' : G.promo) + '</span><a href="' + (EMPTY ? '#tools">Free tools' : '#all">Explore') + ' →</a></div>');
     var links = [['#home', 'Home']].concat(G.nav.map(function (n) { return ['#c-' + n[0], n[1]]; }));
@@ -212,7 +213,7 @@
       '<div><h2>Products</h2><ul>' + C.slice(0, 4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + '</ul></div>' +
       '<div><h2>More</h2><ul>' + C.slice(4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + li('#all', 'All products') + '</ul></div>' +
       '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + '</ul></div>' +
-      '<div><h2>Kwelq</h2><ul>' + li(STORE + '#games', 'All games') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
+      '<div><h2>Kwelq</h2><ul>' + li(STORE + '#games', 'All games') + li(APPLY, 'Apply as a developer') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
       (DEMO ? '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' : '') +
       '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>' + G.legal + '</span></div></div></footer>');
   }
@@ -367,7 +368,8 @@
       '<div class="container sv-page"><section class="sv-block"><h2>What do you need?</h2><p>Pick the closest match. The form opens with it selected.</p><div class="job-grid">' + Object.keys(D.services).map(function (k) {
         var s = D.services[k];
         return job([ask('service', k), s[1], s[0], s[2], 'Send a request']);
-      }).join('') + '</div></section><section class="sv-block"><h2>How it works</h2><ol class="how">' + flow.map(li).join('') + '</ol></section></div>';
+      }).join('') + '</div></section><section class="sv-block"><h2>How it works</h2><ol class="how">' + flow.map(li).join('') + '</ol></section>' +
+      '<section class="sv-block"><h2>Are you a developer?</h2><p>Tell us what you build for ' + G.name + '. We email you when a job fits your skills.</p><div class="sv-grid"><a class="sv" href="' + APPLY + '" target="_blank" rel="noopener">Apply to work with Kwelq<span aria-hidden="true">↗</span></a></div></section></div>';
   }
   function guidelines() {
     return top('doc', 'Guidelines', 'Read these before you install or change a resource.') + '<div class="container sv-page"><section class="sv-block"><h2>Guides</h2><p>They open on the Kwelq docs site.</p>' + guideList() + '</section>' +

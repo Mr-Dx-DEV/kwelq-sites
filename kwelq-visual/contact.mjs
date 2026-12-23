@@ -2,7 +2,7 @@ export const contact = `<section class="wrap kq-contact">
   <a href="/agency/">← Kwelq</a>
   <h1>Contact Kwelq</h1>
   <p>For website support, privacy requests and content corrections, email <strong>support@kwelq.com</strong>. Include the page address and a short description. Leave out passwords, payment details and private files.</p>
-  <p>Send a project enquiry or suggest a meeting time. Developer applications are closed. For an existing purchase, see <a href="/support/orders">order help ↗</a>. Read our <a href="/agency/privacy">privacy notice</a> before writing.</p>
+  <p>Send a project enquiry or suggest a meeting time. Developers can <a href="https://requests.kwelq.com/developers">apply to work with us ↗</a>. For an existing purchase, see <a href="/support/orders">order help ↗</a>. Read our <a href="/agency/privacy">privacy notice</a> before writing.</p>
   <div class="kq-enquiry"><div><small>Project planning</small><h2>Preparing a brief</h2>
     <p>Outline the problem and the outcome you need. The guide includes prompts for new and unfinished projects.</p></div>
     <a class="button" href="https://requests.kwelq.com/enquiry">Start a project ↗</a></div>
