@@ -10,7 +10,7 @@ Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valh
 
 - Preview: run `node shops/build.mjs /tmp/shops`, then serve one folder in it with any static server. It shows what the real site shows. Add `samples` at the end to fill RedM with sample products.
 - Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Samples are left out. Search engines are kept out until sales are open. Until then listings say "Not on sale yet", show no price and do not contact Tebex.
-- Put a site live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.<game>.jsonc`. Each game is its own Worker, `kwelq-<game>-shop` on `<game>.kwelq.com`. `wrangler.5m.jsonc` sends `5m.kwelq.com` to the FiveM site. Merging does not deploy anything.
+- Put a site live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.<game>.jsonc`. Each game is its own Worker, `kwelq-<game>-shop` on `<game>.kwelq.com`. Only FiveM, RedM and Minecraft are open. The other six are built here for later: the Store shows them as Upcoming, and their addresses lead to that list. To open one, put its site live, allow it in the request form and in Turnstile, then add it to `open` in `apps/store/gamesites.mjs` and to the Docs link in `apps/updates.js` and release the Store and Docs. `5m.kwelq.com` leads to FiveM through the Store. Merging does not deploy anything.
 - Check the content: run `node shops/check.mjs`.
 - Change a name: edit the label in `js/data.js`. "Debadged" is one value at the top of the FiveM file.
 
@@ -41,14 +41,14 @@ The four listings from the N3X store are The Raider's work under the MIT Licence
 
 - Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex and have not run on a FiveM server, and RedM needs its own store and token.
 - Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
-- In Cloudflare Turnstile, allow every game host for the request form's widget. Without this the check on the form fails.
+- In Cloudflare Turnstile, allow every open game's host for the request form's widget. Without this the check on the form fails.
 
-## Order for the first release of all sites
+## Order for a release that opens a game
 
-The game hosts redirect to the Store today, and the new Store redirects to the game hosts. Released in the wrong order, they send visitors in a circle.
+The game hosts redirect to the Store until their own site is live (Worker `kwelq-game-landings`), and the Store redirects to the hosts of open games. Released in the wrong order, they send visitors in a circle.
 
-1. Accept the other games' origins in `requests.kwelq.com`, and allow their hosts in Turnstile.
-2. Deploy each game's Worker, then `wrangler.5m.jsonc` last. Check that no game host redirects to the Store any more.
-3. Release the Store, Docs, Agency and Support sites.
+1. Accept the game's origin in `requests.kwelq.com`, and allow its host in Turnstile.
+2. Deploy the game's Worker. Check that its host no longer redirects to the Store.
+3. Release the Store, then Docs, Agency and Support if they changed.
 
-To undo it, go the other way: restore the old Store first, then the game hosts.
+To undo it, go the other way: restore the old Store first, then the game host. Deploying `kwelq-game-landings` again takes back the hosts of open games, so remove them from its routes first.

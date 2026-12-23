@@ -4,7 +4,7 @@ import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import vm from 'node:vm';
 import {ids as templated, shop as content} from './games.mjs';
-import {categoryPath, viewPath} from '../apps/store/gamesites.mjs';
+import {address, open, categoryPath, viewPath} from '../apps/store/gamesites.mjs';
 
 const here = import.meta.dirname;
 const live = JSON.parse(readFileSync(join(here, '../apps/store/games.json'), 'utf8'));
@@ -72,7 +72,6 @@ for (const id of Object.keys(live)) {
   assert(!shop.tebex.sales || shop.tebex.token, 'Sales need the Tebex token');
   console.log(id + ': ' + (shop.listings.length ? shop.listings.length + ' products' : 'no products yet' + (ids.length ? ', ' + ids.length + ' samples for previews only' : '')) + ' checked');
 }
-const {default: short} = await import('./5m.mjs');
-for (const [path, to] of [['/', '/'], ['/scripts?x=1', '/scripts'], ['//example.com/', '//example.com/']])
-  assert.equal((await short.fetch(new Request('https://5m.kwelq.com' + path))).headers.get('location'), 'https://fivem.kwelq.com' + to);
-assert.equal((await short.fetch(new Request('https://5m.kwelq.com/', {method: 'POST'}))).status, 405);
+// The Store may only send visitors to games that have a complete site here.
+assert.deepEqual([...open].filter(id => !existsSync(join(here, 'wrangler.' + id + '.jsonc'))), []);
+for (const id of Object.keys(live)) assert.equal(address(id, '/faq'), open.has(id) ? 'https://' + id + '.kwelq.com/faq' : '/#games');

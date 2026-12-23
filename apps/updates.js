@@ -111,7 +111,7 @@
 
 ;(()=>{
  if(!document.body.classList.contains('docs'))return;
- const from=location.hash.match(/^#from-(fivem|redm|minecraft|terraria|valheim|luanti|rust|ark|factorio)(\?framework=[a-z0-9-]{1,32})?$/);
+ const from=location.hash.match(/^#from-(fivem|redm|minecraft)(\?framework=[a-z0-9-]{1,32})?$/);
  if(from){
    const back=document.createElement('a');
    back.href='https://'+from[1]+'.kwelq.com/guidelines';

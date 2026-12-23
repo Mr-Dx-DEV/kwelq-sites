@@ -361,7 +361,10 @@ function KQParticles(stage, canvas) {
     const lua = coding();
     const name = labels[index].querySelector('h2').textContent;
     const cover=get('.art-link');
-    cover.href=labels[index].querySelector('a').href;
+    // An upcoming game has no site, so its picture opens nothing.
+    const site=labels[index].querySelector('a');
+    cover.hidden=!site;
+    if(site)cover.href=site.href;
     cover.setAttribute('aria-label','Explore '+name+' artwork');
     play.hidden = reduced.matches;
     play.setAttribute('aria-pressed',String(paused));
