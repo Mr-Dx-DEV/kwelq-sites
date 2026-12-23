@@ -91,7 +91,7 @@ window.SHOP = {
     install: ['Resource installation', 'A resource will not start?', 'Check required versions and load order, then document installation and rollback.'],
     maintenance: ['Server maintenance', 'Planning a server update?', 'Set a maintenance window, backup checks and a restart test.']
   },
-  // 'bug' opens as Technical support on the live form, which has no bug topic yet.
+  // The same topic keys as the request pages.
   support: { bug: 'Report a bug', order: 'Existing order', technical: 'Technical support', project: 'Existing project' },
   // Wording and options of the live request form. Keep them the same as the form.
   form: {

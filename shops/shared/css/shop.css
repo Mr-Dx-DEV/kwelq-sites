@@ -112,6 +112,7 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .rq-sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 14.5px/1.7 var(--font); padding: 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
 .rq-note { margin-top: 16px; font-size: 14.5px; line-height: 1.6; color: var(--text-2); }
 .rq-note b { color: var(--text); }
+.rq-check { min-height: 65px; margin-top: 18px; }
 .rq-side { grid-column: 2; grid-row: 1; }
 .rq-side h2 { font-size: 20px; margin-bottom: 18px; }
 .rq-side .how { grid-template-columns: 1fr; margin-bottom: 24px; }

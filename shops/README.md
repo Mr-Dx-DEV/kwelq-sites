@@ -35,6 +35,7 @@ FiveM and RedM shops, each with its own look. Nothing here is built, deployed or
 
 ## Before this can go live
 
-- Do the steps above for each shop. The Tebex part has only run against a stand-in, never a real Tebex store.
-- Send the form from the shop. `requests.kwelq.com` only accepts its own page today, and has no bug topic.
+- Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, and RedM needs its own store and token.
+- Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
+- In Cloudflare Turnstile, allow `fivem.kwelq.com` and `redm.kwelq.com` for the request form's widget. Without this the check on the form fails.
 - Point `fivem.kwelq.com` and `redm.kwelq.com` here. They redirect to the Store today.

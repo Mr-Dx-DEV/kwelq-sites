@@ -47,7 +47,7 @@
     ],
     // Public token from https://creator.tebex.io/developers/api-keys. Never the private key.
     // Set sales to true only after a test payment has worked.
-    tebex: { token: '', sales: false },
+    tebex: { token: 'qe0e-9d28d248ef3f603f969454976ec486a998339ab4', sales: false },
     // Real products. The first one removes every sample. The README shows how to write one.
     listings: [],
     // [title, category, section, frameworks, sample price, 'open' when sold as open source]
@@ -107,7 +107,7 @@
       migration: ['Framework migration', 'Moving between frameworks?', 'Map events and stored data before a staged migration.'],
       deployment: ['Deployment', 'Moving to a new host?', 'Plan the transfer and verify startup and rollback.']
     },
-    // 'bug' opens as Technical support on the live form, which has no bug topic yet.
+    // The same topic keys as the request pages.
     support: { bug: 'Report a bug', order: 'Existing order', technical: 'Technical support', project: 'Existing project' },
     // Wording and options of the live request form. Keep them the same as the form.
     form: {

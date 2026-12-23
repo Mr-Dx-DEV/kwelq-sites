@@ -419,8 +419,8 @@
         field(bug ? 'What happened' : 'Details', '<textarea class="input" name="notes" rows="7" required minlength="10" maxlength="3000"></textarea>', (bug ? 'Say what you did, what you expected and any console error. ' : '') + 'Leave out passwords, payment details and private links.') +
         '<label class="rq-ok"><input type="checkbox" name="consent" required><span>I agree that Kwelq may store my email and message to handle this request. <a href="https://kwelq.com/privacy" target="_blank" rel="noopener">Privacy</a></span></label>' +
         '<p class="rq-err" id="rqErr" role="alert"></p><button type="submit" class="btn btn-primary btn-lg">Review request</button></form>' +
-      '<section class="rq rq-sheet" id="sheet" hidden aria-labelledby="sheetT"><h2 id="sheetT" tabindex="-1">Check your request</h2><pre id="sheetText"></pre><p class="rq-note"><b>Nothing has been sent.</b> This page can’t submit a request yet. Copy your text, then paste it into the current form.</p>' +
-        '<div class="page-acts"><button type="button" class="btn btn-primary" data-copy>Copy details</button><a class="btn btn-ghost" id="sheetGo" target="_blank" rel="noopener">Open the current form</a><button type="button" class="btn btn-ghost" data-edit>Edit</button></div></section>' +
+      '<section class="rq rq-sheet" id="sheet" hidden aria-labelledby="sheetT"><h2 id="sheetT" tabindex="-1">Check your request</h2><pre id="sheetText"></pre><div id="sheetLive"></div><div id="sheetManual"><p class="rq-note"><b>Nothing has been sent.</b> This page can’t submit a request right now. Copy your text, then paste it into the current form.</p>' +
+        '<div class="page-acts"><button type="button" class="btn btn-primary" data-copy>Copy details</button><a class="btn btn-ghost" id="sheetGo" target="_blank" rel="noopener">Open the current form</a><button type="button" class="btn btn-ghost" data-edit>Edit</button></div></div></section>' +
       '<aside class="rq-side"><h2>What happens next</h2><ol class="how"><li><b>You get a reference</b><p>Keep it. It opens your request later.</p></li><li><b>We review it</b><p>' + (service ? 'We confirm availability and scope after review.' : 'We reply by email with the next step.') + '</p></li><li><b>' + (service ? 'You decide' : 'We follow up') + '</b><p>' + (service ? 'No purchase is made here. Paid work needs your agreement first.' : 'We may ask for more detail. You can add to your request at any time.') + '</p></li></ol><a class="sv" href="' + CASE + '" target="_blank" rel="noopener">Track a request<span aria-hidden="true">↗</span></a></aside></div>';
   }
   function keep() {
@@ -434,7 +434,34 @@
     var f = $('rq').elements;
     Object.keys(R).forEach(function (n) { if (f[n] && R[n]) f[n].value = R[n]; });
   }
-  function sheet(on) { $('sheet').hidden = !on; $('rq').hidden = on; }
+  function sheet(on) { $('sheet').hidden = !on; $('rq').hidden = on; if (!on) SEND.stop(); }
+  // Sends from the real site. The preview, a paused form or a failed connection keeps the copy and paste way.
+  function connect(r, f) {
+    var live = $('sheetLive'), manual = $('sheetManual');
+    live.innerHTML = '';
+    manual.hidden = PATHS;
+    if (!PATHS) return;
+    var fall = function () { if (live.isConnected) { live.innerHTML = ''; manual.hidden = false; } };
+    live.innerHTML = '<p class="rq-note" role="status">Connecting…</p>';
+    var details = { framework: f.framework.value, version: f.version.value.trim() };
+    if (f.stage) details.stage = f.stage.value;
+    if (f.timeline && f.timeline.value.trim()) details.timeline = f.timeline.value.trim();
+    if (f.about && f.about.value) details.product = item(f.about.value).title;
+    SEND.open(r.intent + '/' + r.key, { email: f.email.value.trim(), notes: f.notes.value.trim(), details: details }).then(function (form) {
+      if (!live.isConnected || $('sheet').hidden) return;
+      live.innerHTML = '<div class="rq-check" id="sheetCheck"></div><p class="rq-err" id="sendErr" role="alert"></p><div class="page-acts"><button type="button" class="btn btn-primary" id="sendGo" disabled>Send request</button><button type="button" class="btn btn-ghost" data-edit>Edit</button></div>';
+      var go = $('sendGo'), err = $('sendErr');
+      form.check($('sheetCheck'), function (ready) { go.disabled = !ready; }, fall);
+      go.addEventListener('click', function () {
+        go.disabled = true; go.textContent = 'Sending…'; err.textContent = '';
+        form.send().then(function (reference) {
+          R = {};
+          $('sheet').innerHTML = '<h2 id="sheetT" tabindex="-1">We received your request</h2><p class="rq-note">Your reference is <b>' + esc(reference) + '</b>. Keep it for any follow-up. We reply by email.</p>';
+          $('sheetT').focus();
+        }, function (e) { go.textContent = 'Send request'; err.textContent = e.message; });
+      });
+    }).catch(fall);
+  }
   function review() {
     var form = $('rq'), f = form.elements, r = route(), bad = null;
     [['email', 'Enter a valid email address.'], ['notes', 'Write at least 10 characters in the message.'], ['consent', 'Tick the box so we may store your message.']].forEach(function (x) {
@@ -452,7 +479,7 @@
     if (f.timeline && f.timeline.value) lines.push('Timeline · ' + f.timeline.value);
     $('sheetText').textContent = lines.concat('', f.notes.value.trim()).join('\n');
     $('sheetGo').href = 'https://requests.kwelq.com/games/' + G.id + '/' + r.intent + '/' + (r.key === 'bug' ? 'technical' : r.key) + '#setup-' + f.framework.value.toLowerCase().replace(/ /g, '-');
-    sheet(true); $('sheetT').focus();
+    sheet(true); connect(r, f); $('sheetT').focus();
   }
   // The current form has its own boxes for the other fields, so only the message and the product name are copied.
   function copy() {
