@@ -196,7 +196,7 @@
     put($('site-header'), '<header class="header"><div class="container header-inner"><a class="logo" href="#home" aria-label="Kwelq ' + G.name + ' home">' + logo + '</a>' +
       '<nav class="nav" aria-label="Main">' + links.map(function (l, i) { return '<div class="nav-item' + (i ? ' nav-cat' : '') + '"><a class="nav-link" href="' + l[0] + '">' + esc(l[1]) + '</a></div>'; }).join('') +
       '<div class="nav-item"><a class="nav-link" href="#all">All products</a></div>' +
-      '<div class="nav-item nav-mega-item"><a class="nav-link" href="#support">' + SERVICES + caret + '</a><div class="nav-drop nav-mega">' + MEGA.concat([[STORE + '#games', 'grid', 'All games', 'Every game site from Kwelq', 'Open the Store']]).map(function (m) {
+      '<div class="nav-item nav-mega-item"><a class="nav-link" href="#support">' + SERVICES + caret + '</a><div class="nav-drop nav-mega">' + MEGA.concat([[STORE + '#games', 'grid', 'All games', 'Open or upcoming games in the Store', 'Open the Store']]).map(function (m) {
         return '<div class="mega-col"><a class="mega-head" href="' + m[0] + '"' + ext(m[0]) + '><span class="di">' + I(m[1]) + '</span><span><b>' + m[2] + '</b><small>' + m[3] + '</small></span></a><a class="mega-all" href="' + m[0] + '"' + ext(m[0]) + '>' + m[4] + ' →</a></div>';
       }).join('') + '</div></div></nav>' +
       '<div class="header-actions"><button class="icon-btn" id="searchBtn" type="button" aria-label="Search"' + (EMPTY ? ' hidden' : '') + '>' + I('search') + '</button>' +

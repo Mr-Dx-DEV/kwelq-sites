@@ -136,17 +136,17 @@ for (const id of ids) {
   assert.equal(page.status,200);
   assert.match(page.headers.get('x-robots-tag'),/noindex/);
   if(key==='store'){
-    // Every old game address leads to that game's own site.
+    // Old game addresses lead to the game's own site, or to the list while the game is upcoming.
     const registry=(await import('../apps/store/games.json',{with:{type:'json'}})).default;
     assert.equal(Object.keys(registry).length,9);
     assert.equal(new Set(Object.values(registry).flatMap(g=>g.hosts)).size,10);
     for(const id of Object.keys(registry)){
-      const site='https://'+id+'.kwelq.com';
-      assert(markup.includes('href="'+site+'/" data-game="'+id+'"'));
+      const open=['fivem','redm','minecraft'].includes(id),site='https://'+id+'.kwelq.com/';
+      assert(markup.includes((open?'href="'+site+'"':'class="upcoming"')+' data-game="'+id+'"'));
       for(const path of ['/games/'+id,'/game/'+id]){
         const res=await run(path);
         assert.equal(res.status,302,path);
-        assert.equal(res.headers.get('location'),site+'/');
+        assert.equal(res.headers.get('location'),open?site:'/#games');
       }
     }
     assert(!/href="\/(?:games|c|tools)\//.test(markup));
