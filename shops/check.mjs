@@ -13,6 +13,8 @@ const own = id => {
   vm.runInNewContext(readFileSync(join(here, id, 'js/data.js'), 'utf8'), {window});
   return window.SHOP;
 };
+const listed = /var SHARED = \[([^\]]+)\]/.exec(readFileSync(join(here, 'shared/js/app.js'), 'utf8'))[1].match(/\w+/g);
+assert.deepEqual(listed.sort(), [...open].sort(), 'The open games and the games with a Community page must match');
 assert.deepEqual(['fivem', 'redm', ...templated].sort(), Object.keys(live).sort(), 'Every game in the Store needs its own site');
 for (const id of Object.keys(live)) {
   const shop = JSON.parse(JSON.stringify(templated.includes(id) ? content(id) : own(id))), game = live[id];
