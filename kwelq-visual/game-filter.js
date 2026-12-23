@@ -17,7 +17,7 @@
         link.hidden=!words.every(word=>text.includes(word));
         if(!link.hidden)matches++;
       }
-      status.textContent=!term?'All games · Custom requests':matches?matches+(matches===1?' game':' games')+' · Custom requests':'No matching categories. Try another game or a shorter term.';
+      status.textContent=!term?'All games':matches?matches+(matches===1?' game':' games'):'No matching categories. Try another game or a shorter term.';
     };
     field.addEventListener('input',update);
     clear?.addEventListener('click',()=>{field.value='';update();field.focus()});

@@ -2,7 +2,8 @@
    A real site sets data-routes="path" on <html> and gets a normal address for every page. */
 (function () {
   'use strict';
-  var FIXED = { home: '/', all: '/products', support: '/support', guidelines: '/guidelines', custom: '/custom-work', checkout: '/checkout', done: '/order-complete' };
+  var FIXED = { home: '/', all: '/products', support: '/support', guidelines: '/guidelines', custom: '/custom-work', checkout: '/checkout', done: '/order-complete',
+    tools: '/tools', 'tool-load-order': '/tools/load-order', 'tool-launch-checklist': '/tools/launch-checklist', faq: '/faq', track: '/track' };
   function path(key) {
     if (Object.prototype.hasOwnProperty.call(FIXED, key)) return FIXED[key];
     if (key.indexOf('p-') === 0) return '/products/' + key.slice(2);

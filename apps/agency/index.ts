@@ -77,8 +77,8 @@ const deliverables:Record<string,string>={
  maintenance:'An update calendar, health checks and a release log template.'
 };
 const showcases=`<div class="kq-studies">
-<article><small>01 / Kwelq Store</small><h2>From a game to a request</h2><p>A visitor can explore nine illustrated worlds, filter the directory and carry a selected category into a request. The gallery supports keyboard navigation and reduced motion.</p><a href="https://store.kwelq.com/#games">Try the game directory ↗</a></article>
-<article><small>02 / Browser utility</small><h2>Make dependencies visible</h2><p>Our resource planner reads a local list, orders dependencies and flags missing references or loops before a server change. The input stays on the device.</p><a href="https://store.kwelq.com/tools/load-order">Try the planner ↗</a></article>
+<article><small>01 / Kwelq Store</small><h2>From a game to its own site</h2><p>A visitor can explore nine illustrated worlds, filter the directory and open the site for their game. The gallery supports keyboard navigation and reduced motion.</p><a href="https://store.kwelq.com/#games">Try the game directory ↗</a></article>
+<article><small>02 / Browser utility</small><h2>Make dependencies visible</h2><p>Our resource planner reads a local list, orders dependencies and flags missing references or loops before a server change. The input stays on the device.</p><a href="https://fivem.kwelq.com/tools/load-order">Try the planner ↗</a></article>
 <article><small>03 / Kwelq Support</small><h2>From a question to a guide</h2><p>Search billing and setup guidance, narrow down the problem and open a support ticket when an article is not enough.</p><a href="https://support.kwelq.com/">Explore support ↗</a></article></div>`;
 const brief='https://requests.kwelq.com/enquiry#';
 const choices=[

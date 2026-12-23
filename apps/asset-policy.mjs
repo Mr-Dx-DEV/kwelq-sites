@@ -59,7 +59,7 @@ export function assets(id){
       const extras=name==='site.js' ? [
         'apps/updates.js',...(agency?['apps/agency/theme.js']:[]),
         ...(agency||store?[visual+'motion.js']:[]),
-        ...(store?[visual+'game-filter.js','apps/store/showcase.js','apps/store/catalogue.js','apps/store/tools.js']:[]),
+        ...(store?[visual+'game-filter.js','apps/store/showcase.js','apps/store/catalogue.js']:[]),
         'apps/region/index.js'
       ] : [
         ...scope.map(site=>'apps/'+site+'/theme.css'),'apps/updates.css',

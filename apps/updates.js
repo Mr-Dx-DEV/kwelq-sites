@@ -29,31 +29,7 @@
  }
  const feed=document.querySelector('[data-editions]'),panel=document.querySelector('[data-reviews]');
  const site=['agency','store','docs','support'].find(k=>document.body.classList.contains(k));
- const game=document.querySelector('.gw[data-game]');
- if(game){
-   const nav=game.querySelector('.game-nav'),current=nav?.querySelector('[aria-current]');
-   if(current)nav.scrollLeft=current.getBoundingClientRect().left-nav.getBoundingClientRect().left-15;
- }
- if(!site||(!panel&&!feed&&!game))return;
- function display(data){
-   if(!game||site!=='store')return;
-   const config=data.games?.[game.dataset.game];
-   if(!config||typeof config.hero!=='string'||typeof config.question!=='string'||!['open','help','products','motion'].every(k=>typeof config[k]==='boolean'))return;
-   game.querySelector('.gw-copy p').textContent=config.hero;
-   game.classList.toggle('gw-motion',config.motion);
-   for(const a of game.querySelectorAll('a[data-request]')){
-     const request=a.dataset.request;
-     const kind=request.match(/^(service|support|product)\/[a-z0-9-]+(?:#setup-[a-z0-9-]+)?$/)?.[1];
-     if(!kind)continue;
-     if(kind==='product'&&a.closest('article')?.querySelector('p')&&a.closest('article').id)a.closest('article').querySelector('p').textContent=config.question;
-     const enabled=config[{service:'open',support:'help',product:'products'}[kind]];
-     a.querySelector('span').textContent=enabled?' ↗':' · paused';
-     if(enabled){
-       a.href=api+'/games/'+game.dataset.game+'/'+request;
-       a.removeAttribute('aria-disabled');
-     }
-   }
- }
+ if(!site||(!panel&&!feed))return;
  function editions(rows){
    const kind=({'/portfolio':'Project','/services':'Service','/store':'Product'})[location.pathname];
    const entries=rows.filter(r=>!kind||kind===r.kind);
@@ -128,39 +104,9 @@
    },8000);
  }
  const endpoint=api+'/public/'+site;
- if(game){
-   // Keep a feed decision for at most one minute, only while this page is visible.
-   let pending,timer;
-   function revoke(){
-     clearTimeout(timer);
-     pending?.abort();
-     for(const a of game.querySelectorAll('a[data-request]')){
-       a.removeAttribute('href');
-       a.setAttribute('aria-disabled','true');
-       a.querySelector('span').textContent=' · unavailable';
-     }
-   }
-   function refresh(){
-     revoke();
-     if(document.hidden)return;
-     timer=setTimeout(refresh,60000);
-     const controller=pending=new AbortController();
-     fetch(endpoint,{...options,cache:'no-store',signal:controller.signal})
-       .then(r=>r.ok?r.json():null)
-       .then(data=>{if(data&&!controller.signal.aborted)display(data)})
-       .catch(()=>{});
-   }
-   document.addEventListener('visibilitychange',refresh);
-   window.addEventListener('pagehide',revoke);
-   window.addEventListener('offline',revoke);
-   window.addEventListener('online',refresh);
-   window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
-   refresh();
- }else{
-   fetch(endpoint,options).then(r=>r.ok?r.json():null).then(data=>{
-     if(data){editions(data.entries);reviews(data.reviews)}
-   }).catch(()=>{});
- }
+ fetch(endpoint,options).then(r=>r.ok?r.json():null).then(data=>{
+   if(data){editions(data.entries);reviews(data.reviews)}
+ }).catch(()=>{});
 })();
 
 ;(()=>{
@@ -168,8 +114,8 @@
  const from=location.hash.match(/^#from-(fivem|redm|minecraft|terraria|valheim|luanti|rust|ark|factorio)(\?framework=[a-z0-9-]{1,32})?$/);
  if(from){
    const back=document.createElement('a');
-   back.href='https://store.kwelq.com/games/'+from[1]+'/guides'+(from[2]||'');
-   back.textContent='← Back to game guides';
+   back.href='https://'+from[1]+'.kwelq.com/guidelines';
+   back.textContent='← Back to the game’s guidelines';
    back.className='wrap';document.querySelector('main')?.prepend(back);
  }
  const finder=document.querySelector('input[name=q]');

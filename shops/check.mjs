@@ -1,15 +1,21 @@
-// Checks each shop's content against the rules the pages rely on. Usage: node shops/check.mjs
+// Checks every game site's content against the rules the pages rely on. Usage: node shops/check.mjs
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import vm from 'node:vm';
+import {ids as templated, shop as content} from './games.mjs';
+import {categoryPath, viewPath} from '../apps/store/gamesites.mjs';
 
 const here = import.meta.dirname;
 const live = JSON.parse(readFileSync(join(here, '../apps/store/games.json'), 'utf8'));
-for (const id of ['fivem', 'redm']) {
-  const window = {}, source = readFileSync(join(here, id, 'js/data.js'), 'utf8');
-  vm.runInNewContext(source, {window});
-  const shop = JSON.parse(JSON.stringify(window.SHOP)), game = live[id];
+const own = id => {
+  const window = {};
+  vm.runInNewContext(readFileSync(join(here, id, 'js/data.js'), 'utf8'), {window});
+  return window.SHOP;
+};
+assert.deepEqual(['fivem', 'redm', ...templated].sort(), Object.keys(live).sort(), 'Every game in the Store needs its own site');
+for (const id of Object.keys(live)) {
+  const shop = JSON.parse(JSON.stringify(templated.includes(id) ? content(id) : own(id))), game = live[id];
   assert.equal(shop.site.id, id);
   const slugs = shop.categories.map(c => c.slug), ids = shop.products.map(p => p[0].toLowerCase().replace(/[^a-z0-9]+/g, '-'));
   assert.equal(new Set(ids).size, ids.length, 'Two products share an address');
@@ -24,6 +30,16 @@ for (const id of ['fivem', 'redm']) {
     assert(shop.details[c.slug]?.length, c.slug + ': no listing details');
     for (const file of [c.photo, ...c.subs.map(s => s[3])]) if (file) assert(existsSync(join(here, id, file)), file + ' is missing');
   }
+  assert(shop.site.legal && shop.site.part && shop.site.setup, 'The site needs its own legal line and tool words');
+  // Old Store addresses must land on a page this site has.
+  const window = {SHOP: shop};
+  vm.runInNewContext(readFileSync(join(here, 'shared/js/routes.js'), 'utf8'), {window});
+  for (const view of ['', 'store', 'services', 'servers', 'free', 'guides', 'support', 'status']) assert(window.ROUTES.key(viewPath(id, view)), id + ': no page for ' + view);
+  for (const key of Object.keys(game.categories)) assert(window.ROUTES.key(categoryPath(id, key)), id + ': no page for ' + key);
+  vm.runInNewContext(readFileSync(join(here, 'shared/js/tools.js'), 'utf8'), {window});
+  assert.equal(window.TOOLS.order(shop.site.example.join('\n'), shop.site.part).length, shop.site.example.length);
+  assert.throws(() => window.TOOLS.order('a: b\nb: a', 'mod'), /need each other/);
+  assert.throws(() => window.TOOLS.order('a: b', 'mod'), /Missing mod: b/);
   assert(shop.home.featured.every(x => ids.includes(x)), 'A featured product does not exist');
   assert([...shop.home.tabs, ...shop.site.open, ...shop.site.nav.map(n => n[0])].every(x => slugs.includes(x)));
   // The form hands over to the live request pages, so its choices must exist there.
@@ -52,5 +68,5 @@ for (const id of ['fivem', 'redm']) {
   const paid = JSON.stringify([shop.products, shop.listings.filter(p => p.type !== 'free')]);
   assert(!/drive\.google|github\.com|dropbox|\.zip/i.test(paid), 'A paid download address is public');
   assert(!shop.tebex.sales || shop.tebex.token, 'Sales need the Tebex token');
-  console.log(id + ': ' + (shop.listings.length ? shop.listings.length + ' products' : ids.length + ' sample products') + ' checked');
+  console.log(id + ': ' + (shop.listings.length ? shop.listings.length + ' products' : 'no products yet' + (ids.length ? ', ' + ids.length + ' samples for previews only' : '')) + ' checked');
 }

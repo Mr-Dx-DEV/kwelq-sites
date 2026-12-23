@@ -2,7 +2,10 @@
    Products are SAMPLES. Nothing here is a real listing. */
 window.SHOP = {
   site: {
-    id: 'redm', name: 'RedM', theme: '#120c08',
+    id: 'redm', name: 'RedM', theme: '#120c08', cfx: true,
+    // Words for the free tools, and the line at the foot of every page.
+    part: 'resource', setup: 'framework', example: ['stables: core, maps', 'maps: core', 'core'],
+    legal: 'Not affiliated with Rockstar Games or Cfx.re.',
     frameworks: ['VORP', 'RSG', 'Standalone'],
     // Colours of the drawn artwork: centre, middle, edge, line.
     ink: ['#6a3416', '#2f190d', '#150e09', '#f3c58d'],
@@ -24,7 +27,7 @@ window.SHOP = {
       ['code', 'Scripts & Systems', 'Browse jobs, stables and economy systems.'], ['building', 'Towns & Interiors', 'Explore saloons, ranches and camps.'], ['server', 'Server Packs', 'Review complete packs and the systems they include.'], ['gift', 'Free Resources', 'Browse the free section of the catalogue.']],
     featured: ['bay-riding-horse', 'supply-wagon', 'stable-system', 'ranch-hand-outfit', 'lever-action-rifle', 'river-town-saloon', 'trail-saddle', 'starter-frontier-server'],
     tabs: ['horses', 'outfits', 'free'],
-    scene: { image: 'images/frontier.webp', small: 'images/frontier-896.webp' }
+    scene: { image: 'images/frontier.webp', small: 'images/frontier-896.webp', alt: 'A rider on horseback above a river town at sunset' }
   },
   categories: [
     { slug: 'horses', name: 'Horses', icon: 'horse', photo: 'images/horses.jpg', text: 'Riding horses, coats, saddles and tack.', subs: [

@@ -1,15 +1,16 @@
-# Game shops
+# Game sites
 
-FiveM and RedM shops, each with its own look. The four public sites do not build or link this folder. FiveM has four listings that are not on sale yet. RedM has only samples, so it stays a preview.
+Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valheim, Luanti, Rust, ARK and Factorio. The Store only links to them. Each site holds its shop, support, guidelines, request tracking, free tools and FAQ. FiveM has four listings that are not on sale yet. The others open as an honest empty shop.
 
 | Folder | Holds |
 | --- | --- |
-| `shared` | The theme, based on the owner's FiveMDepot design, and one script that runs every shop |
-| `fivem`, `redm` | Each shop's page, content (`js/data.js`) and pictures. RedM also has its own colours (`css/redm.css`) |
+| `shared` | The theme, based on the owner's FiveMDepot design, and one script that runs every site |
+| `fivem`, `redm` | Each site's page, content (`js/data.js`) and pictures. RedM also has its own colours (`css/redm.css`) |
+| `template`, `games.mjs` | The other seven. One page and style, and each game's words, colours and heading face |
 
-- Preview: run `node shops/build.mjs /tmp/shops`, then serve `/tmp/shops/fivem` or `/tmp/shops/redm` with any static server.
-- Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Search engines are kept out until sales are open. Until then listings say "Not on sale yet", show no price and do not contact Tebex.
-- Put FiveM live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.fivem.jsonc`. It is the Worker `kwelq-fivem-shop` on `fivem.kwelq.com`. Merging does not deploy it.
+- Preview: run `node shops/build.mjs /tmp/shops`, then serve one folder in it with any static server. It shows what the real site shows. Add `samples` at the end to fill RedM with sample products.
+- Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Samples are left out. Search engines are kept out until sales are open. Until then listings say "Not on sale yet", show no price and do not contact Tebex.
+- Put a site live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.fivem.jsonc`. It is the Worker `kwelq-fivem-shop` on `fivem.kwelq.com`. Merging does not deploy it. The other sites need their own Worker settings first.
 - Check the content: run `node shops/check.mjs`.
 - Change a name: edit the label in `js/data.js`. "Debadged" is one value at the top of the FiveM file.
 
@@ -40,5 +41,12 @@ The four listings from the N3X store are The Raider's work under the MIT Licence
 
 - Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex and have not run on a FiveM server, and RedM needs its own store and token.
 - Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
-- In Cloudflare Turnstile, allow `fivem.kwelq.com` and `redm.kwelq.com` for the request form's widget. Without this the check on the form fails.
-- `redm.kwelq.com` still redirects to the Store. Give it its own Worker once it has real products.
+- In Cloudflare Turnstile, allow every game host for the request form's widget. Without this the check on the form fails.
+
+## Order for the first release of all sites
+
+The game hosts redirect to the Store today, and the new Store redirects to the game hosts. Released in the wrong order, they send visitors in a circle.
+
+1. Accept the other games' origins in `requests.kwelq.com`, and allow their hosts in Turnstile.
+2. Give each game host its own Worker, and point `5m.kwelq.com` at `https://fivem.kwelq.com`. Check that no game host redirects to the Store any more.
+3. Release the Store, Docs, Agency and Support sites.

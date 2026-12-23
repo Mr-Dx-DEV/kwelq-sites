@@ -3,8 +3,9 @@
 (function () {
   'use strict';
   var D = window.SHOP, G = D.site, H = D.home, C = D.categories;
-  // With real listings the samples and every "sample" label disappear.
-  var DEMO = !D.listings.length, SALES = !DEMO && D.tebex.sales === true, CLOSED = !DEMO && !SALES;
+  // Samples exist only in a preview built with them. A shop with no product at all is EMPTY and says so.
+  var DEMO = !D.listings.length && D.products.length > 0, SALES = D.listings.length > 0 && D.tebex.sales === true, CLOSED = !DEMO && !SALES;
+  var EMPTY = !DEMO && !D.listings.length;
   // Until sales open, listings show no price and Tebex is not contacted.
   var TOKEN = SALES && D.tebex.token;
   var state = TOKEN ? 'loading' : 'ready', word = DEMO ? 'sample ' : '';
@@ -39,10 +40,15 @@
     ems: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
     box: '<path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
     bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3 13h4M17 13h4M4 7l3.500 3M20 7l-3.500 3M4 20l3.500-3M20 20l-3.500-3"/>',
+    cube: '<path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m21 16-5-5L5 20"/>',
+    map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+    plan: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h6V3M9 14h12M14 14v7M14 9h7"/>',
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.500v2.500"/>',
     tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.300-6.300a4 4 0 0 0 5.400-5.400l-2.600 2.600-2.400-.6-.6-2.400z"/>',
     doc: '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
     help: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    ask: '<circle cx="12" cy="12" r="9.500"/><path d="M9.200 9a2.900 2.900 0 0 1 5.600 1c0 1.900-2.800 2.500-2.800 4.200M12 17.500h.01"/>',
     track: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>',
     cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.700 12.400a2 2 0 0 0 2 1.600h8.600a2 2 0 0 0 2-1.500L22 7H6"/>',
@@ -72,7 +78,7 @@
   }
   var cat = function (slug) { return C.find(function (c) { return c.slug === slug; }); };
   var count = function (c, s) { return P.filter(function (p) { return p.cat === c && (!s || p.sub === s); }).length; };
-  var BUG = '#request-support-bug', CASE = 'https://requests.kwelq.com/case', DOCS = 'https://docs.kwelq.com/';
+  var BUG = '#request-support-bug', STORE = 'https://store.kwelq.com/', CASE = 'https://requests.kwelq.com/case', DOCS = 'https://docs.kwelq.com/';
 
   // Drawn artwork where there is no cleared photo.
   function drawn(k) {
@@ -130,7 +136,8 @@
   }
   function route() {
     var h = here();
-    if (h === 'support' || h === 'guidelines' || h === 'custom' || h === 'checkout' || h === 'done') return { view: h };
+    if (['support', 'guidelines', 'custom', 'checkout', 'done', 'tools', 'faq', 'track'].indexOf(h) >= 0) return { view: h };
+    if (h.indexOf('tool-') === 0 && KIT[h.slice(5)]) return { view: 'tool', key: h.slice(5) };
     if (h === 'all') return { view: 'list' };
     if (h.indexOf('p-') === 0) return { view: 'product', p: item(h.slice(2)) };
     var q = /^request-(service|support)-([a-z]+)$/.exec(h);
@@ -153,41 +160,46 @@
   function tree(r, where) {
     return '<nav class="tree" aria-label="Categories"><h2>Shop</h2>' +
       row('#home', 'building', 'Home', r.view === 'home') + '</div>' +
-      row('#all', 'grid', 'All products', r.view === 'list' && !r.cat, '<small>' + P.length + '</small>') + '</div>' +
+      row('#all', 'grid', 'All products', r.view === 'list' && !r.cat, EMPTY ? '' : '<small>' + P.length + '</small>') + '</div>' +
       '<h2>Categories</h2>' +
       C.map(function (c) {
         var on = r.cat === c || Boolean(r.p && r.p.cat === c.slug), open = c.slug in opened ? opened[c.slug] : on || G.open.indexOf(c.slug) >= 0, id = where + '-' + c.slug;
-        return row('#c-' + c.slug, c.icon, c.name, on && !r.sub && !r.p, c.subs.length ? '' : '<small>' + count(c.slug) + '</small>') +
+        return row('#c-' + c.slug, c.icon, c.name, on && !r.sub && !r.p, c.subs.length || EMPTY ? '' : '<small>' + count(c.slug) + '</small>') +
           (c.subs.length ? '<button type="button" data-tree="' + c.slug + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + esc(c.name) + ' sections">' + I('down') + '</button>' : '') + '</div>' +
           (c.subs.length ? '<div class="tree-subs" id="' + id + '"' + (open ? '' : ' hidden') + '>' + c.subs.map(function (s) {
-            return '<a href="#c-' + c.slug + '-' + s[0] + '"' + (on && (r.p ? r.p.sub : r.sub) === s[0] ? ' aria-current="page"' : '') + '>' + esc(s[1]) + '<small>' + count(c.slug, s[0]) + '</small></a>';
+            return '<a href="#c-' + c.slug + '-' + s[0] + '"' + (on && (r.p ? r.p.sub : r.sub) === s[0] ? ' aria-current="page"' : '') + '>' + esc(s[1]) + (EMPTY ? '' : '<small>' + count(c.slug, s[0]) + '</small>') + '</a>';
           }).join('') + '</div>' : '');
       }).join('') +
       '<h2>' + SERVICES + '</h2>' +
       row('#support', 'help', 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + '</div>' + row(BUG, 'bug', 'Report a bug', r.key === 'bug') + '</div>' +
-      row('#guidelines', 'doc', 'Guidelines', r.view === 'guidelines') + '</div>' + row('#custom', 'tool', 'Custom work', r.view === 'custom' || r.intent === 'service') + '</div>' +
-      row(CASE, 'track', 'Track a request') + '</div></nav>';
+      row('#track', 'track', 'Track a request', r.view === 'track') + '</div>' + row('#guidelines', 'doc', 'Guidelines', r.view === 'guidelines') + '</div>' +
+      row('#tools', 'sliders', 'Free tools', r.view === 'tools' || r.view === 'tool') + '</div>' + row('#faq', 'ask', 'FAQ', r.view === 'faq') + '</div>' +
+      row('#custom', 'tool', 'Custom work', r.view === 'custom' || r.intent === 'service') + '</div>' +
+      '<h2>Kwelq Store</h2>' + row(STORE + '#games', 'grid', 'All games') + '</div></nav>';
   }
 
   // ---------- Header and footer ----------
   var logo = '<span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M0 2h10v36H0zM13 2h9v12l9-12h9L27 20l13 18H29L13 17zM13 22l12 16H13z"/></svg></span><span class="logo-text">Kwelq ' + G.name + '</span>';
   var MEGA = [
     ['#support', 'help', 'Support', 'Help with an order or an install', 'Get support'],
-    [BUG, 'bug', 'Report a bug', 'Tell us what broke in a resource', 'Report a bug'],
+    [BUG, 'bug', 'Report a bug', 'Tell us what broke', 'Report a bug'],
+    ['#track', 'track', 'Track a request', 'Open your case with your access code', 'Track it'],
     ['#guidelines', 'doc', 'Guidelines', 'Installing, configuring and updating', 'View guidelines'],
+    ['#tools', 'sliders', 'Free tools', 'Plan the load order and the launch', 'Open the tools'],
+    ['#faq', 'ask', 'FAQ', 'Buying, orders and game names', 'Read the answers'],
     ['#custom', 'tool', 'Custom work', 'Hire a developer for a one-off job', 'View options']
   ];
   var ext = function (h) { return /^https/.test(h) ? ' target="_blank" rel="noopener"' : ''; };
   function header() {
-    put($('site-promo'), '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">' + (DEMO ? 'Preview · Sample products · No checkout' : CLOSED ? 'Sales are not open yet. Have a look around.' : G.promo) + '</span><a href="#all">Explore →</a></div>');
+    put($('site-promo'), '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">' + (DEMO ? 'Preview · Sample products · No checkout' : EMPTY ? 'No products yet. The tools, guides and support are open.' : CLOSED ? 'Sales are not open yet. Have a look around.' : G.promo) + '</span><a href="' + (EMPTY ? '#tools">Free tools' : '#all">Explore') + ' →</a></div>');
     var links = [['#home', 'Home']].concat(G.nav.map(function (n) { return ['#c-' + n[0], n[1]]; }));
     put($('site-header'), '<header class="header"><div class="container header-inner"><a class="logo" href="#home" aria-label="Kwelq ' + G.name + ' home">' + logo + '</a>' +
       '<nav class="nav" aria-label="Main">' + links.map(function (l, i) { return '<div class="nav-item' + (i ? ' nav-cat' : '') + '"><a class="nav-link" href="' + l[0] + '">' + esc(l[1]) + '</a></div>'; }).join('') +
       '<div class="nav-item"><a class="nav-link" href="#all">All products</a></div>' +
-      '<div class="nav-item nav-mega-item"><a class="nav-link" href="#support">' + SERVICES + caret + '</a><div class="nav-drop nav-mega">' + MEGA.map(function (m) {
+      '<div class="nav-item nav-mega-item"><a class="nav-link" href="#support">' + SERVICES + caret + '</a><div class="nav-drop nav-mega">' + MEGA.concat([[STORE + '#games', 'grid', 'All games', 'Every game site from Kwelq', 'Open the Store']]).map(function (m) {
         return '<div class="mega-col"><a class="mega-head" href="' + m[0] + '"' + ext(m[0]) + '><span class="di">' + I(m[1]) + '</span><span><b>' + m[2] + '</b><small>' + m[3] + '</small></span></a><a class="mega-all" href="' + m[0] + '"' + ext(m[0]) + '>' + m[4] + ' →</a></div>';
       }).join('') + '</div></div></nav>' +
-      '<div class="header-actions"><button class="icon-btn" id="searchBtn" type="button" aria-label="Search">' + I('search') + '</button>' +
+      '<div class="header-actions"><button class="icon-btn" id="searchBtn" type="button" aria-label="Search"' + (EMPTY ? ' hidden' : '') + '>' + I('search') + '</button>' +
       '<button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>' +
       (CLOSED ? '' : '<button class="icon-btn cart-btn" type="button" data-open-cart aria-label="Cart">' + I('cart') + '<span class="cart-label">Cart</span><span class="badge-count" data-count-badge></span></button>') +
       '<button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">' + I('menu') + '</button></div></div></header>' +
@@ -199,9 +211,9 @@
       '<div><h2>Products</h2><ul>' + C.slice(0, 4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + '</ul></div>' +
       '<div><h2>More</h2><ul>' + C.slice(4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + li('#all', 'All products') + '</ul></div>' +
       '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + '</ul></div>' +
-      '<div><h2>Kwelq</h2><ul>' + li('https://store.kwelq.com/', 'All games') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
+      '<div><h2>Kwelq</h2><ul>' + li(STORE + '#games', 'All games') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
       (DEMO ? '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' : '') +
-      '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>Not affiliated with Rockstar Games or Cfx.re.</span></div></div></footer>');
+      '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>' + G.legal + '</span></div></div></footer>');
   }
 
   // ---------- Cards ----------
@@ -219,28 +231,33 @@
   H.tabs.filter(function (k) { return count(k); }).forEach(function (k) { TABS[k] = [k === 'free' ? 'Free' : cat(k).name, null, '#c-' + k]; });
   var tabItems = function (k) { return (TABS[k][1] ? TABS[k][1].map(item).filter(Boolean) : P.filter(function (p) { return p.cat === k; })).slice(0, 8).map(card).join(''); };
   function head(t, s, e) { return '<div class="section-head center reveal"><div><span class="eyebrow">' + e + '</span><h2 class="section-title">' + t + '</h2><p class="section-sub">' + s + '</p></div></div>'; }
+  var job = function (j) { return '<a class="job" href="' + j[0] + '"><small>' + esc(j[1]) + '</small><h3>' + esc(j[2]) + '</h3><p>' + esc(j[3]) + '</p><span class="go">' + esc(j[4]) + ' →</span></a>'; };
   function home() {
     var packs = count('server-packs');
     var strip = C.map(function (c) { return '<a class="mq-item" href="#c-' + c.slug + '"><img src="' + catArt(c) + '" alt=""><span class="mq-label"><span class="di">' + I(c.icon) + '</span><span><b>' + esc(c.name) + '</b><small>Browse category</small></span></span></a>'; }).join('');
     var hl = function (l) { return '<span class="hl-line">' + (l[0] ? '<span class="hl-accent">' + l[0] + '</span>' : '') + esc(l[1]) + '</span>'; };
     var visual = H.terminal ? '<div class="hx-term-wrap"><div class="hx-term" role="img" aria-label="Animated terminal creating a script"><div class="hx-term-bar"><span class="r"></span><span class="y"></span><span class="g"></span><em>&gt;_ kwelq@terminal</em></div><div class="hx-term-body" id="term"></div></div></div>' :
-      '<div class="scene"><img src="' + H.scene.image + '" srcset="' + H.scene.small + ' 896w, ' + H.scene.image + ' 1168w" sizes="(max-width: 1020px) 92vw, 46vw" alt="A rider on horseback above a river town at sunset"></div>';
+      '<div class="scene"><img src="' + H.scene.image + '" srcset="' + H.scene.small + ' 896w, ' + H.scene.image + ' 1168w" sizes="(max-width: 1020px) 92vw, 46vw" alt="' + H.scene.alt + '"></div>';
+    var open = EMPTY ? '<section class="section section-alt" id="now"><div class="container">' + head('Open now', 'You can use all of this today, at no cost', 'Start here') + '<div class="job-grid">' + [
+      ['#tool-load-order', 'Free tool', KIT['load-order'][0], KIT['load-order'][1], 'Open the planner'], ['#tool-launch-checklist', 'Free tool', KIT['launch-checklist'][0], KIT['launch-checklist'][1], 'Open the checklist'],
+      ['#guidelines', 'Guides', 'Guidelines', 'Install, configure, update and roll back a server safely.', 'View guidelines'], ['#support', 'Help', 'Support', 'Get help with an order, a project or a technical problem.', 'Get support'],
+      ['#faq', 'Answers', 'FAQ', 'What you can buy, how orders work and what the game names mean.', 'Read the answers']].map(job).join('') + '</div></div></section>' : '';
     return '<section class="hx"><div class="hx-glow" aria-hidden="true"></div><div class="hx-grid" aria-hidden="true"></div><svg class="hx-curve" viewBox="0 0 900 120" aria-hidden="true"><path d="M10 40 C 300 0, 600 10, 880 90" fill="none" stroke="var(--accent)" stroke-opacity=".5" stroke-width="2"/><path d="M866 76 l16 15 -20 4" fill="none" stroke="var(--accent)" stroke-opacity=".7" stroke-width="2"/></svg>' +
-      '<div class="container hx-inner"><div class="hx-copy"><span class="hx-live"><i></i>' + (DEMO ? 'Catalogue preview' : G.live) + '</span><h1 class="hx-title">' + H.title.map(hl).join('') + '</h1>' +
+      '<div class="container hx-inner"><div class="hx-copy"><span class="hx-live"><i></i>' + (DEMO ? 'Catalogue preview' : EMPTY ? 'Shop in preparation' : G.live) + '</span><h1 class="hx-title">' + H.title.map(hl).join('') + '</h1>' +
       '<svg class="hx-swoosh" viewBox="0 0 400 14" aria-hidden="true"><path d="M2 10 C 120 2, 260 2, 398 7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>' +
-      '<p class="hx-sub">' + (CLOSED && H.soon || H.sub) + '</p><p class="hx-checks">' + H.checks.map(function (c, i) { return '<span class="c' + i + '">✓ ' + c + '</span>'; }).join('<span class="dot">·</span>') + '</p>' +
-      '<div class="hx-cta"><a class="btn btn-primary btn-lg hx-main" href="#all">Browse the store <span aria-hidden="true">→</span></a>' + (packs ? '<a class="btn btn-ghost btn-lg" href="#c-server-packs">View Server Packs</a>' : '') + '</div></div>' +
+      '<p class="hx-sub">' + (EMPTY ? 'No products are listed yet. Each one appears here when it is ready to show. The free tools, guides and support are open now.' : CLOSED && H.soon || H.sub) + '</p><p class="hx-checks">' + H.checks.map(function (c, i) { return '<span class="c' + i + '">✓ ' + c + '</span>'; }).join('<span class="dot">·</span>') + '</p>' +
+      '<div class="hx-cta">' + (EMPTY ? '<a class="btn btn-primary btn-lg hx-main" href="#tools">Open the free tools <span aria-hidden="true">→</span></a><a class="btn btn-ghost btn-lg" href="#support">Get support</a>' : '<a class="btn btn-primary btn-lg hx-main" href="#all">Browse the store <span aria-hidden="true">→</span></a>') + (packs ? '<a class="btn btn-ghost btn-lg" href="#c-server-packs">View Server Packs</a>' : '') + '</div></div>' +
       visual + '</div></section>' +
-      '<section class="trust"><div class="container"><div class="trust-grid reveal">' + H.trust.map(function (t) { return '<div class="trust-item ' + t[0] + '"><i class="trust-ico">' + I(t[1]) + '</i><b>' + t[2] + '</b><span>' + t[3] + '</span></div>'; }).join('') + '</div><div class="fw-strip reveal"><span>Works with</span>' + H.works.map(function (f) { return '<b>' + f + '</b>'; }).join('') + '</div></div></section>' +
-      '<section class="marquee" aria-label="Categories"><div class="mq-track"><div class="mq-row">' + strip + '</div><div class="mq-row" aria-hidden="true">' + strip.replace(/<a /g, '<a tabindex="-1" ') + '</div></div></section>' +
-      '<section class="section"><div class="container">' + head('Shop by Category', 'Everything you need to build your server', 'Categories') + '<div class="cat-grid">' + C.map(function (c) {
+      (EMPTY ? open : '<section class="trust"><div class="container"><div class="trust-grid reveal">' + H.trust.map(function (t) { return '<div class="trust-item ' + t[0] + '"><i class="trust-ico">' + I(t[1]) + '</i><b>' + t[2] + '</b><span>' + t[3] + '</span></div>'; }).join('') + '</div><div class="fw-strip reveal"><span>Works with</span>' + H.works.map(function (f) { return '<b>' + f + '</b>'; }).join('') + '</div></div></section>' +
+      '<section class="marquee" aria-label="Categories"><div class="mq-track"><div class="mq-row">' + strip + '</div><div class="mq-row" aria-hidden="true">' + strip.replace(/<a /g, '<a tabindex="-1" ') + '</div></div></section>') +
+      '<section class="section"><div class="container">' + (EMPTY ? head('What the shop will hold', 'The categories are ready. Products come later', 'Categories') : head('Shop by Category', 'Everything you need to build your server', 'Categories')) + '<div class="cat-grid">' + C.map(function (c) {
         return '<a class="cat-card reveal" href="#c-' + c.slug + '"><span class="cat-media"><img src="' + catArt(c) + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I(c.icon) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.text) + '</p>' + (c.subs.length ? '<span class="pc-fw">' + c.subs.slice(0, 3).map(function (s) { return '<span class="chip">' + esc(s[1]) + '</span>'; }).join('') + '</span>' : '') + '<span class="meta"><span>' + (count(c.slug) || DEMO ? count(c.slug) + ' ' + (DEMO ? 'samples' : count(c.slug) === 1 ? 'product' : 'products') : 'No products yet') + '</span><span class="go">Browse →</span></span></span></a>';
-      }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + drawn('grid') + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + P.length + ' ' + (DEMO ? 'samples' : 'products') + '</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>' +
-      '<section class="section section-alt"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Shop</span><h2 class="section-title">Featured Resources</h2></div><div class="ptab-pills" role="group" aria-label="Product lists">' + Object.keys(TABS).map(function (k, i) { return '<button type="button" data-tab="' + k + '" aria-pressed="' + !i + '" class="' + (i ? '' : 'on') + '">' + TABS[k][0] + '</button>'; }).join('') + '</div></div><div class="product-grid" id="tabGrid">' + tabItems('featured') + '</div><div style="text-align:center;margin-top:26px"><a class="btn btn-ghost" id="tabMore" href="#all">View all →</a></div></div></section>' +
+      }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + drawn('grid') + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + (EMPTY ? 'No products yet' : P.length + ' ' + (DEMO ? 'samples' : 'products')) + '</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>' +
+      (EMPTY ? '' : '<section class="section section-alt"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Shop</span><h2 class="section-title">Featured Resources</h2></div><div class="ptab-pills" role="group" aria-label="Product lists">' + Object.keys(TABS).map(function (k, i) { return '<button type="button" data-tab="' + k + '" aria-pressed="' + !i + '" class="' + (i ? '' : 'on') + '">' + TABS[k][0] + '</button>'; }).join('') + '</div></div><div class="product-grid" id="tabGrid">' + tabItems('featured') + '</div><div style="text-align:center;margin-top:26px"><a class="btn btn-ghost" id="tabMore" href="#all">View all →</a></div></div></section>' +
       '<section class="section fx"><div class="container"><div class="section-head center reveal"><div><h2 class="section-title fx-title">' + H.build[0] + '<span class="hl-accent">' + H.build[1] + '</span>' + H.build[2] + '</h2><p class="section-sub">Explore the resources and details that help you plan your next build.</p></div></div><div class="fx-grid">' + H.feats.map(function (f) { return '<div class="fx-card reveal"><span class="fx-ico">' + I(f[0]) + '</span><h3>' + esc(f[1]) + '</h3><p>' + f[2] + '</p></div>'; }).join('') + '</div></div></section>' +
       (packs ? '<section class="section"><div class="container"><div class="pack reveal"><div><span class="eyebrow">Server Packs</span><h2>Complete Server Packs</h2><p class="pack-sub">Explore complete builds for your next server</p><a class="btn btn-primary btn-lg" href="#c-server-packs">View Server Packs</a></div><div class="pack-benefits">' + ['Compare included systems', 'Review framework support', 'Explore pack details'].map(function (b) { return '<div class="pack-benefit">' + I('check') + b + '</div>'; }).join('') + '</div></div></div></section>' : '') +
-      '<section class="section section-alt"><div class="container">' + head('How buying works', CLOSED ? 'Once sales open, every payment goes through Tebex' : 'Every payment goes through Tebex', 'Checkout') + buying() + '</div></section>' +
-      '<section class="section"><div class="container"><div class="cta-band reveal"><h2>Something not working?</h2><p>Report a bug in a resource, or get help with an order.</p><div class="page-acts" style="justify-content:center"><a class="btn btn-lg" href="' + BUG + '">Report a bug</a></div></div></div></section>';
+      '<section class="section section-alt"><div class="container">' + head('How buying works', CLOSED ? 'Once sales open, every payment goes through Tebex' : 'Every payment goes through Tebex', 'Checkout') + buying() + '</div></section>') +
+      '<section class="section"><div class="container"><div class="cta-band reveal"><h2>Something not working?</h2><p>Report a bug, or get help with an order or a project.</p><div class="page-acts" style="justify-content:center"><a class="btn btn-lg" href="' + BUG + '">Report a bug</a><a class="btn btn-lg" href="#support">Get support</a></div></div></div></section>';
   }
 
   // ---------- Listing ----------
@@ -258,12 +275,13 @@
     var c = r.cat, s = c && c.subs.find(function (x) { return x[0] === r.sub; });
     return '<section class="page-hero' + (c ? ' has-art' : '') + '" id="catHero"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span class="sep">/</span>' + (c ? '<a href="#all">Store</a><span class="sep">/</span>' + (s ? '<a href="#c-' + c.slug + '">' + esc(c.name) + '</a><span class="sep">/</span><span>' + esc(s[1]) + '</span>' : '<span>' + esc(c.name) + '</span>') : '<span>Store</span>') + '</nav>' +
       '<h1><span class="di di-lg">' + I(c ? c.icon : 'grid') + '</span>' + esc(s ? s[1] : c ? c.name : 'All products') + '</h1><p>' + esc(c ? c.text : 'Every ' + word + 'product in one place.') + '</p>' +
-      (c && c.subs.length ? '<div class="subcats"><a class="subcat' + (r.sub ? '' : ' active') + '" style="padding-left:14px" href="#c-' + c.slug + '">All</a>' + c.subs.map(function (x) { return '<a class="subcat' + (r.sub === x[0] ? ' active' : '') + '" style="padding-left:14px" href="#c-' + c.slug + '-' + x[0] + '">' + esc(x[1]) + '<small>' + count(c.slug, x[0]) + '</small></a>'; }).join('') + '</div>' : '') + '</div></section>' +
+      (c && c.subs.length ? '<div class="subcats"><a class="subcat' + (r.sub ? '' : ' active') + '" style="padding-left:14px" href="#c-' + c.slug + '">All</a>' + c.subs.map(function (x) { return '<a class="subcat' + (r.sub === x[0] ? ' active' : '') + '" style="padding-left:14px" href="#c-' + c.slug + '-' + x[0] + '">' + esc(x[1]) + (EMPTY ? '' : '<small>' + count(c.slug, x[0]) + '</small>') + '</a>'; }).join('') + '</div>' : '') + '</div></section>' +
+      (EMPTY ? '<section class="container listing"><div class="empty"><b>No products here yet</b>A product appears here when it is ready to show. The tools and guides are free to use now.<br><br><a class="btn btn-primary" href="#tools">Free tools</a> <a class="btn btn-ghost" href="#guidelines">Guidelines</a></div></section>' :
       '<section class="container listing"><div class="frow"><input class="input" id="fq" maxlength="100" value="' + esc(F.q) + '" placeholder="Search here…" aria-label="Search products">' +
       '<select class="input" id="ffw" aria-label="Framework">' + opt([['', 'All frameworks']].concat(G.frameworks.map(function (f) { return [f, f]; })), F.fw) + '</select>' +
-      '<select class="input" id="fkind" aria-label="Type">' + opt([['', 'All types'], ['locked', 'Protected'], ['open', 'Open source'], ['free', 'Free']], F.kind) + '</select>' +
+      '<select class="input" id="fkind" aria-label="Type">' + opt([['', 'All types']].concat(G.cfx ? [['locked', 'Protected']] : [], [['open', 'Open source'], ['free', 'Free']]), F.kind) + '</select>' +
       '<select class="input" id="fsort" aria-label="Sort by">' + opt([['featured', 'Featured']].concat(CLOSED ? [] : [['low', 'Price: low to high'], ['high', 'Price: high to low']], [['az', 'Name: A to Z']]), F.sort) + '</select></div>' +
-      '<div class="toolbar" style="margin-top:10px"><span class="count" id="count" aria-live="polite"></span></div><div class="product-grid" id="grid"></div></section>';
+      '<div class="toolbar" style="margin-top:10px"><span class="count" id="count" aria-live="polite"></span></div><div class="product-grid" id="grid"></div></section>');
   }
   function fill() {
     var r = route(), a = found(r);
@@ -335,29 +353,86 @@
 
   // ---------- Services, guidelines and support ----------
   var out = function (h, t) { return '<a class="sv" href="' + h + '" target="_blank" rel="noopener">' + esc(t) + '<span aria-hidden="true">↗</span></a>'; };
-  function top(icon, title, text, acts) {
-    return '<section class="page-hero"><div class="container">' + crumbs(title === 'Support' ? [[SERVICES]] : [[SERVICES, '#support'], [title]]) + '<h1><span class="di di-lg">' + I(icon) + '</span>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + (acts || '') + '</div></section>';
+  function top(icon, title, text, acts, trail) {
+    return '<section class="page-hero"><div class="container">' + crumbs(title === 'Support' ? [[SERVICES]] : [[SERVICES, '#support']].concat(trail || [], [[title]])) + '<h1><span class="di di-lg">' + I(icon) + '</span>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + (acts || '') + '</div></section>';
   }
-  function guideList() { return '<div class="sv-grid">' + D.guides.map(function (g) { return out(DOCS + g[0], g[1]); }).join('') + '</div>'; }
+  function guideList() { return '<div class="sv-grid">' + D.guides.map(function (g) { return out(DOCS + g[0] + '#from-' + G.id, g[1]); }).join('') + '</div>'; }
   function supportList() {
-    return '<div class="sv-grid">' + Object.keys(D.support).map(function (k) { return '<a class="sv" href="' + ask('support', k) + '">' + esc(label('support', k)) + '<span aria-hidden="true">→</span></a>'; }).join('') + out(CASE, 'Track a request') + '</div>';
+    return '<div class="sv-grid">' + Object.keys(D.support).map(function (k) { return '<a class="sv" href="' + ask('support', k) + '">' + esc(label('support', k)) + '<span aria-hidden="true">→</span></a>'; }).join('') + '<a class="sv" href="#track">Track a request<span aria-hidden="true">→</span></a></div>';
   }
   function custom() {
     var flow = [['Send a request', 'Choose a service and describe the job in a few lines.'], ['Agree on the scope', 'We review it and confirm the work, price and timing with you.'], ['Work starts', 'Paid work begins only after you agree. Track it with your reference.']];
-    return top('tool', 'Custom work', 'Hire a developer for a one-off job on your server. Ready-made products are in the shop.') +
+    return top('tool', 'Custom work', 'Hire a developer for a one-off job on your server.' + (EMPTY ? '' : ' Ready-made products are in the shop.')) +
       '<div class="container sv-page"><section class="sv-block"><h2>What do you need?</h2><p>Pick the closest match. The form opens with it selected.</p><div class="job-grid">' + Object.keys(D.services).map(function (k) {
         var s = D.services[k];
-        return '<a class="job" href="' + ask('service', k) + '"><small>' + esc(s[1]) + '</small><h3>' + esc(s[0]) + '</h3><p>' + esc(s[2]) + '</p><span class="go">Send a request →</span></a>';
+        return job([ask('service', k), s[1], s[0], s[2], 'Send a request']);
       }).join('') + '</div></section><section class="sv-block"><h2>How it works</h2><ol class="how">' + flow.map(li).join('') + '</ol></section></div>';
   }
   function guidelines() {
     return top('doc', 'Guidelines', 'Read these before you install or change a resource.') + '<div class="container sv-page"><section class="sv-block"><h2>Guides</h2><p>They open on the Kwelq docs site.</p>' + guideList() + '</section>' +
+      '<section class="sv-block"><h2>Before you install</h2><ol class="how">' + [['Check compatibility', 'Compare the game version, the ' + G.setup + ' and the dependencies with your server.'], ['Read the licence', 'Look for what it allows on changes, sharing and commercial use, even for free items.'], ['Test it alone', 'Back up your configuration and try it in a private place before you change a live server.']].map(li).join('') + '</ol></section>' +
       '<section class="sv-block"><h2>Before you report a problem</h2><ul class="feature-list">' + ['Say what you did, what you expected and what happened.', 'Name the framework and the version if you know them.', 'Leave out passwords, keys, tokens and payment details.', 'Keep files, private links and database exports private.'].map(function (t) { return '<li>' + I('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul></section></div>';
   }
   function support() {
     return top('help', 'Support', 'Get help with an order, a project or a technical problem.') + '<div class="container sv-page"><section class="sv-block"><h2>What is it about?</h2><p>Have your reference ready if you have one. It starts with EN, OR or TK.</p>' + supportList() + '</section>' +
       '<section class="sv-block"><h2>Try a guide first</h2><p>Many setup problems are covered here.</p>' + guideList() + '</section>' +
-      '<section class="sv-block"><h2>Free resources</h2><p>Open source files you can use at no cost.</p><div class="sv-grid"><a class="sv" href="#c-free">Browse free resources<span aria-hidden="true">→</span></a></div></section></div>';
+      '<section class="sv-block"><h2>Free tools and answers</h2><p>Plan a change before you make it, or look for a quick answer.</p><div class="sv-grid"><a class="sv" href="#tools">Free tools<span aria-hidden="true">→</span></a><a class="sv" href="#faq">FAQ<span aria-hidden="true">→</span></a>' + (EMPTY ? '' : '<a class="sv" href="#c-free">Free resources<span aria-hidden="true">→</span></a>') + '</div></section></div>';
+  }
+  function track() {
+    return top('track', 'Track a request', 'Open your case with the private access code you were given.', '<div class="page-acts"><a class="btn btn-primary btn-lg" href="' + CASE + '" target="_blank" rel="noopener">Open my case ↗</a></div>') +
+      '<div class="container sv-page"><section class="sv-block"><h2>Good to know</h2><ul class="feature-list">' + ['Your case opens on requests.kwelq.com, the same place the forms send to.', 'Keep the access code private. Anyone who has it can open your case.', 'A reference starts with EN, OR or TK. It is not the access code.'].map(function (t) { return '<li>' + I('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul></section>' +
+      '<section class="sv-block"><h2>Only have a reference?</h2><p>Put it in a support request and we continue from there.</p>' + '<div class="sv-grid"><a class="sv" href="' + ask('support', 'order') + '">Existing order<span aria-hidden="true">→</span></a><a class="sv" href="' + ask('support', 'project') + '">Existing project<span aria-hidden="true">→</span></a></div></section></div>';
+  }
+  function faq() {
+    var now = SALES ? 'Yes. Pick a product and pay through Tebex. Each product page says how you get the files.' : EMPTY ? 'Not yet. No products are listed. The free tools and guides are open.' : DEMO ? 'Not yet. This is a preview with sample products.' : 'Not yet. You can read about each product, but sales are not open.';
+    var list = [
+      ['Can I buy something now?', now],
+      ['How do I get a product after I pay?', G.cfx ? KIND.locked.name + ': ' + KIND.locked.get + ' ' + KIND.open.name + ': ' + KIND.open.get : 'Tebex takes the payment and emails you a private download link.'],
+      ['Do I have to send a request to buy a product?', 'No. Products are bought in the shop. The forms are only for support, bug reports and custom work.'],
+      ['Where can I ask about an existing order?', 'Read the <a href="https://support.kwelq.com/orders" target="_blank" rel="noopener">order support guide</a>, or send an <a href="' + ask('support', 'order') + '">order support request</a>. Keep payment and account details private.'],
+      ['How do I follow my request?', 'Open <a href="#track">Track a request</a> and use your private access code.'],
+      ['Do the free tools change my server?', 'No. They run in your browser, and what you type stays in the tab.'],
+      ['Is this an official ' + G.name + ' site?', 'No. ' + G.legal + ' The name shows which game the products are for. The game pictures are original concept art.']
+    ];
+    return top('ask', 'FAQ', 'Short answers about the shop, orders and the free tools.') + '<div class="container sv-page"><section class="sv-block qa">' + list.map(function (q) { return '<details><summary>' + esc(q[0]) + I('down') + '</summary><p>' + q[1] + '</p></details>'; }).join('') + '</section>' +
+      '<section class="sv-block"><h2>Still stuck?</h2><p>Tell us what you need, or write to support@kwelq.com.</p><div class="page-acts"><a class="btn btn-primary" href="#support">Get support</a></div></section></div>';
+  }
+
+  // ---------- Free tools ----------
+  var KIT = {
+    'load-order': [G.part.charAt(0).toUpperCase() + G.part.slice(1) + ' load planner', 'List your ' + G.part + 's and what each one needs. Get a safe start order, and see what is missing.'],
+    'launch-checklist': ['Server launch checklist', 'Check backups, access, testing and recovery before you go live. Export it as a text file.']
+  };
+  function tools() {
+    return top('sliders', 'Free tools', 'Plan a change before you make it. No sign-in, download or server connection.') + '<div class="container sv-page"><section class="sv-block"><div class="job-grid">' +
+      Object.keys(KIT).map(function (k) { return job(['#tool-' + k, 'Free', KIT[k][0], KIT[k][1], 'Open']); }).join('') + '</div></section></div>';
+  }
+  function tool(r) {
+    var plan = r.key === 'load-order';
+    return top(plan ? 'sliders' : 'check', KIT[r.key][0], KIT[r.key][1], '', [['Free tools', '#tools']]) + '<div class="container sv-page"><div class="kit" id="kit" data-kit="' + r.key + '"><div class="rq">' +
+      (plan ? '<label class="field"><span>One ' + G.part + ' per line</span><textarea class="input" id="kitIn" rows="9" maxlength="12000" spellcheck="false" autocomplete="off">' + G.example.join('\n') + '</textarea><small>Put a colon after the name, then what it needs. Separate those with commas.</small></label>' :
+        '<fieldset class="kit-list"><legend>Before the launch</legend>' + TOOLS.checks.map(function (c) { return '<label><input type="checkbox"><span>' + c + '</span></label>'; }).join('') + '</fieldset><progress aria-label="Checks complete" max="' + TOOLS.checks.length + '" value="0"></progress>') +
+      '</div><section class="rq" aria-labelledby="kitT"><h2 id="kitT">' + (plan ? 'Start order' : 'Report') + '</h2><pre id="kitOut" role="status"></pre><div class="page-acts"><button type="button" class="btn btn-primary" data-kit-save>Export text</button><button type="button" class="btn btn-ghost" data-kit-reset>Reset</button></div></section></div>' +
+      '<p class="rq-note">What you enter stays in this tab, so export it before you leave. Check the result on your own server. <a href="' + DOCS + 'products" target="_blank" rel="noopener">Instructions ↗</a> · <a href="' + ask('support', 'technical') + '">Get help</a></p></div>';
+  }
+  function kit() {
+    var box = $('kit'), text = $('kitIn'), ok = true, out;
+    if (!box) return;
+    if (text) {
+      try { out = TOOLS.order(text.value, G.part).map(function (n, i) { return i + 1 + '. ' + n; }).join('\n'); } catch (e) { out = e.message; ok = false; }
+    } else {
+      var all = [].slice.call(box.querySelectorAll('input')), n = all.filter(function (x) { return x.checked; }).length;
+      box.querySelector('progress').value = n;
+      out = n + ' of ' + all.length + ' checks complete\n' + all.map(function (x) { return (x.checked ? '[x] ' : '[ ] ') + x.parentNode.textContent; }).join('\n');
+    }
+    $('kitOut').textContent = out; $('kitOut').classList.toggle('bad', !ok);
+    box.querySelector('[data-kit-save]').disabled = !ok;
+  }
+  function kitSave() {
+    var a = document.createElement('a');
+    a.download = 'kwelq-' + $('kit').dataset.kit + '.txt';
+    a.href = URL.createObjectURL(new Blob([$('kitOut').textContent + '\n'], { type: 'text/plain' })); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   }
 
   // ---------- Buying ----------
@@ -365,11 +440,11 @@
   // so this site must never hold a download address for a paid product.
   function li(s) { return '<li><b>' + s[0] + '</b><p>' + s[1] + '</p></li>'; }
   function steps(kinds) {
-    return [['Sign in with Cfx.re', 'Tebex uses it to know which account the order belongs to.'], ['Pay on Tebex', 'Tebex shows the final price and takes the payment.']]
-      .concat(kinds.map(function (k) { return [kinds.length > 1 ? 'Get your files: ' + k.name.toLowerCase() : 'Get your files', k.get]; }));
+    return (G.cfx ? [['Sign in with Cfx.re', 'Tebex uses it to know which account the order belongs to.']] : []).concat([['Pay on Tebex', 'Tebex shows the final price and takes the payment.']],
+      kinds.map(function (k) { return [kinds.length > 1 ? 'Get your files: ' + k.name.toLowerCase() : 'Get your files', k.get]; }));
   }
   function buying() {
-    return '<div class="kinds reveal">' + ['locked', 'open'].map(function (k) {
+    return '<div class="kinds reveal">' + (G.cfx ? ['locked', 'open'] : ['open']).map(function (k) {
       return '<div><h3>' + I(k === 'open' ? 'code' : 'lock') + KIND[k].name + '</h3><p>' + KIND[k].short + '</p><ol class="how">' + steps([KIND[k]]).map(li).join('') + '</ol><button type="button" class="btn btn-ghost" data-kind="' + k + '">Browse ' + KIND[k].name.toLowerCase() + '</button></div>';
     }).join('') + '</div>';
   }
@@ -381,7 +456,7 @@
     return hero + '<div class="container ck"><div><h2>Your order</h2><div class="ck-list">' + items.map(function (p) {
       return '<div class="ck-line"><img src="' + art(p) + '" alt=""><div><a href="#p-' + p.id + '">' + esc(p.title) + '</a><p>' + kind(p).name + '. ' + kind(p).get + '</p></div><div><b>' + money(p) + '</b><br><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
     }).join('') + '</div><h2>What happens next</h2><ol class="how">' + steps(kinds).map(li).join('') + '</ol></div>' +
-      '<aside class="ck-side" aria-label="Order total"><h2>Total</h2><div class="ck-sum"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div><button type="button" class="btn btn-primary btn-lg btn-block" data-pay' + (SALES && state === 'ready' ? '' : ' disabled') + '>Pay with Tebex</button><p id="payNote" role="status">' + (SALES ? 'You sign in with Cfx.re on the next page.' : 'Payment is closed until the shop has real products.') + '</p></aside></div>';
+      '<aside class="ck-side" aria-label="Order total"><h2>Total</h2><div class="ck-sum"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div><button type="button" class="btn btn-primary btn-lg btn-block" data-pay' + (SALES && state === 'ready' ? '' : ' disabled') + '>Pay with Tebex</button><p id="payNote" role="status">' + (SALES ? G.cfx ? 'You sign in with Cfx.re on the next page.' : 'You pay on the next page.' : 'Payment is closed until the shop has real products.') + '</p></aside></div>';
   }
 
   var onSale = function () { return cart.get().map(item).filter(function (p) { return !p.free && p.price !== null; }).map(function (p) { return p.tebex; }); };
@@ -415,11 +490,11 @@
     var service = r.intent === 'service', bug = r.key === 'bug', list = service ? D.services : D.support;
     var field = function (name, inner, hint) { return '<label class="field"><span>' + name + '</span>' + inner + (hint ? '<small>' + hint + '</small>' : '') + '</label>'; };
     var pickOne = function (n, a, v) { return '<select class="input" name="' + n + '">' + opt(a.map(function (x) { return [x, x]; }), v) + '</select>'; };
-    return top(service ? 'tool' : bug ? 'bug' : 'help', service ? 'Custom work request' : bug ? 'Report a bug' : 'Support request', bug ? 'Tell us which resource it is and what went wrong.' : service ? D.form.intro : 'Tell us what you need help with. Include your order or request reference if you have one.') +
+    return top(service ? 'tool' : bug ? 'bug' : 'help', service ? 'Custom work request' : bug ? 'Report a bug' : 'Support request', bug ? 'Tell us what it is and what went wrong.' : service ? D.form.intro : 'Tell us what you need help with. Include your order or request reference if you have one.') +
       '<div class="container rq-page"><form id="rq" class="rq" novalidate>' +
         field(service ? 'Service' : 'Topic', '<select class="input" name="key">' + opt(Object.keys(list).map(function (k) { return [k, esc(label(r.intent, k))]; }), r.key) + '</select>') +
         field('Email address', '<input class="input" name="email" type="email" required maxlength="254" autocomplete="email">', 'We reply to this address.') +
-        (service ? '' : field('Product (optional)', '<select class="input" name="about"><option value="">Choose a product</option>' + opt(P.map(function (p) { return [p.id, esc(p.title)]; }), '') + '</select>')) +
+        (service || EMPTY ? '' : field('Product (optional)', '<select class="input" name="about"><option value="">Choose a product</option>' + opt(P.map(function (p) { return [p.id, esc(p.title)]; }), '') + '</select>')) +
         '<div class="rq-two">' + field('Framework or edition', pickOne('framework', D.form.frameworks, 'Not sure')) + field(D.form.question + ' (optional)', '<input class="input" name="version" maxlength="80">') + '</div>' +
         (service ? '<div class="rq-two">' + field('Server stage', pickOne('stage', ['Not sure', 'New', 'Existing'], 'Not sure')) + field('Timeline (optional)', '<input class="input" name="timeline" maxlength="80">') + '</div>' : '') +
         field(bug ? 'What happened' : 'Details', '<textarea class="input" name="notes" rows="7" required minlength="10" maxlength="3000"></textarea>', (bug ? 'Say what you did, what you expected and any console error. ' : '') + 'Leave out passwords, payment details and private links.') +
@@ -427,7 +502,7 @@
         '<p class="rq-err" id="rqErr" role="alert"></p><button type="submit" class="btn btn-primary btn-lg">Review request</button></form>' +
       '<section class="rq rq-sheet" id="sheet" hidden aria-labelledby="sheetT"><h2 id="sheetT" tabindex="-1">Check your request</h2><pre id="sheetText"></pre><div id="sheetLive"></div><div id="sheetManual"><p class="rq-note"><b>Nothing has been sent.</b> This page can’t submit a request right now. Copy your text, then paste it into the current form.</p>' +
         '<div class="page-acts"><button type="button" class="btn btn-primary" data-copy>Copy details</button><a class="btn btn-ghost" id="sheetGo" target="_blank" rel="noopener">Open the current form</a><button type="button" class="btn btn-ghost" data-edit>Edit</button></div></div></section>' +
-      '<aside class="rq-side"><h2>What happens next</h2><ol class="how"><li><b>You get a reference</b><p>Keep it. It opens your request later.</p></li><li><b>We review it</b><p>' + (service ? 'We confirm availability and scope after review.' : 'We reply by email with the next step.') + '</p></li><li><b>' + (service ? 'You decide' : 'We follow up') + '</b><p>' + (service ? 'No purchase is made here. Paid work needs your agreement first.' : 'We may ask for more detail. You can add to your request at any time.') + '</p></li></ol><a class="sv" href="' + CASE + '" target="_blank" rel="noopener">Track a request<span aria-hidden="true">↗</span></a></aside></div>';
+      '<aside class="rq-side"><h2>What happens next</h2><ol class="how"><li><b>You get a reference</b><p>Keep it. It opens your request later.</p></li><li><b>We review it</b><p>' + (service ? 'We confirm availability and scope after review.' : 'We reply by email with the next step.') + '</p></li><li><b>' + (service ? 'You decide' : 'We follow up') + '</b><p>' + (service ? 'No purchase is made here. Paid work needs your agreement first.' : 'We may ask for more detail. You can add to your request at any time.') + '</p></li></ol><a class="sv" href="#track">Track a request<span aria-hidden="true">→</span></a></aside></div>';
   }
   function keep() {
     var f = $('rq').elements;
@@ -559,7 +634,7 @@
   }
   function search(on) {
     var o = $('searchOverlay');
-    if (on === !o.hidden) return;
+    if (on === !o.hidden || EMPTY) return;
     o.hidden = !on; o.classList.toggle('open', on);
     if (on) { $('searchInput').value = F.q; $('searchInput').focus(); } else $('searchBtn').focus();
   }
@@ -573,9 +648,10 @@
   }
   function render(keep) {
     var r = route(), v = $('view');
-    put(v, { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list, done: done, missing: missing }[r.view](r));
+    put(v, { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list, done: done, track: track, faq: faq, tools: tools, tool: tool, missing: missing }[r.view](r));
     document.title = (r.view === 'home' ? '' : v.querySelector('h1').textContent + ' · ') + 'Kwelq ' + G.name + (PATHS ? '' : ' shop preview');
     if (r.view === 'request') fillForm();
+    if (r.view === 'tool') kit();
     if (r.view === 'list') {
       fill();
       if (r.cat) $('catHero').style.setProperty('--art', 'url("' + new URL(art({ cat: r.cat.slug, sub: r.sub }), document.baseURI).href + '")');
@@ -604,6 +680,8 @@
     if (t('[data-review]')) return review();
     if (t('[data-edit]')) { sheet(false); $('rq').elements.email.focus(); return; }
     if (t('[data-copy]')) return copy();
+    if (t('[data-kit-save]')) return kitSave();
+    if (t('[data-kit-reset]')) return render(true);
     if ((b = t('[data-tab]'))) { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); put($('tabGrid'), tabItems(b.dataset.tab)); $('tabMore').href = PATHS ? ROUTES.path(TABS[b.dataset.tab][2].slice(1)) : TABS[b.dataset.tab][2]; return; }
     if (t('#searchBtn')) return search(true);
     if (t('#searchClose') || e.target.id === 'searchOverlay') return search(false);
@@ -621,7 +699,7 @@
     }
   });
   document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'rq') return review(); if (e.target.id !== 'searchForm') return; F.q = $('searchInput').value; search(false); if (here() === 'all') render(); else go('all'); });
-  $('view').addEventListener('input', function (e) { var k = { fq: 'q', ffw: 'fw', fkind: 'kind', fsort: 'sort' }[e.target.id]; if (k) { F[k] = e.target.value; fill(); } if (e.target.form && e.target.form.id === 'rq') keep(); });
+  $('view').addEventListener('input', function (e) { var k = { fq: 'q', ffw: 'fw', fkind: 'kind', fsort: 'sort' }[e.target.id]; if (k) { F[k] = e.target.value; fill(); } if (e.target.form && e.target.form.id === 'rq') keep(); if (e.target.closest('#kit')) kit(); });
   document.addEventListener('keydown', function (e) {
     var tab = e.target.closest && e.target.closest('[data-ptab]'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (tab && step) { var all = [].slice.call(tab.parentNode.children), next = all[(all.indexOf(tab) + step + all.length) % all.length]; pick(next); next.focus(); return; }

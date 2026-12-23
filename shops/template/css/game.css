@@ -1,0 +1,29 @@
+/* Theme for the game sites that share this template. The build writes each game's colours and heading face above:
+   --g1 button, --g2 light accent, --g3 pale accent, --face. Loaded last, so it changes the shared theme through its variables. */
+:root[data-accent="game"] {
+  --accent: var(--g1); --accent-2: var(--g2); --accent-3: var(--g3);
+  --accent-soft: color-mix(in srgb, var(--g2) 13%, transparent); --accent-ring: color-mix(in srgb, var(--g2) 42%, transparent);
+  --shadow-accent: 0 16px 40px color-mix(in srgb, var(--g1) 28%, transparent);
+  --fd-ink-950: color-mix(in srgb, var(--g1) 6%, #060708); --fd-ink-900: color-mix(in srgb, var(--g1) 8%, #090a0c);
+  --fd-ink-850: color-mix(in srgb, var(--g1) 10%, #0d0f11); --fd-ink-800: color-mix(in srgb, var(--g1) 11%, #121417);
+  --fd-ink-750: color-mix(in srgb, var(--g1) 12%, #171a1d); --fd-ink-700: color-mix(in srgb, var(--g1) 14%, #1e2125); --fd-ink-600: color-mix(in srgb, var(--g1) 16%, #2a2e33);
+  --fd-line: color-mix(in srgb, var(--g3) 10%, transparent); --fd-line-strong: color-mix(in srgb, var(--g3) 18%, transparent); --fd-line-hover: var(--accent-ring);
+  --fd-text: #f4f6f5; --fd-text-2: #b9c0bf; --fd-text-3: #8f9896;
+  --fd-font-display: var(--face), 'Inter', system-ui, sans-serif;
+}
+:root[data-accent="game"][data-theme="light"] {
+  --bg: color-mix(in srgb, var(--g1) 6%, #fafbfb); --bg-2: #fff; --surface: #fff; --surface-2: color-mix(in srgb, var(--g1) 9%, #f7f9f9); --card: #fff; --card-hover: #fff;
+  --border: color-mix(in srgb, var(--g1) 18%, transparent); --border-strong: color-mix(in srgb, var(--g1) 32%, transparent);
+  --text: #17201f; --text-2: #48534f; --muted: #5f6b67; --accent-2: color-mix(in srgb, var(--g1) 88%, #000); --accent-3: var(--g1);
+}
+.topbar { background: linear-gradient(90deg, var(--fd-ink-900), color-mix(in srgb, var(--g1) 34%, #0c0d10) 50%, var(--fd-ink-900)); }
+.topbar-label { color: var(--g3); }
+.hx-glow { background: radial-gradient(650px 560px at 77% 30%, color-mix(in srgb, var(--g1) 30%, transparent), transparent 68%); }
+.page-hero { background: radial-gradient(circle at 78% 42%, color-mix(in srgb, var(--g1) 24%, transparent), transparent 45%), linear-gradient(115deg, color-mix(in srgb, var(--g1) 16%, #15181b), #0c0d10); }
+:root[data-theme="light"] .page-hero { background: linear-gradient(115deg, #fff, color-mix(in srgb, var(--g1) 14%, #fff)); }
+:root:not([data-theme="light"]) .product-card { background: linear-gradient(165deg, var(--fd-surface-2), var(--fd-surface-1)); }
+:root[data-theme="light"] .product-card { background: #fff; }
+/* White text and icons sit on the button colour, never on the light accent. */
+.btn-primary, .page-hero .di-lg, .logo-mark, .cta-band, .cat-card .ico { background: linear-gradient(135deg, color-mix(in srgb, var(--g1) 88%, #fff), var(--g1) 55%, color-mix(in srgb, var(--g1) 78%, #000)); }
+:root:not([data-theme="light"]) :is(.hl-accent, .cat-card .go, .mega-all, .eyebrow) { color: var(--g2); }
+:root:not([data-theme="light"]) .hx-title .hl-line:nth-child(2) .hl-accent { -webkit-text-fill-color: color-mix(in srgb, var(--g1) 45%, var(--g2)); }

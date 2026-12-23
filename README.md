@@ -21,7 +21,7 @@ The explicit release requires CF_PAGES equal to 1, CF_PAGES_BRANCH equal to main
 
 Only the four HTTPS origins kwelq.com, store.kwelq.com, docs.kwelq.com and support.kwelq.com map to their respective applications. Only Agency redirects www.kwelq.com. Every path must reach the Worker before assets. Require verified platform fail-closed behavior, Access with MFA for testing across all aliases, and a tested closed rollback. Never use a static fallback, serve a parent directory, add bindings beyond ASSETS or expose administrative and preview hosts.
 
-The public contact is support@kwelq.com. Preserve notices, media licenses and the informational scope. Closed packages and private environments must stay out of search results. The public release uses the allowlist in apps/ui.ts. Only approved canonical pages, including the nine game overviews, may be indexed. Filtered views, secondary game sections, request forms and previews stay out of the sitemap. Confirm the indexable page list before approval.
+The public contact is support@kwelq.com. Preserve notices, media licenses and the informational scope. Closed packages and private environments must stay out of search results. The public release uses the allowlist in apps/ui.ts. Only approved canonical pages, may be indexed. Each game has its own site, built from `shops`. Filtered views, request forms and previews stay out of the sitemap. Confirm the indexable page list before approval.
 
 The public applications handle read-only requests. Game-specific intake links become active only when the current Store feed confirms availability. General request links and case tracking remain available separately. No purchase, identity, delivery or database service is enabled by this source.
 
