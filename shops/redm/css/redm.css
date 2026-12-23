@@ -1,0 +1,29 @@
+/* RedM theme: warm earth surfaces, copper accent and a slab heading face.
+   Loaded last. It changes the shared theme through its own variables. */
+:root[data-accent="canyon"] {
+  --accent: #b9561f; --accent-2: #f0a25c; --accent-3: #ffd39a;
+  --accent-soft: rgba(217, 122, 58, .14); --accent-ring: rgba(226, 139, 76, .42);
+  --shadow-accent: 0 16px 40px rgba(185, 86, 31, .26);
+  --fd-ink-950: #0d0906; --fd-ink-900: #120c08; --fd-ink-850: #17100b; --fd-ink-800: #1d150f;
+  --fd-ink-750: #231a13; --fd-ink-700: #2c2119; --fd-ink-600: #3b2d22;
+  --fd-line: rgba(255, 226, 190, .1); --fd-line-strong: rgba(255, 226, 190, .18); --fd-line-hover: rgba(240, 162, 92, .4);
+  --fd-text: #f8f0e4; --fd-text-2: #cbb9a4; --fd-text-3: #a08d79;
+  --fd-font-display: 'Zilla Slab', Rockwell, Georgia, serif;
+}
+:root[data-accent="canyon"][data-theme="light"] {
+  --bg: #f7f0e5; --bg-2: #fffaf1; --surface: #fffaf1; --surface-2: #efe3d1; --card: #fffaf1; --card-hover: #fff;
+  --border: rgba(74, 42, 16, .13); --border-strong: rgba(74, 42, 16, .24);
+  --text: #2c1c10; --text-2: #67503c; --muted: #7d6551; --accent: #a34917; --accent-2: #98420f; --accent-3: #8c4a1c;
+}
+h1, h2, h3, .hx-title, .page-hero h1, .section-title { letter-spacing: -.015em; }
+.hx-title { font-weight: 700; line-height: 1; font-size: clamp(46px, 5vw, 80px); }
+.topbar { background: linear-gradient(90deg, #160d07, #2b190d 50%, #160d07); }
+.topbar-label { color: #f3c58d; }
+.hx-glow { background: radial-gradient(650px 560px at 77% 30%, rgba(185, 86, 31, .28), transparent 68%); }
+.page-hero { background: radial-gradient(circle at 78% 42%, rgba(185, 86, 31, .22), transparent 45%), linear-gradient(115deg, #221710, #110b07); }
+:root[data-theme="light"] .page-hero { background: linear-gradient(115deg, #fbf3e6, #efdfc8); }
+:root:not([data-theme="light"]) .product-card { background: linear-gradient(165deg, var(--fd-surface-2), var(--fd-surface-1)); }
+:root[data-theme="light"] .product-card { background: #fffaf1; }
+.scene { border-radius: 14px; }
+.cat-card, .product-card, .job, .rq, .fx-card, .sv { border-radius: 12px; }
+:root:not([data-theme="light"]) .pc-add { background: #f8ead6; color: #2c1c10; }

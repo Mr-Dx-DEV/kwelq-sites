@@ -1,0 +1,535 @@
+/* Kwelq game shop. One script runs every game shop; js/data.js holds each shop's content.
+   Markup follows the owner's FiveMDepot theme. */
+(function () {
+  'use strict';
+  var D = window.SHOP, G = D.site, H = D.home, C = D.categories;
+  var P = D.products.map(function (p, i) {
+    return { id: p[0].toLowerCase().replace(/[^a-z0-9]+/g, '-'), title: p[0], cat: p[1], sub: p[2], fw: p[3].split(','), price: p[4], open: !p[4] || p[5] === 'open', order: i };
+  });
+  var SERVICES = G.name + ' Services';
+  // How a buyer receives a product. Both kinds are paid through Tebex.
+  var KIND = {
+    open: { name: 'Open source', short: 'You get the full source files.', get: 'Tebex emails you a private download link after payment.' },
+    locked: { name: 'Protected', short: 'Locked with Cfx.re asset escrow.', get: 'The resource is added to your Cfx.re account. Download it from the Cfx.re Portal.' },
+    free: { name: 'Free', short: 'Open source, at no cost.', get: 'Download it from the product page.' }
+  };
+  var kind = function (p) { return KIND[!p.price ? 'free' : p.open ? 'open' : 'locked']; };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var svg = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var RAW = {
+    server: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/>',
+    code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+    car: '<path d="M5 16H3v-4l2-5h11l3 5h2v4h-2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M9.5 16.5h5M6 12h13"/>',
+    building: '<path d="M4 21V5l8-3v19M12 8l8 3v10M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',
+    shirt: '<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/>',
+    weapon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+    horse: '<path d="M5 21h4c-1.500-3-3-6-3-9a6 6 0 0 1 12 0c0 3-1.500 6-3 9h4c1.500-3 2.500-6 2.500-9a9.500 9.500 0 0 0-19 0c0 3 1 6 2.500 9zM4.200 11h.01M6.500 6.200h.01M12 4.200h.01M17.500 6.200h.01M19.800 11h.01"/>',
+    wheel: '<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="2.200"/><path d="M12 2.500v7.300M12 14.200v7.300M2.500 12h7.300M14.200 12h7.300M5.300 5.300l5.100 5.100M13.600 13.600l5.100 5.100M18.700 5.300l-5.100 5.100M10.400 13.600l-5.100 5.100"/>',
+    hat: '<path d="M2 15c3 4.500 17 4.500 20 0-2 .3-3.300-.4-4-1.500C17.200 8 16 5 14 5c-1 0-1 1-2 1s-1-1-2-1c-2 0-3.200 3-4 8.500C5.300 14.600 4 15.300 2 15z"/><path d="M6 13.500c3.500 1.800 8.500 1.800 12 0"/>',
+    chain: '<path d="M5 3c0 7 3 11 7 11s7-4 7-11"/><path d="m12 14 3 3.500-3 4-3-4z"/>',
+    ems: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+    box: '<path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3 13h4M17 13h4M4 7l3.500 3M20 7l-3.500 3M4 20l3.500-3M20 20l-3.500-3"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.500v2.500"/>',
+    tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.300-6.300a4 4 0 0 0 5.400-5.400l-2.600 2.600-2.400-.6-.6-2.400z"/>',
+    doc: '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
+    help: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    track: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>',
+    cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.700 12.400a2 2 0 0 0 2 1.600h8.600a2 2 0 0 0 2-1.500L22 7H6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    down: '<path d="m6 9 6 6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
+    star: '<path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.800L12 17.800 5.800 21l1.200-6.800-5-4.900 6.900-1z"/>',
+    sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
+  };
+  var I = function (k) { return svg(RAW[k]); };
+  var caret = I('down').replace('<svg', '<svg class="caret"');
+  var money = function (n) { return n ? '$' + n : 'Free'; };
+  var cat = function (slug) { return C.find(function (c) { return c.slug === slug; }); };
+  var count = function (c, s) { return P.filter(function (p) { return p.cat === c && (!s || p.sub === s); }).length; };
+  var BUG = '#request-support-bug', CASE = 'https://requests.kwelq.com/case', DOCS = 'https://docs.kwelq.com/';
+
+  // Drawn artwork where there is no cleared photo.
+  function drawn(k) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460"><defs><radialGradient id="g" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="' + G.ink[0] + '"/><stop offset=".55" stop-color="' + G.ink[1] + '"/><stop offset="1" stop-color="' + G.ink[2] + '"/></radialGradient></defs><rect width="640" height="460" fill="url(#g)"/><g transform="translate(212 122) scale(9)" fill="none" stroke="' + G.ink[3] + '" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + RAW[k] + '</g></svg>');
+  }
+  var catArt = function (c) { return c.photo || drawn(c.icon); };
+  var section = function (p) { return cat(p.cat).subs.find(function (x) { return x[0] === p.sub; }); };
+  // A section can bring its own photo or icon: [slug, label, icon, photo].
+  function art(p) {
+    var s = section(p);
+    return s && s[3] ? s[3] : s && s[2] ? drawn(s[2]) : catArt(cat(p.cat));
+  }
+
+  // ---------- State ----------
+  var F = { q: '', fw: '', kind: '', sort: 'featured' };
+  var CART = 'kwelq-' + G.id + '-preview-cart', THEME = 'kwelq-' + G.id + '-theme';
+  var mem = [];
+  function item(id) { return P.find(function (p) { return p.id === id; }); }
+  var cart = {
+    get: function () { try { var a = JSON.parse(localStorage.getItem(CART) || '[]'); return Array.isArray(a) ? a.filter(item) : []; } catch (e) { return mem; } },
+    set: function (a) { mem = a; try { localStorage.setItem(CART, JSON.stringify(a)); } catch (e) {} badge(); }
+  };
+  function badge() {
+    var n = cart.get().length;
+    document.querySelectorAll('[data-count-badge]').forEach(function (b) { b.textContent = n; b.style.display = n ? 'flex' : 'none'; });
+  }
+  // The theme is dark by default, whatever the viewer around the page uses.
+  var root = document.documentElement, theme = 'dark';
+  try { if (localStorage.getItem(THEME) === 'light') theme = 'light'; } catch (e) {}
+  var hold = function () { if (root.getAttribute('data-theme') !== theme) root.setAttribute('data-theme', theme); };
+  hold(); new MutationObserver(hold).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Support topics and custom work are the only requests. Products are bought, never requested.
+  function label(intent, key) {
+    var list = { service: D.services, support: D.support }[intent];
+    var v = Object.prototype.hasOwnProperty.call(list, key) ? list[key] : '';
+    return Array.isArray(v) ? v[0] : v;
+  }
+  function route() {
+    var h = location.hash.slice(1);
+    if (h === 'support' || h === 'guidelines' || h === 'custom' || h === 'checkout') return { view: h };
+    if (h === 'all') return { view: 'list' };
+    if (h.indexOf('p-') === 0) return { view: 'product', p: item(h.slice(2)) };
+    var q = /^request-(service|support)-([a-z]+)$/.exec(h);
+    if (q && label(q[1], q[2])) return { view: 'request', intent: q[1], key: q[2] };
+    if (h.indexOf('c-') === 0) {
+      var c = C.find(function (x) { return h === 'c-' + x.slug || h.indexOf('c-' + x.slug + '-') === 0; });
+      if (c) {
+        var s = h.slice(3 + c.slug.length);
+        return { view: 'list', cat: c, sub: c.subs.some(function (x) { return x[0] === s; }) ? s : '' };
+      }
+    }
+    return { view: 'home' };
+  }
+
+  // ---------- Sidebar and drawer ----------
+  var opened = {};
+  function row(href, icon, label, on, extra) {
+    return '<div class="tree-row' + (on ? ' on' : '') + '"><a href="' + href + '"' + (on ? ' aria-current="page"' : '') + (/^https/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + I(icon) + esc(label) + (extra || '') + '</a>';
+  }
+  function tree(r, where) {
+    return '<nav class="tree" aria-label="Categories"><h2>Shop</h2>' +
+      row('#home', 'building', 'Home', r.view === 'home') + '</div>' +
+      row('#all', 'grid', 'All products', r.view === 'list' && !r.cat, '<small>' + P.length + '</small>') + '</div>' +
+      '<h2>Categories</h2>' +
+      C.map(function (c) {
+        var on = r.cat === c || Boolean(r.p && r.p.cat === c.slug), open = c.slug in opened ? opened[c.slug] : on || G.open.indexOf(c.slug) >= 0, id = where + '-' + c.slug;
+        return row('#c-' + c.slug, c.icon, c.name, on && !r.sub && !r.p, c.subs.length ? '' : '<small>' + count(c.slug) + '</small>') +
+          (c.subs.length ? '<button type="button" data-tree="' + c.slug + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + esc(c.name) + ' sections">' + I('down') + '</button>' : '') + '</div>' +
+          (c.subs.length ? '<div class="tree-subs" id="' + id + '"' + (open ? '' : ' hidden') + '>' + c.subs.map(function (s) {
+            return '<a href="#c-' + c.slug + '-' + s[0] + '"' + (on && (r.p ? r.p.sub : r.sub) === s[0] ? ' aria-current="page"' : '') + '>' + esc(s[1]) + '<small>' + count(c.slug, s[0]) + '</small></a>';
+          }).join('') + '</div>' : '');
+      }).join('') +
+      '<h2>' + SERVICES + '</h2>' +
+      row('#support', 'help', 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + '</div>' + row(BUG, 'bug', 'Report a bug', r.key === 'bug') + '</div>' +
+      row('#guidelines', 'doc', 'Guidelines', r.view === 'guidelines') + '</div>' + row('#custom', 'tool', 'Custom work', r.view === 'custom' || r.intent === 'service') + '</div>' +
+      row(CASE, 'track', 'Track a request') + '</div></nav>';
+  }
+
+  // ---------- Header and footer ----------
+  var logo = '<span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M0 2h10v36H0zM13 2h9v12l9-12h9L27 20l13 18H29L13 17zM13 22l12 16H13z"/></svg></span><span class="logo-text">Kwelq ' + G.name + '</span>';
+  var MEGA = [
+    ['#support', 'help', 'Support', 'Help with an order or an install', 'Get support'],
+    [BUG, 'bug', 'Report a bug', 'Tell us what broke in a resource', 'Report a bug'],
+    ['#guidelines', 'doc', 'Guidelines', 'Installing, configuring and updating', 'View guidelines'],
+    ['#custom', 'tool', 'Custom work', 'Hire a developer for a one-off job', 'View options']
+  ];
+  var ext = function (h) { return /^https/.test(h) ? ' target="_blank" rel="noopener"' : ''; };
+  function header() {
+    $('site-promo').innerHTML = '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">Preview · Sample products · No checkout</span><a href="#all">Explore →</a></div>';
+    var links = [['#home', 'Home']].concat(G.nav.map(function (n) { return ['#c-' + n[0], n[1]]; }));
+    $('site-header').innerHTML = '<header class="header"><div class="container header-inner"><a class="logo" href="#home" aria-label="Kwelq ' + G.name + ' home">' + logo + '</a>' +
+      '<nav class="nav" aria-label="Main">' + links.map(function (l, i) { return '<div class="nav-item' + (i ? ' nav-cat' : '') + '"><a class="nav-link" href="' + l[0] + '">' + esc(l[1]) + '</a></div>'; }).join('') +
+      '<div class="nav-item"><a class="nav-link" href="#all">All products</a></div>' +
+      '<div class="nav-item nav-mega-item"><a class="nav-link" href="#support">' + SERVICES + caret + '</a><div class="nav-drop nav-mega">' + MEGA.map(function (m) {
+        return '<div class="mega-col"><a class="mega-head" href="' + m[0] + '"' + ext(m[0]) + '><span class="di">' + I(m[1]) + '</span><span><b>' + m[2] + '</b><small>' + m[3] + '</small></span></a><a class="mega-all" href="' + m[0] + '"' + ext(m[0]) + '>' + m[4] + ' →</a></div>';
+      }).join('') + '</div></div></nav>' +
+      '<div class="header-actions"><button class="icon-btn" id="searchBtn" type="button" aria-label="Search">' + I('search') + '</button>' +
+      '<button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>' +
+      '<button class="icon-btn cart-btn" type="button" data-open-cart aria-label="Cart">' + I('cart') + '<span class="cart-label">Cart</span><span class="badge-count" data-count-badge></span></button>' +
+      '<button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">' + I('menu') + '</button></div></div></header>' +
+      '<div class="drawer-backdrop" id="backdrop"></div><aside class="drawer" id="drawer" inert aria-label="Menu"><div class="drawer-head"><a class="logo" href="#home">' + logo + '</a><button class="icon-btn" id="drawerClose" type="button" aria-label="Close menu">' + I('close') + '</button></div><div id="drawerTree"></div></aside>' +
+      '<div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Search the shop" hidden><div class="search-panel"><form class="search-form" id="searchForm" role="search">' + I('search') + '<input id="searchInput" maxlength="100" placeholder="' + G.search + '" autocomplete="off" aria-label="Search"><button type="button" class="search-esc" id="searchClose">Esc</button></form>' +
+      '<div class="search-cats"><span>Browse categories</span><div>' + C.map(function (c) { return '<a class="search-chip" href="#c-' + c.slug + '"><span class="di">' + I(c.icon) + '</span>' + esc(c.name) + '</a>'; }).join('') + '</div></div></div></div>';
+    var li = function (h, t) { return '<li><a href="' + h + '"' + ext(h) + '>' + esc(t) + '</a></li>'; };
+    $('site-footer').innerHTML = '<footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="#home">' + logo + '</a><p>' + G.footer + '</p></div>' +
+      '<div><h2>Products</h2><ul>' + C.slice(0, 4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + '</ul></div>' +
+      '<div><h2>More</h2><ul>' + C.slice(4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + li('#all', 'All products') + '</ul></div>' +
+      '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + '</ul></div>' +
+      '<div><h2>Kwelq</h2><ul>' + li('https://store.kwelq.com/', 'All games') + li('https://kwelq.com/', 'kwelq.com') + '</ul></div></div>' +
+      '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' +
+      '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>Not affiliated with Rockstar Games or Cfx.re.</span></div></div></footer>';
+  }
+
+  // ---------- Cards ----------
+  function card(p) {
+    var c = cat(p.cat), s = section(p), to = 'href="#p-' + p.id + '"';
+    return '<article class="product-card"><div class="pc-media"><a ' + to + ' tabindex="-1" aria-hidden="true"><img src="' + art(p) + '" alt="" loading="lazy"></a><span class="pc-badge">Sample</span></div><div class="pc-body">' +
+      '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + f + '</span>'; }).join('') + (p.price ? '<span class="chip kind">' + kind(p).name + '</span>' : '') + '</div>' +
+      '<a class="pc-title" ' + to + '>' + esc(p.title) + '</a><div class="pc-rating"><span>' + esc(c.name + (s ? ' / ' + s[1] : '')) + '</span></div>' +
+      '<div class="pc-foot"><div class="price' + (p.price ? '' : ' free') + '">' + money(p.price) + '</div>' +
+      (p.price ? '<button type="button" class="pc-add" data-add="' + p.id + '" aria-label="Add ' + esc(p.title) + ' to cart">' + I('plus') + '<span>Add to cart</span></button>' : '<a class="pc-claim" ' + to + '>Details</a>') + '</div></div></article>';
+  }
+
+  // ---------- Home ----------
+  var TABS = { featured: ['Featured', H.featured, '#all'] };
+  H.tabs.forEach(function (k) { TABS[k] = [k === 'free' ? 'Free' : cat(k).name, null, '#c-' + k]; });
+  var tabItems = function (k) { return (TABS[k][1] ? TABS[k][1].map(item).filter(Boolean) : P.filter(function (p) { return p.cat === k; })).slice(0, 8).map(card).join(''); };
+  function head(t, s, e) { return '<div class="section-head center reveal"><div><span class="eyebrow">' + e + '</span><h2 class="section-title">' + t + '</h2><p class="section-sub">' + s + '</p></div></div>'; }
+  function home() {
+    var strip = C.map(function (c) { return '<a class="mq-item" href="#c-' + c.slug + '"><img src="' + catArt(c) + '" alt=""><span class="mq-label"><span class="di">' + I(c.icon) + '</span><span><b>' + esc(c.name) + '</b><small>Browse category</small></span></span></a>'; }).join('');
+    var hl = function (l) { return '<span class="hl-line">' + (l[0] ? '<span class="hl-accent">' + l[0] + '</span>' : '') + esc(l[1]) + '</span>'; };
+    var visual = H.terminal ? '<div class="hx-term-wrap"><div class="hx-term" role="img" aria-label="Animated terminal creating a script"><div class="hx-term-bar"><span class="r"></span><span class="y"></span><span class="g"></span><em>&gt;_ kwelq@terminal</em></div><div class="hx-term-body" id="term"></div></div></div>' :
+      '<div class="scene"><img src="' + H.scene.image + '" srcset="' + H.scene.small + ' 896w, ' + H.scene.image + ' 1168w" sizes="(max-width: 1020px) 92vw, 46vw" alt="A rider on horseback above a river town at sunset"></div>';
+    return '<section class="hx"><div class="hx-glow" aria-hidden="true"></div><div class="hx-grid" aria-hidden="true"></div><svg class="hx-curve" viewBox="0 0 900 120" aria-hidden="true"><path d="M10 40 C 300 0, 600 10, 880 90" fill="none" stroke="var(--accent)" stroke-opacity=".5" stroke-width="2"/><path d="M866 76 l16 15 -20 4" fill="none" stroke="var(--accent)" stroke-opacity=".7" stroke-width="2"/></svg>' +
+      '<div class="container hx-inner"><div class="hx-copy"><span class="hx-live"><i></i>Catalogue preview</span><h1 class="hx-title">' + H.title.map(hl).join('') + '</h1>' +
+      '<svg class="hx-swoosh" viewBox="0 0 400 14" aria-hidden="true"><path d="M2 10 C 120 2, 260 2, 398 7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>' +
+      '<p class="hx-sub">' + H.sub + '</p><p class="hx-checks">' + H.checks.map(function (c, i) { return '<span class="c' + i + '">✓ ' + c + '</span>'; }).join('<span class="dot">·</span>') + '</p>' +
+      '<div class="hx-cta"><a class="btn btn-primary btn-lg hx-main" href="#all">Browse the store <span aria-hidden="true">→</span></a><a class="btn btn-ghost btn-lg" href="#c-server-packs">View Server Packs</a></div></div>' +
+      visual + '</div></section>' +
+      '<section class="trust"><div class="container"><div class="trust-grid reveal">' + H.trust.map(function (t) { return '<div class="trust-item ' + t[0] + '"><i class="trust-ico">' + I(t[1]) + '</i><b>' + t[2] + '</b><span>' + t[3] + '</span></div>'; }).join('') + '</div><div class="fw-strip reveal"><span>Works with</span>' + H.works.map(function (f) { return '<b>' + f + '</b>'; }).join('') + '</div></div></section>' +
+      '<section class="marquee" aria-label="Categories"><div class="mq-track"><div class="mq-row">' + strip + '</div><div class="mq-row" aria-hidden="true">' + strip.replace(/<a /g, '<a tabindex="-1" ') + '</div></div></section>' +
+      '<section class="section"><div class="container">' + head('Shop by Category', 'Everything you need to build your server', 'Categories') + '<div class="cat-grid">' + C.map(function (c) {
+        return '<a class="cat-card reveal" href="#c-' + c.slug + '"><span class="cat-media"><img src="' + catArt(c) + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I(c.icon) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.text) + '</p>' + (c.subs.length ? '<span class="pc-fw">' + c.subs.slice(0, 3).map(function (s) { return '<span class="chip">' + esc(s[1]) + '</span>'; }).join('') + '</span>' : '') + '<span class="meta"><span>' + count(c.slug) + ' samples</span><span class="go">Browse →</span></span></span></a>';
+      }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + drawn('grid') + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + P.length + ' samples</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>' +
+      '<section class="section section-alt"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Shop</span><h2 class="section-title">Featured Resources</h2></div><div class="ptab-pills" role="group" aria-label="Product lists">' + Object.keys(TABS).map(function (k, i) { return '<button type="button" data-tab="' + k + '" aria-pressed="' + !i + '" class="' + (i ? '' : 'on') + '">' + TABS[k][0] + '</button>'; }).join('') + '</div></div><div class="product-grid" id="tabGrid">' + tabItems('featured') + '</div><div style="text-align:center;margin-top:26px"><a class="btn btn-ghost" id="tabMore" href="#all">View all →</a></div></div></section>' +
+      '<section class="section fx"><div class="container"><div class="section-head center reveal"><div><h2 class="section-title fx-title">' + H.build[0] + '<span class="hl-accent">' + H.build[1] + '</span>' + H.build[2] + '</h2><p class="section-sub">Explore the resources and details that help you plan your next build.</p></div></div><div class="fx-grid">' + H.feats.map(function (f) { return '<div class="fx-card reveal"><span class="fx-ico">' + I(f[0]) + '</span><h3>' + esc(f[1]) + '</h3><p>' + f[2] + '</p></div>'; }).join('') + '</div></div></section>' +
+      '<section class="section"><div class="container"><div class="pack reveal"><div><span class="eyebrow">Server Packs</span><h2>Complete Server Packs</h2><p class="pack-sub">Explore complete builds for your next server</p><a class="btn btn-primary btn-lg" href="#c-server-packs">View Server Packs</a></div><div class="pack-benefits">' + ['Compare included systems', 'Review framework support', 'Explore pack details'].map(function (b) { return '<div class="pack-benefit">' + I('check') + b + '</div>'; }).join('') + '</div></div></div></section>' +
+      '<section class="section section-alt"><div class="container">' + head('How buying works', 'Every payment goes through Tebex', 'Checkout') + buying() + '</div></section>' +
+      '<section class="section"><div class="container"><div class="cta-band reveal"><h2>Something not working?</h2><p>Report a bug in a resource, or get help with an order.</p><div class="page-acts" style="justify-content:center"><a class="btn btn-lg" href="' + BUG + '">Report a bug</a></div></div></div></section>';
+  }
+
+  // ---------- Listing ----------
+  function found(r) {
+    var q = F.q.trim().toLowerCase();
+    var a = P.filter(function (p) {
+      return (!r.cat || p.cat === r.cat.slug) && (!r.sub || p.sub === r.sub) && (!F.fw || p.fw.indexOf(F.fw) >= 0) && (!F.kind || kind(p) === KIND[F.kind]) &&
+        (!q || (p.title + ' ' + cat(p.cat).name + ' ' + p.sub + ' ' + p.fw.join(' ')).toLowerCase().indexOf(q) >= 0);
+    });
+    var by = { low: function (a, b) { return a.price - b.price; }, high: function (a, b) { return b.price - a.price; }, az: function (a, b) { return a.title.localeCompare(b.title); } }[F.sort];
+    return by ? a.sort(by) : a;
+  }
+  var opt = function (list, v) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); };
+  function list(r) {
+    var c = r.cat, s = c && c.subs.find(function (x) { return x[0] === r.sub; });
+    return '<section class="page-hero' + (c ? ' has-art' : '') + '" id="catHero"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span class="sep">/</span>' + (c ? '<a href="#all">Store</a><span class="sep">/</span>' + (s ? '<a href="#c-' + c.slug + '">' + esc(c.name) + '</a><span class="sep">/</span><span>' + esc(s[1]) + '</span>' : '<span>' + esc(c.name) + '</span>') : '<span>Store</span>') + '</nav>' +
+      '<h1><span class="di di-lg">' + I(c ? c.icon : 'grid') + '</span>' + esc(s ? s[1] : c ? c.name : 'All products') + '</h1><p>' + esc(c ? c.text : 'Every sample product in one place.') + '</p>' +
+      (c && c.subs.length ? '<div class="subcats"><a class="subcat' + (r.sub ? '' : ' active') + '" style="padding-left:14px" href="#c-' + c.slug + '">All</a>' + c.subs.map(function (x) { return '<a class="subcat' + (r.sub === x[0] ? ' active' : '') + '" style="padding-left:14px" href="#c-' + c.slug + '-' + x[0] + '">' + esc(x[1]) + '<small>' + count(c.slug, x[0]) + '</small></a>'; }).join('') + '</div>' : '') + '</div></section>' +
+      '<section class="container listing"><div class="frow"><input class="input" id="fq" maxlength="100" value="' + esc(F.q) + '" placeholder="Search here…" aria-label="Search products">' +
+      '<select class="input" id="ffw" aria-label="Framework">' + opt([['', 'All frameworks']].concat(G.frameworks.map(function (f) { return [f, f]; })), F.fw) + '</select>' +
+      '<select class="input" id="fkind" aria-label="Type">' + opt([['', 'All types'], ['locked', 'Protected'], ['open', 'Open source'], ['free', 'Free']], F.kind) + '</select>' +
+      '<select class="input" id="fsort" aria-label="Sort by">' + opt([['featured', 'Featured'], ['low', 'Price: low to high'], ['high', 'Price: high to low'], ['az', 'Name: A to Z']], F.sort) + '</select></div>' +
+      '<div class="toolbar" style="margin-top:10px"><span class="count" id="count" aria-live="polite"></span></div><div class="product-grid" id="grid"></div></section>';
+  }
+  function fill() {
+    var r = route(), a = found(r);
+    if (!$('grid')) return;
+    $('count').textContent = a.length + (a.length === 1 ? ' sample product' : ' sample products');
+    $('grid').innerHTML = a.length ? a.map(card).join('') : '<div class="empty" style="grid-column:1/-1"><b>No products found</b>Try another word or clear the filters.<br><br><button type="button" class="btn btn-ghost" data-clear>Clear filters</button></div>';
+  }
+
+  // ---------- Product page ----------
+  var ask = function (intent, key) { return '#request-' + intent + '-' + key; };
+  var crumbs = function (list) {
+    return '<nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a>' + list.map(function (l) { return '<span class="sep">/</span>' + (l[1] ? '<a href="' + l[1] + '">' + esc(l[0]) + '</a>' : '<span>' + esc(l[0]) + '</span>'); }).join('') + '</nav>';
+  };
+  // A real listing brings its own screenshots. Samples show the category picture and drawn artwork.
+  function shots(p) {
+    var s = section(p), a = [art(p), drawn((s && s[2]) || cat(p.cat).icon)];
+    return a[0] === a[1] ? a.slice(1) : a;
+  }
+  function product(r) {
+    var p = r.p;
+    if (!p) return '<div class="container"><div class="empty" style="margin:60px 0"><h1 style="font-size:24px">Product not found</h1><p>It may have been renamed or removed.</p><a class="btn btn-ghost" href="#all">Browse the store</a></div></div>';
+    var c = cat(p.cat), s = section(p), pics = shots(p), trail = [[c.name, '#c-' + c.slug]];
+    if (s) trail.push([s[1], '#c-' + c.slug + '-' + s[0]]);
+    var near = P.filter(function (x) { return x !== p && x.cat === p.cat; }).sort(function (a, b) { return (b.sub === p.sub) - (a.sub === p.sub) || a.order - b.order; });
+    near = near.concat(P.filter(function (x) { return x.cat !== p.cat && H.featured.indexOf(x.id) >= 0; })).slice(0, 4);
+    var tabs = [
+      ['about', 'Description', '<div class="prose"><p>' + esc(p.title) + ' is a sample product, added to show how a listing looks. It is not for sale.</p><p>A real product has its own description, screenshots and video here.</p></div>'],
+      ['details', 'Details', '<p class="muted" style="margin-bottom:14px">Each real listing in ' + esc(c.name) + ' answers these points:</p><ul class="feature-list">' + D.details[c.slug].map(function (f) { return '<li>' + I('check') + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>'],
+      ['install', 'Installation', '<div class="prose"><p>Setup steps for the product go here. These guides apply to every resource:</p><ul>' + D.guides.slice(0, 3).map(function (g) { return '<li><a href="' + DOCS + g[0] + '" target="_blank" rel="noopener">' + esc(g[1]) + '</a></li>'; }).join('') + '</ul></div>'],
+      ['get', 'How you get it', '<ol class="how">' + (p.price ? steps([kind(p)]) : [['Open the page', 'Free resources need no payment.'], ['Download', 'The files are open source.']]).map(li).join('') + '</ol>'],
+      ['reviews', 'Reviews', '<p class="muted">No reviews yet. Buyers can leave one after sales open.</p>']
+    ];
+    return '<div class="container"><div class="pd"><div><div class="gallery-main g-stage" id="stage"' + (pics.length > 1 ? ' role="group" aria-label="Product pictures"' : '') + '><div class="g-track">' + pics.map(function (x, i) { return '<div class="g-slide' + (i ? '' : ' on') + '"><img src="' + x + '" alt="' + (i ? '' : 'Sample picture for ' + esc(p.title)) + '" draggable="false"></div>'; }).join('') + '</div><span class="pc-badge">Sample</span>' +
+        (pics.length > 1 ? '<button type="button" class="gallery-nav prev" data-shot="-1" aria-label="Previous picture">‹</button><button type="button" class="gallery-nav next" data-shot="1" aria-label="Next picture">›</button><span class="g-count" id="shotNo">1 / ' + pics.length + '</span>' : '') + '</div>' +
+        (pics.length > 1 ? '<div class="gallery-thumbs">' + pics.map(function (x, i) { return '<button type="button" data-shot="' + (i ? '1' : '-1') + '" data-at="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Show picture ' + (i + 1) + '"><img src="' + x + '" alt=""></button>'; }).join('') + '</div>' : '') + '</div>' +
+      '<aside class="buybox" aria-label="Buy">' + '<div>' + crumbs(trail) + '<h1>' + esc(p.title) + '</h1></div>' +
+        '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + f + '</span>'; }).join('') + '</div>' +
+        '<div class="buy-price"><b class="' + (p.price ? '' : 'up') + '">' + money(p.price) + '</b><span class="muted small">Sample price</span></div>' +
+        '<div class="buy-kind">' + I(p.open ? 'code' : 'lock') + '<span><b>' + kind(p).name + '</b>' + kind(p).short + ' ' + kind(p).get + '</span></div>' +
+        '<div class="buy-stack">' + (p.price ? '<button type="button" class="btn btn-primary btn-lg btn-block" data-add="' + p.id + '">Add to cart</button><button type="button" class="btn btn-ghost btn-lg btn-block" data-buy="' + p.id + '">Buy now</button>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Downloads are closed</button>') + '</div>' +
+        '<dl class="facts"><div><dt>Category</dt><dd><a href="#c-' + c.slug + '">' + esc(c.name) + '</a></dd></div><div><dt>Section</dt><dd>' + (s ? '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>' : 'General') + '</dd></div><div><dt>Works with</dt><dd>' + p.fw.join(', ') + '</dd></div><div><dt>Type</dt><dd>' + kind(p).name + '</dd></div></dl>' +
+        '<p class="buy-help">Already own it? <a href="' + BUG + '" data-about="' + p.id + '">Report a bug</a> or <a href="#support">get support</a>.</p></aside></div>' +
+      '<section class="pd-tabs"><div class="ptabs" role="tablist" aria-label="Product information">' + tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab-' + t[0] + '" data-ptab="' + t[0] + '" aria-controls="pane-' + t[0] + '" aria-selected="' + !i + '" tabindex="' + (i ? -1 : 0) + '" class="' + (i ? '' : 'on') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+        tabs.map(function (t, i) { return '<div role="tabpanel" id="pane-' + t[0] + '" aria-labelledby="tab-' + t[0] + '"' + (i ? ' hidden' : '') + '>' + t[2] + '</div>'; }).join('') + '</section>' +
+      '<section class="pd-near"><div class="section-head"><div><h2 class="section-title">Related resources</h2></div></div><div class="product-grid">' + near.map(card).join('') + '</div></section></div>';
+  }
+  function shot(step) {
+    var all = [].slice.call(document.querySelectorAll('#stage .g-slide')), now = all.findIndex(function (x) { return x.classList.contains('on'); });
+    now = (now + step + all.length) % all.length;
+    document.querySelector('#stage .g-track').style.transform = 'translateX(' + -100 * now + '%)';
+    all.forEach(function (x, i) { x.classList.toggle('on', i === now); });
+    document.querySelectorAll('.gallery-thumbs button').forEach(function (x, i) { x.classList.toggle('on', i === now); });
+    $('shotNo').textContent = now + 1 + ' / ' + all.length;
+  }
+  function pick(b) {
+    document.querySelectorAll('[data-ptab]').forEach(function (x) {
+      var on = x === b;
+      x.classList.toggle('on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('pane-' + x.dataset.ptab).hidden = !on;
+    });
+  }
+
+  // ---------- Services, guidelines and support ----------
+  var out = function (h, t) { return '<a class="sv" href="' + h + '" target="_blank" rel="noopener">' + esc(t) + '<span aria-hidden="true">↗</span></a>'; };
+  function top(icon, title, text, acts) {
+    return '<section class="page-hero"><div class="container">' + crumbs(title === 'Support' ? [[SERVICES]] : [[SERVICES, '#support'], [title]]) + '<h1><span class="di di-lg">' + I(icon) + '</span>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + (acts || '') + '</div></section>';
+  }
+  function guideList() { return '<div class="sv-grid">' + D.guides.map(function (g) { return out(DOCS + g[0], g[1]); }).join('') + '</div>'; }
+  function supportList() {
+    return '<div class="sv-grid">' + Object.keys(D.support).map(function (k) { return '<a class="sv" href="' + ask('support', k) + '">' + esc(label('support', k)) + '<span aria-hidden="true">→</span></a>'; }).join('') + out(CASE, 'Track a request') + '</div>';
+  }
+  function custom() {
+    var flow = [['Send a request', 'Choose a service and describe the job in a few lines.'], ['Agree on the scope', 'We review it and confirm the work, price and timing with you.'], ['Work starts', 'Paid work begins only after you agree. Track it with your reference.']];
+    return top('tool', 'Custom work', 'Hire a developer for a one-off job on your server. Ready-made products are in the shop.') +
+      '<div class="container sv-page"><section class="sv-block"><h2>What do you need?</h2><p>Pick the closest match. The form opens with it selected.</p><div class="job-grid">' + Object.keys(D.services).map(function (k) {
+        var s = D.services[k];
+        return '<a class="job" href="' + ask('service', k) + '"><small>' + esc(s[1]) + '</small><h3>' + esc(s[0]) + '</h3><p>' + esc(s[2]) + '</p><span class="go">Send a request →</span></a>';
+      }).join('') + '</div></section><section class="sv-block"><h2>How it works</h2><ol class="how">' + flow.map(li).join('') + '</ol></section></div>';
+  }
+  function guidelines() {
+    return top('doc', 'Guidelines', 'Read these before you install or change a resource.') + '<div class="container sv-page"><section class="sv-block"><h2>Guides</h2><p>They open on the Kwelq docs site.</p>' + guideList() + '</section>' +
+      '<section class="sv-block"><h2>Before you report a problem</h2><ul class="feature-list">' + ['Say what you did, what you expected and what happened.', 'Name the framework and the version if you know them.', 'Leave out passwords, keys, tokens and payment details.', 'Keep files, private links and database exports private.'].map(function (t) { return '<li>' + I('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul></section></div>';
+  }
+  function support() {
+    return top('help', 'Support', 'Get help with an order, a project or a technical problem.') + '<div class="container sv-page"><section class="sv-block"><h2>What is it about?</h2><p>Have your reference ready if you have one. It starts with EN, OR or TK.</p>' + supportList() + '</section>' +
+      '<section class="sv-block"><h2>Try a guide first</h2><p>Many setup problems are covered here.</p>' + guideList() + '</section>' +
+      '<section class="sv-block"><h2>Free resources</h2><p>Open source files you can use at no cost.</p><div class="sv-grid"><a class="sv" href="#c-free">Browse free resources<span aria-hidden="true">→</span></a></div></section></div>';
+  }
+
+  // ---------- Buying ----------
+  // Tebex takes the payment for both kinds. A file or link is only ever sent by Tebex after payment,
+  // so this site must never hold a download address for a paid product.
+  function li(s) { return '<li><b>' + s[0] + '</b><p>' + s[1] + '</p></li>'; }
+  function steps(kinds) {
+    return [['Sign in with Cfx.re', 'Tebex uses it to know which account the order belongs to.'], ['Pay on Tebex', 'Tebex shows the final price and takes the payment.']]
+      .concat(kinds.map(function (k) { return [kinds.length > 1 ? 'Get your files: ' + k.name.toLowerCase() : 'Get your files', k.get]; }));
+  }
+  function buying() {
+    return '<div class="kinds reveal">' + ['locked', 'open'].map(function (k) {
+      return '<div><h3>' + I(k === 'open' ? 'code' : 'lock') + KIND[k].name + '</h3><p>' + KIND[k].short + '</p><ol class="how">' + steps([KIND[k]]).map(li).join('') + '</ol><button type="button" class="btn btn-ghost" data-kind="' + k + '">Browse ' + KIND[k].name.toLowerCase() + '</button></div>';
+    }).join('') + '</div>';
+  }
+  function checkout() {
+    var items = cart.get().map(item), kinds = [KIND.locked, KIND.open].filter(function (k) { return items.some(function (p) { return kind(p) === k; }); });
+    var hero = '<section class="page-hero"><div class="container">' + crumbs([['Store', '#all'], ['Checkout']]) + '<h1><span class="di di-lg">' + I('cart') + '</span>Checkout</h1><p>This preview shows the steps. No payment is taken.</p></div></section>';
+    if (!items.length) return hero + '<div class="container"><div class="empty" style="margin:48px 0 80px"><b>Your cart is empty</b>Add a product to see the checkout steps.<br><br><a class="btn btn-primary" href="#all">Browse the store</a></div></div>';
+    return hero + '<div class="container ck"><div><h2>Your order</h2><div class="ck-list">' + items.map(function (p) {
+      return '<div class="ck-line"><img src="' + art(p) + '" alt=""><div><a href="#p-' + p.id + '">' + esc(p.title) + '</a><p>' + kind(p).name + '. ' + kind(p).get + '</p></div><div><b>' + money(p.price) + '</b><br><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
+    }).join('') + '</div><h2>What happens next</h2><ol class="how">' + steps(kinds).map(li).join('') + '</ol></div>' +
+      '<aside class="ck-side" aria-label="Order total"><h2>Total</h2><div class="ck-sum"><span>Sample total</span><span>$' + items.reduce(function (n, p) { return n + p.price; }, 0) + '</span></div><button type="button" class="btn btn-primary btn-lg btn-block" disabled>Pay with Tebex</button><p>Payment is closed until the shop has real products.</p></aside></div>';
+  }
+
+  // ---------- Request form ----------
+  // Same fields and limits as the live form. Kept in memory only, never in storage.
+  var R = {};
+  function request(r) {
+    var service = r.intent === 'service', bug = r.key === 'bug', list = service ? D.services : D.support;
+    var field = function (name, inner, hint) { return '<label class="field"><span>' + name + '</span>' + inner + (hint ? '<small>' + hint + '</small>' : '') + '</label>'; };
+    var pickOne = function (n, a, v) { return '<select class="input" name="' + n + '">' + opt(a.map(function (x) { return [x, x]; }), v) + '</select>'; };
+    return top(service ? 'tool' : bug ? 'bug' : 'help', service ? 'Custom work request' : bug ? 'Report a bug' : 'Support request', bug ? 'Tell us which resource it is and what went wrong.' : service ? D.form.intro : 'Tell us what you need help with. Include your order or request reference if you have one.') +
+      '<div class="container rq-page"><form id="rq" class="rq" novalidate>' +
+        field(service ? 'Service' : 'Topic', '<select class="input" name="key">' + opt(Object.keys(list).map(function (k) { return [k, esc(label(r.intent, k))]; }), r.key) + '</select>') +
+        field('Email address', '<input class="input" name="email" type="email" required maxlength="254" autocomplete="email">', 'We reply to this address.') +
+        (service ? '' : field('Product (optional)', '<select class="input" name="about"><option value="">Choose a product</option>' + opt(P.map(function (p) { return [p.id, esc(p.title)]; }), '') + '</select>')) +
+        '<div class="rq-two">' + field('Framework or edition', pickOne('framework', D.form.frameworks, 'Not sure')) + field(D.form.question + ' (optional)', '<input class="input" name="version" maxlength="80">') + '</div>' +
+        (service ? '<div class="rq-two">' + field('Server stage', pickOne('stage', ['Not sure', 'New', 'Existing'], 'Not sure')) + field('Timeline (optional)', '<input class="input" name="timeline" maxlength="80">') + '</div>' : '') +
+        field(bug ? 'What happened' : 'Details', '<textarea class="input" name="notes" rows="7" required minlength="10" maxlength="3000"></textarea>', (bug ? 'Say what you did, what you expected and any console error. ' : '') + 'Leave out passwords, payment details and private links.') +
+        '<label class="rq-ok"><input type="checkbox" name="consent" required><span>I agree that Kwelq may store my email and message to handle this request. <a href="https://kwelq.com/privacy" target="_blank" rel="noopener">Privacy</a></span></label>' +
+        '<p class="rq-err" id="rqErr" role="alert"></p><button type="submit" class="btn btn-primary btn-lg">Review request</button></form>' +
+      '<section class="rq rq-sheet" id="sheet" hidden aria-labelledby="sheetT"><h2 id="sheetT" tabindex="-1">Check your request</h2><pre id="sheetText"></pre><p class="rq-note"><b>Nothing has been sent.</b> This preview can’t submit a request. Copy your text, then paste it into the current form.</p>' +
+        '<div class="page-acts"><button type="button" class="btn btn-primary" data-copy>Copy details</button><a class="btn btn-ghost" id="sheetGo" target="_blank" rel="noopener">Open the current form</a><button type="button" class="btn btn-ghost" data-edit>Edit</button></div></section>' +
+      '<aside class="rq-side"><h2>What happens next</h2><ol class="how"><li><b>You get a reference</b><p>Keep it. It opens your request later.</p></li><li><b>We review it</b><p>' + (service ? 'We confirm availability and scope after review.' : 'We reply by email with the next step.') + '</p></li><li><b>' + (service ? 'You decide' : 'We follow up') + '</b><p>' + (service ? 'No purchase is made here. Paid work needs your agreement first.' : 'We may ask for more detail. You can add to your request at any time.') + '</p></li></ol><a class="sv" href="' + CASE + '" target="_blank" rel="noopener">Track a request<span aria-hidden="true">↗</span></a></aside></div>';
+  }
+  function keep() {
+    var f = $('rq').elements;
+    ['email', 'about', 'framework', 'version', 'stage', 'timeline', 'notes'].forEach(function (n) { if (f[n]) R[n] = f[n].value; });
+    var r = route();
+    // Only the selected topic changes, so the form is not drawn again.
+    if (f.key.value !== r.key) { history.replaceState(null, '', ask(r.intent, f.key.value)); render(true); $('rq').elements.key.focus(); }
+  }
+  function fillForm() {
+    var f = $('rq').elements;
+    Object.keys(R).forEach(function (n) { if (f[n] && R[n]) f[n].value = R[n]; });
+  }
+  function sheet(on) { $('sheet').hidden = !on; $('rq').hidden = on; }
+  function review() {
+    var form = $('rq'), f = form.elements, r = route(), bad = null;
+    [['email', 'Enter a valid email address.'], ['notes', 'Write at least 10 characters in the message.'], ['consent', 'Tick the box so we may store your message.']].forEach(function (x) {
+      var ok = f[x[0]].checkValidity() && (x[0] !== 'notes' || f.notes.value.trim().length >= 10);
+      f[x[0]].setAttribute('aria-invalid', !ok);
+      if (!ok && !bad) bad = x;
+    });
+    $('rqErr').textContent = bad ? bad[1] : '';
+    if (bad) return f[bad[0]].focus();
+    keep(); r = route();
+    var lines = [G.name + ' · ' + label(r.intent, r.key), 'Email · ' + f.email.value, 'Framework or edition · ' + f.framework.value];
+    if (f.about && f.about.value) lines.push('Product · ' + item(f.about.value).title);
+    if (f.version.value) lines.push(D.form.question + ' · ' + f.version.value);
+    if (f.stage) lines.push('Server stage · ' + f.stage.value);
+    if (f.timeline && f.timeline.value) lines.push('Timeline · ' + f.timeline.value);
+    $('sheetText').textContent = lines.concat('', f.notes.value.trim()).join('\n');
+    $('sheetGo').href = 'https://requests.kwelq.com/games/' + G.id + '/' + r.intent + '/' + (r.key === 'bug' ? 'technical' : r.key) + '#setup-' + f.framework.value.toLowerCase().replace(/ /g, '-');
+    sheet(true); $('sheetT').focus();
+  }
+  // The current form has its own boxes for the other fields, so only the message and the product name are copied.
+  function copy() {
+    var f = $('rq').elements, text = (f.about && f.about.value ? 'Product · ' + item(f.about.value).title + '\n\n' : '') + f.notes.value.trim();
+    var manual = function () { getSelection().selectAllChildren($('sheetText')); toast('Text selected. Copy it from here.'); };
+    if (!navigator.clipboard) return manual();
+    navigator.clipboard.writeText(text).then(function () { toast('Details copied.'); }, manual);
+  }
+
+  // ---------- Terminal ----------
+  var LUA = H.terminal ? H.terminal.lua : [], STEPS = H.terminal ? H.terminal.steps : [];
+  function lua(l) {
+    if (/^\s*--/.test(l)) return '<span class="t-com">' + esc(l) + '</span>';
+    return esc(l).replace(/&#39;.*?&#39;/g, function (m) { return '\u0001' + m + '\u0002'; })
+      .split(/(\u0001.*?\u0002)/).map(function (x) {
+        return x[0] === '\u0001' ? '<span class="t-str">' + x.slice(1, -1) + '</span>' :
+          x.replace(/\b(local|function|if|then|end|not|return)\b|\b(RegisterNetEvent|TriggerClientEvent|print|exports|MySQL\.update)\b/g, function (m, k) { return '<span class="' + (k ? 't-kw' : 't-fn') + '">' + m + '</span>'; });
+      }).join('');
+  }
+  var timer = 0;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function terminal() {
+    clearTimeout(timer);
+    var b = $('term'), i = 0, pre = '<span class="t-arrow">→</span> <span class="t-tilde">~</span> ';
+    if (!b) return;
+    var line = function (k, h) { var d = document.createElement('div'); d.className = 't-line t-' + k; d.innerHTML = h; b.appendChild(d); return d; };
+    if (calm) { STEPS.forEach(function (s) { line(s[0], s[0] === 'code' ? LUA.map(lua).join('\n') : (s[0] === 'cmd' ? pre : '') + esc(s[1])); }); return; }
+    (function next() {
+      if (!b.isConnected) return;
+      if (i >= STEPS.length) { line('cmd', pre + '<span class="t-caret"></span>'); timer = setTimeout(function () { b.innerHTML = ''; i = 0; next(); }, 4200); return; }
+      var s = STEPS[i++], n = 0;
+      if (s[0] === 'cmd') {
+        var el = line('cmd', pre + '<span></span><span class="t-caret"></span>'), t = el.children[2];
+        (function type() { t.textContent = s[1].slice(0, ++n); if (n < s[1].length) timer = setTimeout(type, 28 + Math.random() * 40); else { el.lastChild.remove(); timer = setTimeout(next, 380); } })();
+      } else if (s[0] === 'code') {
+        var box = line('code', '');
+        (function add() { box.insertAdjacentHTML('beforeend', (n ? '\n' : '') + lua(LUA[n++])); timer = setTimeout(n < LUA.length ? add : next, n < LUA.length ? 120 : 500); })();
+      } else { line(s[0], esc(s[1])); timer = setTimeout(next, 600); }
+    })();
+  }
+
+  // ---------- Cart drawer ----------
+  var cd, back;
+  function drawCart(fresh) {
+    var items = cart.get().map(item);
+    cd.querySelector('h2').textContent = 'Your cart' + (items.length ? ' (' + items.length + ')' : '');
+    cd.querySelector('.cd-body').innerHTML = items.length ? items.map(function (p) {
+      return '<div class="cd-line' + (p.id === fresh ? ' new' : '') + '"><img src="' + art(p) + '" alt=""><div class="cd-info"><a class="cd-title" href="#p-' + p.id + '">' + esc(p.title) + '</a><span class="cd-meta">Sample · ' + kind(p).name + '</span></div><div class="cd-price"><b>' + money(p.price) + '</b><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
+    }).join('') : '<div class="cd-empty"><div class="cd-empty-ico">' + I('cart') + '</div><b>Your cart is empty</b><span>Add a sample product to see how it looks.</span><a class="btn btn-primary" href="#all">Browse the store</a></div>';
+    cd.querySelector('.cd-foot').innerHTML = items.length ? '<div class="cd-row cd-total"><span>Sample total</span><span>$' + items.reduce(function (n, p) { return n + p.price; }, 0) + '</span></div><a class="btn btn-primary btn-lg btn-block" href="#checkout">Go to checkout</a><p>Preview only. No payment is taken.</p>' : '';
+  }
+  function showCart(on, fresh) {
+    if (!cd) {
+      cd = document.createElement('div'); cd.className = 'cd-wrap'; cd.inert = true;
+      cd.innerHTML = '<div class="cd-scrim" data-close-cart></div><aside class="cd" role="dialog" aria-modal="true" aria-label="Cart"><div class="cd-head"><h2></h2><button type="button" class="icon-btn" data-close-cart aria-label="Close cart">' + I('close') + '</button></div><div class="cd-body"></div><div class="cd-foot"></div></aside>';
+      document.body.appendChild(cd);
+    }
+    if (on) { back = document.activeElement; drawCart(fresh); }
+    cd.inert = !on; void cd.offsetWidth; cd.classList.toggle('open', on); document.body.classList.toggle('cd-lock', on);
+    if (on) cd.querySelector('.cd-head button').focus(); else if (back && back.isConnected) back.focus();
+  }
+  function toast(m) {
+    var b = document.querySelector('.toasts');
+    if (!b) { b = document.createElement('div'); b.className = 'toasts'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+    b.innerHTML = '<div class="toast">' + esc(m) + '</div>'; clearTimeout(toast.t); toast.t = setTimeout(function () { b.innerHTML = ''; }, 3000);
+  }
+  function menu(on) {
+    var d = $('drawer'), had = d.contains(document.activeElement);
+    d.inert = !on; document.body.classList.toggle('drawer-open', on); $('menuBtn').setAttribute('aria-expanded', on);
+    if (on) $('drawerClose').focus(); else if (had) $('menuBtn').focus();
+  }
+  function search(on) {
+    var o = $('searchOverlay');
+    if (on === !o.hidden) return;
+    o.hidden = !on; o.classList.toggle('open', on);
+    if (on) { $('searchInput').value = F.q; $('searchInput').focus(); } else $('searchBtn').focus();
+  }
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -40px 0px' }) : null;
+
+  // ---------- Render ----------
+  var side = $('side');
+  function trees() {
+    var r = route(), y = side.scrollTop;
+    side.innerHTML = tree(r, 'side'); $('drawerTree').innerHTML = tree(r, 'menu'); side.scrollTop = y;
+  }
+  function render(keep) {
+    var r = route(), v = $('view');
+    v.innerHTML = { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list }[r.view](r);
+    document.title = (r.view === 'home' ? '' : v.querySelector('h1').textContent + ' · ') + 'Kwelq ' + G.name + ' shop preview';
+    if (r.view === 'request') fillForm();
+    if (r.view === 'list') {
+      fill();
+      if (r.cat) $('catHero').style.setProperty('--art', 'url("' + new URL(art({ cat: r.cat.slug, sub: r.sub }), document.baseURI).href + '")');
+    }
+    trees(); terminal();
+    var h = '#' + (location.hash.slice(1) || 'home');
+    document.querySelectorAll('.nav-link').forEach(function (a) { var x = a.getAttribute('href'); a.classList.toggle('active', h === x || (x.indexOf('#c-') === 0 && h.indexOf(x + '-') === 0)); });
+    v.querySelectorAll('.reveal').forEach(function (e) { if (io) io.observe(e); else e.classList.add('in'); });
+    if (!keep) scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = function (s) { return e.target.closest(s); }, b;
+    if ((b = t('[data-tree]'))) { var where = b.closest('.side') ? '.side' : '.drawer', slug = b.dataset.tree; opened[slug] = b.getAttribute('aria-expanded') !== 'true'; trees(); document.querySelector(where + ' [data-tree="' + slug + '"]').focus(); return; }
+    if ((b = t('[data-add]'))) { var a = cart.get(); if (a.indexOf(b.dataset.add) < 0) cart.set(a.concat(b.dataset.add)); showCart(true, b.dataset.add); return; }
+    if ((b = t('[data-rm]'))) { cart.set(cart.get().filter(function (x) { return x !== b.dataset.rm; })); if (route().view === 'checkout') render(true); if (cd && cd.classList.contains('open')) { drawCart(); cd.querySelector('.cd-head button').focus(); } return; }
+    if ((b = t('[data-buy]'))) { var had = cart.get(); if (had.indexOf(b.dataset.buy) < 0) cart.set(had.concat(b.dataset.buy)); location.hash = 'checkout'; return; }
+    if ((b = t('[data-about]'))) R.about = b.dataset.about;
+    if (t('[data-open-cart]')) return showCart(true);
+    if (t('[data-close-cart]')) return showCart(false);
+    if ((b = t('[data-kind]'))) { F = { q: '', fw: '', kind: b.dataset.kind, sort: 'featured' }; location.hash = 'all'; return; }
+    if (t('[data-clear]')) { F = { q: '', fw: '', kind: '', sort: F.sort }; render(true); return; }
+    if ((b = t('[data-shot]'))) return shot(+b.dataset.shot);
+    if ((b = t('[data-ptab]'))) return pick(b);
+    if (t('[data-review]')) return review();
+    if (t('[data-edit]')) { sheet(false); $('rq').elements.email.focus(); return; }
+    if (t('[data-copy]')) return copy();
+    if ((b = t('[data-tab]'))) { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('tabGrid').innerHTML = tabItems(b.dataset.tab); $('tabMore').href = TABS[b.dataset.tab][2]; return; }
+    if (t('#searchBtn')) return search(true);
+    if (t('#searchClose') || e.target.id === 'searchOverlay') return search(false);
+    if (t('#menuBtn')) return menu(true);
+    if (t('#drawerClose') || e.target.id === 'backdrop') return menu(false);
+    if (t('#themeBtn')) { theme = theme === 'light' ? 'dark' : 'light'; hold(); try { localStorage.setItem(THEME, theme); } catch (x) {} return; }
+    if ((b = t('a[href^="#"]'))) {
+      // A search stays in place while its results are being opened.
+      if (!b.classList.contains('sr-only') && b.getAttribute('href').indexOf('#p-') !== 0) F.q = '';
+      menu(false); if (!$('searchOverlay').hidden) search(false); if (cd && cd.classList.contains('open')) showCart(false);
+      if (b.getAttribute('href') === (location.hash || '#home')) render();
+    }
+  });
+  document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'rq') return review(); if (e.target.id !== 'searchForm') return; F.q = $('searchInput').value; search(false); if (location.hash === '#all') render(); else location.hash = 'all'; });
+  $('view').addEventListener('input', function (e) { var k = { fq: 'q', ffw: 'fw', fkind: 'kind', fsort: 'sort' }[e.target.id]; if (k) { F[k] = e.target.value; fill(); } if (e.target.form && e.target.form.id === 'rq') keep(); });
+  document.addEventListener('keydown', function (e) {
+    var tab = e.target.closest && e.target.closest('[data-ptab]'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (tab && step) { var all = [].slice.call(tab.parentNode.children), next = all[(all.indexOf(tab) + step + all.length) % all.length]; pick(next); next.focus(); return; }
+    if (e.key === 'Escape') { if (!$('searchOverlay').hidden) search(false); else if (cd && cd.classList.contains('open')) showCart(false); else if (document.body.classList.contains('drawer-open')) menu(false); }
+    else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); search(true); }
+  });
+  addEventListener('scroll', function () { $('site-header').classList.toggle('is-compact', scrollY > 24); }, { passive: true });
+  addEventListener('hashchange', function () { render(); });
+  header(); badge();
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function () { return { F: F, R: R }; });
+  var start = function (d) { if (d && d.F) { F = Object.assign(F, d.F); R = Object.assign(R, d.R); } render(); };
+  if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+})();
