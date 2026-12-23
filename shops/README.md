@@ -20,6 +20,14 @@ Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valh
 - Tebex takes every payment. Protected products go to the buyer's Cfx.re account. Open source files are emailed by Tebex after payment. Never put a paid download address in this folder: this repository and its pages are public.
 - List only products the owner made or has written permission to sell.
 
+## Community files and sellers
+
+FiveM, RedM and Minecraft have a Community page. It lists free work from visitors, read from `requests.kwelq.com/community/<game>`. Nothing is stored in this repository. The owner accepts, removes and checks each entry in the admin, under Community work. A file whose link stops working leaves the page by itself.
+
+An item from a seller works the same way: once it is on sale in the admin, under Sellers, it joins the shop as a normal product. Its Tebex package must be in the store whose token the shop uses. This happens only when the shop's own sales are open. Its private link is never sent to the site.
+
+Release the `requests.kwelq.com` change before these pages. Until then the page says that the files could not be loaded.
+
 ## Adding a real product
 
 1. Create the package in Tebex. Attach the Cfx.re asset for a protected product, or upload the file for an open source one.

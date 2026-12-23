@@ -6,7 +6,7 @@ import {cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from
 import {dirname, join, resolve} from 'node:path';
 import vm from 'node:vm';
 import {ids, look, registry, shop as content} from './games.mjs';
-import {viewPath} from '../apps/store/gamesites.mjs';
+import {open as opened, viewPath} from '../apps/store/gamesites.mjs';
 
 const here = import.meta.dirname, [target, mode] = process.argv.slice(2);
 if (!target || (mode && !['site', 'samples'].includes(mode))) throw Error('Usage: node shops/build.mjs <folder> [samples|site]');
@@ -28,6 +28,7 @@ function pages(shop) {
     ['tool-load-order', 'Load planner', 'List your ' + site.part + 's and what each one needs, and get a safe start order.'],
     ['tool-launch-checklist', 'Server launch checklist', 'Check backups, access, testing and recovery before a ' + name + ' server goes live.'],
     ['faq', 'FAQ', 'Short answers about the ' + name + ' shop, orders and the free tools.'],
+    ...(opened.has(site.id) ? [['community', 'Community', 'Free ' + name + ' scripts, maps and servers, shared by the people who made them.']] : []),
     ['checkout', 'Checkout', '', false], ['done', 'Order complete', '', false],
     ...Object.keys(support).map(k => ['request-support-' + k, 'Support request', '', false]),
     ...Object.entries(services).map(([k, v]) => ['request-service-' + k, v[0], '', false])
