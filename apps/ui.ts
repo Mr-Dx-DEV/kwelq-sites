@@ -165,5 +165,5 @@ ${launcher}<button class="kq-theme" type="button" hidden></button>${cta}</div></
 </dialog>
 <main id="main" tabindex="-1">${p.body}${id==='support'&&!['/','/contact','/search','/knowledge'].includes(path)?'<div class="wrap">'+guidance('support')+'</div>':''}${path==='/'||path==='/store'||path==='/services'||path==='/portfolio'?'<section class="wrap kq-feed" data-editions hidden></section>':''}
 ${id==='docs'&&path!=='/'&&path!=='/search'&&path!=='/404'?'<section class="wrap kq-vote"><strong>Was this guide helpful?</strong> <button type="button">Yes</button> <button type="button">No</button><span role="status"></span></section>':''}
-${path==='/'?'<section class="wrap kq-feedback" data-reviews hidden aria-label="Customer feedback"></section>':''}</main>${footer(id)}</body></html>`;
+${path==='/'?'<section class="rv" data-reviews data-site="'+id+'" hidden aria-label="Customer reviews"></section>':''}</main>${footer(id)}</body></html>`;
 }

@@ -14,6 +14,8 @@
   }) : D.listings.map(function (p, i) {
     return { id: p.slug, tebex: p.tebex, url: p.url, title: p.title, cat: p.category, sub: p.section || '', fw: p.frameworks, price: p.type === 'free' ? 0 : null, free: p.type === 'free', open: p.type !== 'protected', order: i, pics: p.pictures || [], own: p.own, text: p.text, facts: p.details || [] };
   });
+  // Free work from visitors, and items from sellers, for the open games. The owner accepts each one in the admin first.
+  var SHARED = ['fivem', 'redm', 'minecraft'].indexOf(G.id) >= 0, FORMS = 'https://requests.kwelq.com/', shared = null;
   var SERVICES = G.name + ' Services';
   // How a buyer receives a product. Both kinds are paid through Tebex.
   var KIND = {
@@ -29,6 +31,8 @@
     server: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/>',
     code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
     car: '<path d="M5 16H3v-4l2-5h11l3 5h2v4h-2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M9.5 16.5h5M6 12h13"/>',
+    home: '<path d="M3.5 10.5 12 3.5l8.5 7M5.5 9v11.5h13V9M10 20.5v-6h4v6"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     building: '<path d="M4 21V5l8-3v19M12 8l8 3v10M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',
     shirt: '<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
     gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/>',
@@ -137,6 +141,7 @@
   function route() {
     var h = here();
     if (['support', 'guidelines', 'custom', 'checkout', 'done', 'tools', 'faq', 'track'].indexOf(h) >= 0) return { view: h };
+    if (h === 'community' && SHARED) return { view: h };
     if (h.indexOf('tool-') === 0 && KIT[h.slice(5)]) return { view: 'tool', key: h.slice(5) };
     if (h === 'all') return { view: 'list' };
     if (h.indexOf('p-') === 0) return { view: 'product', p: item(h.slice(2)) };
@@ -154,28 +159,27 @@
 
   // ---------- Sidebar and drawer ----------
   var opened = {};
-  function row(href, icon, label, on, extra) {
-    return '<div class="tree-row' + (on ? ' on' : '') + '"><a href="' + href + '"' + (on ? ' aria-current="page"' : '') + (/^https/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + I(icon) + esc(label) + (extra || '') + '</a>';
+  function treeLink(href, icon, label, on, n) {
+    return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + ext(href) + '>' + (icon ? '<span class="tree-ico">' + I(icon) + '</span>' : '') + '<span>' + esc(label) + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</a>';
   }
   function tree(r, where) {
-    return '<nav class="tree" aria-label="Categories"><h2>Shop</h2>' +
-      row('#home', 'building', 'Home', r.view === 'home') + '</div>' +
-      row('#all', 'grid', 'All products', r.view === 'list' && !r.cat, EMPTY ? '' : '<small>' + P.length + '</small>') + '</div>' +
+    return '<nav class="tree" aria-label="Categories"><div class="tree-top">' +
+      treeLink('#home', 'home', 'Home', r.view === 'home') + treeLink('#all', 'grid', 'All products', r.view === 'list' && !r.cat, P.length) + (SHARED ? treeLink('#community', 'users', 'Community', r.view === 'community') : '') + '</div>' +
       '<h2>Categories</h2>' +
       C.map(function (c) {
-        var on = r.cat === c || Boolean(r.p && r.p.cat === c.slug), open = c.slug in opened ? opened[c.slug] : on || G.open.indexOf(c.slug) >= 0, id = where + '-' + c.slug;
-        return row('#c-' + c.slug, c.icon, c.name, on && !r.sub && !r.p, c.subs.length || EMPTY ? '' : '<small>' + count(c.slug) + '</small>') +
-          (c.subs.length ? '<button type="button" data-tree="' + c.slug + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + esc(c.name) + ' sections">' + I('down') + '</button>' : '') + '</div>' +
-          (c.subs.length ? '<div class="tree-subs" id="' + id + '"' + (open ? '' : ' hidden') + '>' + c.subs.map(function (s) {
-            return '<a href="#c-' + c.slug + '-' + s[0] + '"' + (on && (r.p ? r.p.sub : r.sub) === s[0] ? ' aria-current="page"' : '') + '>' + esc(s[1]) + (EMPTY ? '' : '<small>' + count(c.slug, s[0]) + '</small>') + '</a>';
-          }).join('') + '</div>' : '');
+        var on = r.cat === c || Boolean(r.p && r.p.cat === c.slug), open = c.slug in opened ? opened[c.slug] : on || G.open.indexOf(c.slug) >= 0, id = where + '-' + c.slug, subs = c.subs.length;
+        return '<div class="tree-cat' + (on ? ' on' : '') + '"><div class="tree-row">' + treeLink('#c-' + c.slug, c.icon, c.name, on && !r.sub && !r.p, count(c.slug)) +
+          (subs ? '<button type="button" data-tree="' + c.slug + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + esc(c.name) + ' sections">' + I('down') + '</button>' : '') + '</div>' +
+          (subs ? '<div class="tree-subs" id="' + id + '"' + (open ? '' : ' hidden') + '>' + c.subs.map(function (s) {
+            return treeLink('#c-' + c.slug + '-' + s[0], '', s[1], on && (r.p ? r.p.sub : r.sub) === s[0], count(c.slug, s[0]));
+          }).join('') + '</div>' : '') + '</div>';
       }).join('') +
-      '<h2>' + SERVICES + '</h2>' +
-      row('#support', 'help', 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + '</div>' + row(BUG, 'bug', 'Report a bug', r.key === 'bug') + '</div>' +
-      row('#track', 'track', 'Track a request', r.view === 'track') + '</div>' + row('#guidelines', 'doc', 'Guidelines', r.view === 'guidelines') + '</div>' +
-      row('#tools', 'sliders', 'Free tools', r.view === 'tools' || r.view === 'tool') + '</div>' + row('#faq', 'ask', 'FAQ', r.view === 'faq') + '</div>' +
-      row('#custom', 'tool', 'Custom work', r.view === 'custom' || r.intent === 'service') + '</div>' +
-      '<h2>Kwelq Store</h2>' + row(STORE + '#games', 'grid', 'All games') + '</div></nav>';
+      '<h2>' + SERVICES + '</h2><div class="tree-more">' +
+      treeLink('#support', 'help', 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + treeLink(BUG, 'bug', 'Report a bug', r.intent === 'support' && r.key === 'bug') +
+      treeLink('#track', 'track', 'Track a request', r.view === 'track') + treeLink('#guidelines', 'doc', 'Guidelines', r.view === 'guidelines') +
+      treeLink('#tools', 'sliders', 'Free tools', r.view === 'tools' || r.view === 'tool') + treeLink('#faq', 'ask', 'FAQ', r.view === 'faq') +
+      treeLink('#custom', 'tool', 'Custom work', r.view === 'custom' || r.intent === 'service') + '</div>' +
+      '<a class="tree-store" href="' + STORE + '#games"' + ext(STORE) + '><span><b>All games</b><small>Kwelq Store</small></span>' + I('arrow') + '</a></nav>';
   }
 
   // ---------- Header and footer ----------
@@ -188,8 +192,9 @@
     ['#tools', 'sliders', 'Free tools', 'Plan the load order and the launch', 'Open the tools'],
     ['#faq', 'ask', 'FAQ', 'Buying, orders and game names', 'Read the answers'],
     ['#custom', 'tool', 'Custom work', 'Hire a developer for a one-off job', 'View options']
-  ];
+  ].concat(SHARED ? [['#community', 'users', 'Community', 'Free work shared by other makers', 'See the files']] : []);
   var ext = function (h) { return /^https/.test(h) ? ' target="_blank" rel="noopener"' : ''; };
+  var APPLY = 'https://requests.kwelq.com/developers#' + window.SHOP.site.id;
   function header() {
     put($('site-promo'), '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">' + (DEMO ? 'Preview · Sample products · No checkout' : EMPTY ? 'No products yet. The tools, guides and support are open.' : CLOSED ? 'Sales are not open yet. Have a look around.' : G.promo) + '</span><a href="' + (EMPTY ? '#tools">Free tools' : '#all">Explore') + ' →</a></div>');
     var links = [['#home', 'Home']].concat(G.nav.map(function (n) { return ['#c-' + n[0], n[1]]; }));
@@ -211,7 +216,7 @@
       '<div><h2>Products</h2><ul>' + C.slice(0, 4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + '</ul></div>' +
       '<div><h2>More</h2><ul>' + C.slice(4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + li('#all', 'All products') + '</ul></div>' +
       '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + '</ul></div>' +
-      '<div><h2>Kwelq</h2><ul>' + li(STORE + '#games', 'All games') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
+      '<div><h2>Kwelq</h2><ul>' + li(STORE + '#games', 'All games') + li(APPLY, 'Apply as a developer') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
       (DEMO ? '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' : '') +
       '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>' + G.legal + '</span></div></div></footer>');
   }
@@ -220,7 +225,7 @@
   function card(p) {
     var c = cat(p.cat), s = section(p), to = 'href="#p-' + p.id + '"';
     return '<article class="product-card"><div class="pc-media"><a ' + to + ' tabindex="-1" aria-hidden="true"><img src="' + art(p) + '" alt="" loading="lazy"></a>' + (DEMO ? '<span class="pc-badge">Sample</span>' : '') + '</div><div class="pc-body">' +
-      '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + f + '</span>'; }).join('') + (!p.free ? '<span class="chip kind">' + kind(p).name + '</span>' : '') + '</div>' +
+      '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + esc(f) + '</span>'; }).join('') + (!p.free ? '<span class="chip kind">' + kind(p).name + '</span>' : '') + '</div>' +
       '<a class="pc-title" ' + to + '>' + esc(p.title) + '</a><div class="pc-rating"><span>' + esc(c.name + (s ? ' / ' + s[1] : '')) + '</span></div>' +
       '<div class="pc-foot"><div class="price' + (p.free ? ' free' : p.price === null ? ' wait' : '') + '">' + money(p) + '</div>' +
       (!p.free && !CLOSED ? '<button type="button" class="pc-add" data-add="' + p.id + '" aria-label="Add ' + esc(p.title) + ' to cart"' + off(p) + '>' + I('plus') + '<span>Add to cart</span></button>' : '<a class="pc-claim" ' + to + '>Details</a>') + '</div></div></article>';
@@ -257,7 +262,8 @@
       '<section class="section fx"><div class="container"><div class="section-head center reveal"><div><h2 class="section-title fx-title">' + H.build[0] + '<span class="hl-accent">' + H.build[1] + '</span>' + H.build[2] + '</h2><p class="section-sub">Explore the resources and details that help you plan your next build.</p></div></div><div class="fx-grid">' + H.feats.map(function (f) { return '<div class="fx-card reveal"><span class="fx-ico">' + I(f[0]) + '</span><h3>' + esc(f[1]) + '</h3><p>' + f[2] + '</p></div>'; }).join('') + '</div></div></section>' +
       (packs ? '<section class="section"><div class="container"><div class="pack reveal"><div><span class="eyebrow">Server Packs</span><h2>Complete Server Packs</h2><p class="pack-sub">Explore complete builds for your next server</p><a class="btn btn-primary btn-lg" href="#c-server-packs">View Server Packs</a></div><div class="pack-benefits">' + ['Compare included systems', 'Review framework support', 'Explore pack details'].map(function (b) { return '<div class="pack-benefit">' + I('check') + b + '</div>'; }).join('') + '</div></div></div></section>' : '') +
       '<section class="section section-alt"><div class="container">' + head('How buying works', CLOSED ? 'Once sales open, every payment goes through Tebex' : 'Every payment goes through Tebex', 'Checkout') + buying() + '</div></section>') +
-      '<section class="section"><div class="container"><div class="cta-band reveal"><h2>Something not working?</h2><p>Report a bug, or get help with an order or a project.</p><div class="page-acts" style="justify-content:center"><a class="btn btn-lg" href="' + BUG + '">Report a bug</a><a class="btn btn-lg" href="#support">Get support</a></div></div></div></section>';
+      '<section class="section"><div class="container"><div class="cta-band reveal"><h2>Something not working?</h2><p>Report a bug, or get help with an order or a project.</p><div class="page-acts" style="justify-content:center"><a class="btn btn-lg" href="' + BUG + '">Report a bug</a><a class="btn btn-lg" href="#support">Get support</a></div></div></div></section>' +
+      '<section class="rv" data-reviews data-site="' + G.id + '" data-wrap="container" hidden aria-label="Customer reviews"></section>';
   }
 
   // ---------- Listing ----------
@@ -326,11 +332,11 @@
         (pics.length > 1 ? '<button type="button" class="gallery-nav prev" data-shot="-1" aria-label="Previous picture">‹</button><button type="button" class="gallery-nav next" data-shot="1" aria-label="Next picture">›</button><span class="g-count" id="shotNo">1 / ' + pics.length + '</span>' : '') + '</div>' +
         (pics.length > 1 ? '<div class="gallery-thumbs">' + pics.map(function (x, i) { return '<button type="button" data-shot="' + (i ? '1' : '-1') + '" data-at="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Show picture ' + (i + 1) + '"><img src="' + x + '" alt=""></button>'; }).join('') + '</div>' : '') + '</div>' +
       '<aside class="buybox" aria-label="Buy">' + '<div>' + crumbs(trail) + '<h1>' + esc(p.title) + '</h1></div>' +
-        '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + f + '</span>'; }).join('') + '</div>' +
+        '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + esc(f) + '</span>'; }).join('') + '</div>' +
         '<div class="buy-price"><b class="' + (p.free ? 'up' : p.price === null ? 'wait' : '') + '">' + money(p) + '</b>' + (DEMO ? '<span class="muted small">Sample price</span>' : '') + '</div>' +
         '<div class="buy-kind">' + I(p.open ? 'code' : 'lock') + '<span><b>' + kind(p).name + '</b>' + kind(p).short + ' ' + kind(p).get + '</span></div>' +
         '<div class="buy-stack">' + (!p.free && CLOSED ? '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Not on sale yet</button>' : !p.free ? '<button type="button" class="btn btn-primary btn-lg btn-block" data-add="' + p.id + '"' + off(p) + '>Add to cart</button><button type="button" class="btn btn-ghost btn-lg btn-block" data-buy="' + p.id + '"' + off(p) + '>Buy now</button>' : p.url ? '<a class="btn btn-primary btn-lg btn-block" href="' + p.url + '" target="_blank" rel="noopener">Download</a>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Downloads are closed</button>') + '</div>' +
-        '<dl class="facts"><div><dt>Category</dt><dd><a href="#c-' + c.slug + '">' + esc(c.name) + '</a></dd></div><div><dt>Section</dt><dd>' + (s ? '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>' : 'General') + '</dd></div><div><dt>Works with</dt><dd>' + p.fw.join(', ') + '</dd></div><div><dt>Type</dt><dd>' + kind(p).name + '</dd></div></dl>' +
+        '<dl class="facts"><div><dt>Category</dt><dd><a href="#c-' + c.slug + '">' + esc(c.name) + '</a></dd></div><div><dt>Section</dt><dd>' + (s ? '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>' : 'General') + '</dd></div><div><dt>Works with</dt><dd>' + esc(p.fw.join(', ')) + '</dd></div><div><dt>Type</dt><dd>' + kind(p).name + '</dd></div></dl>' +
         '<p class="buy-help">Already own it? <a href="' + BUG + '" data-about="' + p.id + '">Report a bug</a> or <a href="#support">get support</a>.</p></aside></div>' +
       '<section class="pd-tabs"><div class="ptabs" role="tablist" aria-label="Product information">' + tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab-' + t[0] + '" data-ptab="' + t[0] + '" aria-controls="pane-' + t[0] + '" aria-selected="' + !i + '" tabindex="' + (i ? -1 : 0) + '" class="' + (i ? '' : 'on') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         tabs.map(function (t, i) { return '<div role="tabpanel" id="pane-' + t[0] + '" aria-labelledby="tab-' + t[0] + '"' + (i ? ' hidden' : '') + '>' + t[2] + '</div>'; }).join('') + '</section>' +
@@ -366,7 +372,8 @@
       '<div class="container sv-page"><section class="sv-block"><h2>What do you need?</h2><p>Pick the closest match. The form opens with it selected.</p><div class="job-grid">' + Object.keys(D.services).map(function (k) {
         var s = D.services[k];
         return job([ask('service', k), s[1], s[0], s[2], 'Send a request']);
-      }).join('') + '</div></section><section class="sv-block"><h2>How it works</h2><ol class="how">' + flow.map(li).join('') + '</ol></section></div>';
+      }).join('') + '</div></section><section class="sv-block"><h2>How it works</h2><ol class="how">' + flow.map(li).join('') + '</ol></section>' +
+      '<section class="sv-block"><h2>Are you a developer?</h2><p>Tell us what you build for ' + G.name + '. We email you when a job fits your skills.</p><div class="sv-grid"><a class="sv" href="' + APPLY + '" target="_blank" rel="noopener">Apply to work with Kwelq<span aria-hidden="true">↗</span></a></div></section></div>';
   }
   function guidelines() {
     return top('doc', 'Guidelines', 'Read these before you install or change a resource.') + '<div class="container sv-page"><section class="sv-block"><h2>Guides</h2><p>They open on the Kwelq docs site.</p>' + guideList() + '</section>' +
@@ -382,6 +389,37 @@
     return top('track', 'Track a request', 'Open your case with the private access code you were given.', '<div class="page-acts"><a class="btn btn-primary btn-lg" href="' + CASE + '" target="_blank" rel="noopener">Open my case ↗</a></div>') +
       '<div class="container sv-page"><section class="sv-block"><h2>Good to know</h2><ul class="feature-list">' + ['Your case opens on requests.kwelq.com, the same place the forms send to.', 'Keep the access code private. Anyone who has it can open your case.', 'A reference starts with EN, OR or TK. It is not the access code.'].map(function (t) { return '<li>' + I('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul></section>' +
       '<section class="sv-block"><h2>Only have a reference?</h2><p>Put it in a support request and we continue from there.</p>' + '<div class="sv-grid"><a class="sv" href="' + ask('support', 'order') + '">Existing order<span aria-hidden="true">→</span></a><a class="sv" href="' + ask('support', 'project') + '">Existing project<span aria-hidden="true">→</span></a></div></section></div>';
+  }
+  function community() {
+    return top('users', 'Community', 'Free scripts, maps and servers for ' + G.name + ', shared by the people who made them.', '<div class="page-acts"><a class="btn btn-primary btn-lg" href="' + FORMS + 'share#' + G.id + '" target="_blank" rel="noopener">Share your work ↗</a><a class="btn btn-ghost btn-lg" href="https://client.kwelq.com/#sell" target="_blank" rel="noopener">Sell your work ↗</a></div>') +
+      '<div class="container sv-page"><section class="sv-block"><h2>Free files</h2><p>Kwelq checks each file before it is listed, but other people made them and keep them in their own storage. Scan a file and test it in a private place before you use it.</p><div class="job-grid" id="shared" aria-live="polite"></div></section>' +
+      '<section class="sv-block"><h2>Before you share</h2><ul class="feature-list">' + ['Share only work you made, or work whose licence lets you share it.', 'Use storage that keeps files for good, such as Google Drive, GitHub, Dropbox or MEGA. Links that expire after some days are not accepted.', 'Anyone must be able to open the link without signing in.', 'Your work appears here after we have checked it.'].map(function (t) { return '<li>' + I('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul></section></div>';
+  }
+  // The feed holds text from strangers. Every value is escaped, and only a normal https address becomes a link.
+  function feed() {
+    return fetch(FORMS + 'community/' + G.id, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw Error('No answer'); return r.json(); });
+  }
+  function showShared() {
+    var box = $('shared'), note = function (b, t) { box.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>' + b + '</b>' + t + '</div>'; };
+    var draw = function () {
+      var list = shared.filter(function (x) { return /^https:\/\/[^\s"'<>]+$/.test(x.link); });
+      if (!list.length) return note('No files yet', 'Be the first to share something you made.');
+      box.innerHTML = list.map(function (x) {
+        return '<article class="job shared"><small>' + esc(x.category) + ' · by ' + esc(x.author) + '</small><h3>' + esc(x.title) + '</h3><p>' + esc(x.summary) + '</p><div class="pc-fw"><span class="chip">' + esc(x.framework) + '</span><span class="chip kind">' + esc(x.licence) + '</span></div>' +
+          '<div class="shared-foot"><a class="btn btn-primary" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer nofollow ugc" aria-label="Open ' + esc(x.title) + '">Open ↗</a><span>' + esc(new URL(x.link).hostname.replace(/^www\./, '')) + '</span><a href="' + FORMS + 'share/report#' + G.id + '/' + esc(x.id) + '" target="_blank" rel="noopener" aria-label="Report ' + esc(x.title) + '">Report</a></div></article>';
+      }).join('');
+    };
+    if (shared) return draw();
+    note('Loading', 'One moment.');
+    feed().then(function (d) { shared = d.items; if ($('shared')) { box = $('shared'); draw(); } }, function () { if ($('shared')) { box = $('shared'); note('The files could not be loaded', 'Reload the page to try again.'); } });
+  }
+  // An accepted seller's item becomes a normal product. Tebex gives its price and sends the file, so no address is needed here.
+  function addSold(d) {
+    var names = { 'mlos-maps': 'maps', 'ui-and-hud': 'scripts', 'in-game-items': 'scripts', bundles: 'server-packs', props: 'maps' };
+    (d.paid || []).forEach(function (x) {
+      var c = cat(names[x.kind] || x.kind) || C[0], id = 'by-' + x.id;
+      if (!item(id)) P.push({ id: id, tebex: x.package, title: x.title, cat: c.slug, sub: '', fw: [x.framework], price: null, free: false, open: true, own: true, order: P.length, pics: [], text: x.summary, facts: ['Made and sold by ' + x.seller + ' through Kwelq'] });
+    });
   }
   function faq() {
     var now = SALES ? 'Yes. Pick a product and pay through Tebex. Each product page says how you get the files.' : EMPTY ? 'Not yet. No products are listed. The free tools and guides are open.' : DEMO ? 'Not yet. This is a preview with sample products.' : 'Not yet. You can read about each product, but sales are not open.';
@@ -648,15 +686,17 @@
   }
   function render(keep) {
     var r = route(), v = $('view');
-    put(v, { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list, done: done, track: track, faq: faq, tools: tools, tool: tool, missing: missing }[r.view](r));
+    put(v, { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list, done: done, track: track, community: community, faq: faq, tools: tools, tool: tool, missing: missing }[r.view](r));
     document.title = (r.view === 'home' ? '' : v.querySelector('h1').textContent + ' · ') + 'Kwelq ' + G.name + (PATHS ? '' : ' shop preview');
     if (r.view === 'request') fillForm();
     if (r.view === 'tool') kit();
+    if (r.view === 'community') showShared();
     if (r.view === 'list') {
       fill();
       if (r.cat) $('catHero').style.setProperty('--art', 'url("' + new URL(art({ cat: r.cat.slug, sub: r.sub }), document.baseURI).href + '")');
     }
     trees(); terminal();
+    if (r.view === 'home') REVIEWS.show();
     var h = here();
     document.querySelectorAll('.nav-link').forEach(function (a) { var x = keyOf(a); a.classList.toggle('active', h === x || (x.indexOf('c-') === 0 && h.indexOf(x + '-') === 0)); });
     v.querySelectorAll('.reveal').forEach(function (e) { if (io) io.observe(e); else e.classList.add('in'); });
@@ -716,7 +756,7 @@
   // A listing it does not know cannot be bought.
   function load() {
     if (!TOKEN) return;
-    TEBEX.load().then(function (all) {
+    (SHARED ? feed().then(addSold).then(badge).catch(function () {}) : Promise.resolve()).then(TEBEX.load).then(function (all) {
       P.forEach(function (p) {
         var x = all[p.tebex];
         if (!p.free && x) { p.price = x.price; p.currency = x.currency; if (!p.own) { p.about = x.about; if (!p.pics.length) p.pics = x.pics; } }

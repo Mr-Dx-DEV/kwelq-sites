@@ -6,28 +6,54 @@ main:focus { outline: 0; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 #site-header .nav-mega { right: 0; }
 
+/* Category sidebar. On a wide screen it is a floating panel made of the same glass as the header. The phone menu reuses the list. */
 .side { display: none; }
-.tree { display: grid; gap: 2px; }
-.tree h2 { margin: 18px 10px 8px; font: 700 12px var(--font); color: var(--muted); }
-.tree-row { display: flex; align-items: center; border-radius: 10px; }
-.tree-row > a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 6px 10px; border-radius: 10px; font-size: 14.5px; font-weight: 600; color: var(--text-2); }
-.tree-row > a svg { width: 18px; height: 18px; flex: none; }
-.tree-row > a small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
-.tree-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
-.tree-row > a:hover { color: var(--text); }
-.tree-row.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-ring); }
-.tree-row.on > a { color: var(--text); }
-.tree-row.on > a svg { color: var(--accent-2); }
-.tree-row > button { width: 36px; height: 44px; display: grid; place-items: center; color: var(--muted); }
+.tree { display: flex; flex-direction: column; gap: 2px; }
+.tree h2 { margin: 18px 8px 8px; font: 600 12.5px var(--font); letter-spacing: 0; color: var(--muted); }
+.tree a, .drawer .tree a { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 0; border-radius: var(--fd-radius-sm); font-weight: 600; color: var(--text-2); transition: color .15s, background-color .15s; }
+.tree a:hover, .drawer .tree a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.tree a > span:not(.tree-ico) { min-width: 0; overflow-wrap: anywhere; }
+.tree a > small { margin-left: auto; min-width: 22px; padding: 2px 7px; border-radius: 99px; background: color-mix(in srgb, var(--text) 8%, transparent); font-size: 11.5px; line-height: 1.4; text-align: center; color: var(--text-2); }
+.tree-ico { display: grid; place-items: center; flex: none; }
+.tree-ico svg { width: 17px; height: 17px; }
+/* Home and all products: one switch */
+.tree-top { display: grid; grid-template-columns: auto 1fr; gap: 4px; padding: 4px; border-radius: var(--fd-radius-md); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.tree .tree-top a:nth-child(3) { grid-column: 1 / -1; }
+.tree .tree-top a { justify-content: center; gap: 7px; min-height: 38px; padding: 0 9px; font-size: 13px; white-space: nowrap; }
+.tree .tree-top a > small { margin-left: 0; min-width: 20px; padding: 1px 5px; }
+.tree .tree-top svg { width: 14px; height: 14px; }
+.tree .tree-top a[aria-current] { color: var(--text); background: color-mix(in srgb, var(--text) 11%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 9%, transparent); }
+/* Categories */
+.tree-row { position: relative; display: flex; align-items: center; }
+.tree .tree-row > a { flex: 1; min-height: 46px; padding: 5px 10px 5px 6px; font-size: 14.5px; }
+.tree .tree-row > a:not(:last-child) { padding-right: 40px; }
+.tree-row .tree-ico { width: 34px; height: 34px; border-radius: 10px; color: var(--accent-2); background: var(--accent-soft); transition: background-color .15s, color .15s; }
+.tree-row > button { position: absolute; right: 2px; width: 38px; height: 44px; display: grid; place-items: center; border-radius: var(--fd-radius-sm); color: var(--muted); }
+.tree-row > button:hover { color: var(--text); }
 .tree-row > button svg { width: 15px; height: 15px; transition: transform .2s; }
 .tree-row > button[aria-expanded="true"] svg { transform: rotate(180deg); }
-.tree-subs { display: grid; margin: 2px 0 8px 18px; padding-left: 11px; border-left: 1px solid var(--border-strong); }
+.tree-cat.on > .tree-row > a { color: var(--text); background: linear-gradient(90deg, var(--accent-soft), transparent); }
+.tree-cat.on > .tree-row .tree-ico { color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 86%, #fff), var(--accent) 60%); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 38%, transparent); }
+.tree-subs { position: relative; display: grid; margin: 1px 0 8px 22px; padding-left: 20px; }
 .tree-subs[hidden] { display: none; }
-.tree-subs a { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 4px 10px; border-radius: 8px; font-size: 13.5px; color: var(--text-2); }
-.tree-subs a small { color: var(--muted); font-size: 12px; }
-.tree-subs a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
-.tree-subs a[aria-current] { color: var(--accent-2); font-weight: 700; }
-.drawer .tree-row > a, .drawer .tree-subs a { display: flex; }
+.tree-subs::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 17px; width: 1px; background: var(--border-strong); }
+.drawer .tree-subs::before { bottom: 22px; }
+.tree .tree-subs a { position: relative; min-height: 34px; padding: 3px 10px; font-size: 13.5px; font-weight: 500; }
+.tree-subs a::before { content: ""; position: absolute; left: -20px; top: 50%; width: 13px; height: 1px; background: var(--border-strong); }
+.tree .tree-subs a[aria-current] { color: var(--text); font-weight: 700; background: var(--accent-soft); }
+.tree-subs a[aria-current]::before { height: 2px; margin-top: -1px; background: var(--accent-2); }
+/* Services: quieter than the shop */
+.tree .tree-more a { min-height: 38px; padding: 3px 10px 3px 15px; gap: 19px; font-size: 13.5px; font-weight: 500; }
+.tree-more svg { width: 16px; height: 16px; }
+.tree .tree-more a[aria-current] { color: var(--text); font-weight: 700; background: var(--accent-soft); }
+.tree-more a[aria-current] svg { color: var(--accent-2); }
+.drawer .tree :is(.tree-top, .tree-subs, .tree-more) a { min-height: 44px; }
+.tree a.tree-store { justify-content: space-between; margin-top: 14px; padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: var(--fd-radius-md); }
+.tree a.tree-store > span { display: grid; }
+.tree-store b { font-size: 14px; color: var(--text); }
+.tree-store span small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.tree-store svg { width: 16px; height: 16px; flex: none; transition: transform .2s; }
+.tree-store:hover svg { transform: translateX(3px); }
 
 .pc-media a { display: block; width: 100%; height: 100%; padding: 0; }
 .product-grid.swap { opacity: 0; }
@@ -48,9 +74,17 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .cd-foot p { color: var(--text-2); font-size: 14px; }
 
 @media (min-width: 1200px) {
-  body { padding-left: 264px; }
-  .side { display: block; position: fixed; z-index: 160; inset: 0 auto 0 0; width: 264px; overflow-y: auto; padding: 14px 14px 28px;
-    background: var(--bg-2); border-right: 1px solid var(--border-strong); scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  /* The panel floats over the page, so coloured sections and the footer run on behind it. */
+  body { --side: 288px; padding-left: var(--side); }
+  #site-promo, #view > section:not(.container), #site-footer > .footer { margin-left: calc(-1 * var(--side)); }
+  #view > section:not(.container), #site-footer > .footer { padding-left: var(--side); }
+  .side { display: block; position: fixed; z-index: 140; top: 50px; left: 16px; width: 264px; max-height: calc(100vh - 66px); overflow-y: auto; overscroll-behavior: contain; padding: 12px;
+    border: 1px solid var(--fd-line-strong); border-radius: var(--fd-radius-lg); background: color-mix(in srgb, var(--fd-ink-850) 78%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: var(--fd-shadow-2);
+    transition: top var(--fd-dur-slow) var(--fd-ease-out), max-height var(--fd-dur-slow) var(--fd-ease-out); scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .side:hover, .side:focus-within { scrollbar-color: var(--border-strong) transparent; }
+  body:has(#site-header.is-compact) .side { top: 8px; max-height: calc(100vh - 24px); }
+  :root[data-theme="light"] .side { background: color-mix(in srgb, var(--bg-2) 86%, transparent); border-color: var(--border); box-shadow: 0 14px 40px color-mix(in srgb, var(--text) 9%, transparent); }
   .menu-btn { display: none; }
   .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -65,7 +99,7 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
   .header-actions { margin-left: auto; }
   .menu-btn { display: inline-flex; }
 }
-@media (prefers-reduced-motion: reduce) { .tree-row > button svg, .product-grid { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .side, .tree a, .tree svg, .tree-ico, .product-grid { transition: none; } }
 .drawer .logo { display: flex; padding: 0; color: var(--text); }
 .drawer .logo:hover { background: none; }
 @media (max-width: 680px) {
@@ -173,3 +207,15 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .qa details p { padding: 0 34px 20px 0; line-height: 1.65; color: var(--text-2); }
 @media (max-width: 820px) { .kit { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .qa summary svg { transition: none; } }
+
+/* Community files. */
+.shared { min-width: 0; overflow-wrap: anywhere; }
+.shared:hover { border-color: var(--border-strong); }
+.shared p { white-space: pre-line; }
+.shared-foot { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 10px; font-size: 13px; color: var(--text-2); }
+.shared-foot span { flex: 1; min-width: 0; }
+.shared-foot a:last-child { text-decoration: underline; padding: 10px 0; }
+
+/* Customer reviews, in this shop's colours */
+.rv { --rv-ink: var(--text); --rv-dim: var(--text-2); --rv-card: var(--card); --rv-line: var(--border-strong); --rv-link: var(--accent); }
+:root:not([data-theme="light"]) .rv { --rv-star: #ffc145; }

@@ -27,9 +27,9 @@
      }catch{lock(false);note.textContent='Voting unavailable. Try again later.'}
    }));
  }
- const feed=document.querySelector('[data-editions]'),panel=document.querySelector('[data-reviews]');
+ const feed=document.querySelector('[data-editions]');
  const site=['agency','store','docs','support'].find(k=>document.body.classList.contains(k));
- if(!site||(!panel&&!feed))return;
+ if(!site||!feed)return;
  function editions(rows){
    const kind=({'/portfolio':'Project','/services':'Service','/store':'Product'})[location.pathname];
    const entries=rows.filter(r=>!kind||kind===r.kind);
@@ -63,49 +63,9 @@
    if(entries.length>1)feed.append(filter,note);
    feed.append(grid);feed.hidden=false;
  }
- function reviews(rows){
-   if(!panel||!rows.length)return;
-   for(let i=rows.length-1;i>0;i--){
-     const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];
-   }
-   rows.sort((a,b)=>Number(b.featured)-Number(a.featured));
-   const bar=el('div',null,'tool-head'),grid=el('div',null,'kq-cards'),nav=el('div',null,'tool-actions');
-   bar.append(el('h2','Customer reviews'),nav);
-   const mobile=matchMedia('(max-width: 820px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-   let offset=0,paused=reduce.matches,start=null;
-   const size=()=>Math.min(rows.length,mobile.matches?1:3);
-   function render(step=0){
-     offset=(offset+step+rows.length)%rows.length;
-     nav.hidden=rows.length<=size();
-     grid.replaceChildren();
-     for(let i=0;i<size();i++){
-       const r=rows[(offset+i)%rows.length],card=el('article');
-       card.append(el('small',r.score+' / 5 · '+r.subject),el('blockquote',r.quote),el('strong',r.display));
-       if(r.reply)card.append(el('p','Kwelq · '+r.reply));
-       grid.append(card);
-     }
-   }
-   const toggle=button('',()=>{paused=!paused;state()});
-   function state(){toggle.textContent=paused?'Play':'Pause';grid.setAttribute('aria-live',paused?'polite':'off')}
-   function move(n){paused=true;state();render(n)}
-   nav.append(button('Previous',()=>move(-size())),toggle,button('Next',()=>move(size())));
-   panel.append(bar,grid);panel.hidden=false;panel.tabIndex=0;
-   panel.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-size():size())}});
-   grid.addEventListener('touchstart',e=>{start=e.touches[0].clientX},{passive:true});
-   grid.addEventListener('touchend',e=>{
-     const dx=e.changedTouches[0].clientX-start;
-     if(start!=null&&Math.abs(dx)>60)move(dx<0?size():-size());start=null;
-   });
-   mobile.addEventListener('change',()=>render());
-   reduce.addEventListener('change',()=>{if(reduce.matches){paused=true;state()}});
-   state();render();
-   if(rows.length>1)setInterval(()=>{
-     if(!paused&&!nav.hidden&&!document.hidden&&!panel.matches(':hover,:focus-within'))render(size());
-   },8000);
- }
  const endpoint=api+'/public/'+site;
  fetch(endpoint,options).then(r=>r.ok?r.json():null).then(data=>{
-   if(data){editions(data.entries);reviews(data.reviews)}
+   if(data)editions(data.entries);
  }).catch(()=>{});
 })();
 

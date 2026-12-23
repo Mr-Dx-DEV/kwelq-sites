@@ -1,0 +1,38 @@
+/* Customer reviews at the end of every home page. Each site sets the --rv colours. */
+.rv{--rv-ink:var(--ink);--rv-dim:var(--muted);--rv-card:var(--surface);--rv-line:var(--line);--rv-link:var(--accent);--rv-star:#b86e00;padding-block:clamp(40px,6vw,88px);color:var(--rv-ink);overflow:hidden}
+.rv[hidden]{display:none}
+.rv-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px;margin-bottom:26px}
+.rv h2{margin:0;font-size:clamp(28px,3.6vw,46px);line-height:1.1;color:inherit}
+.rv p{margin:8px 0 0;color:var(--rv-dim);font-size:1rem;line-height:1.6}
+.rv-total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rv-total strong{color:var(--rv-ink)}
+.rv-stars{color:var(--rv-star);letter-spacing:2px;white-space:nowrap}
+.rv-avg{letter-spacing:0;background:linear-gradient(90deg,var(--rv-star) var(--rv-part),var(--rv-line) 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rv-acts{display:flex;flex-wrap:wrap;gap:10px}
+.rv-acts :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border:1px solid var(--rv-line);border-radius:12px;background:transparent;color:var(--rv-ink);font:inherit;font-size:.95rem;font-weight:650;text-decoration:none;cursor:pointer}
+.rv-acts :is(a,button):hover{border-color:var(--rv-link);color:var(--rv-link)}
+.rv-view{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.rv-track{display:flex;width:max-content;min-width:200%}
+/* Each half is at least as wide as the strip, so the same review is never on screen twice at once. */
+.rv-set{display:flex;flex:1 0 auto;min-width:50%;justify-content:space-around;margin:0;padding:4px 0;list-style:none}
+.rv-card{box-sizing:border-box;width:min(340px,82vw);margin-right:18px;padding:22px;border:1px solid var(--rv-line);border-radius:18px;background:var(--rv-card);display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere;color:var(--rv-ink)}
+.rv-card blockquote{margin:0;font-size:1rem;line-height:1.6;white-space:pre-line;color:var(--rv-ink)}
+.rv:not(.rv-still) .rv-card blockquote{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.rv-reply{padding-left:12px;border-left:2px solid var(--rv-line);font-size:.9rem;color:var(--rv-dim)}
+.rv-who{display:flex;align-items:center;gap:12px;margin-top:auto}
+.rv-who img{width:32px;height:32px;border-radius:50%;flex:none;margin:0}
+.rv-who strong,.rv-who small{display:block;line-height:1.4}
+.rv-who small{color:var(--rv-dim);font-size:.82rem;letter-spacing:0;font-weight:450}
+.rv-empty{border:1px dashed var(--rv-line);border-radius:22px;padding:clamp(26px,5vw,52px);text-align:center;background:var(--rv-card)}
+.rv-empty .rv-stars{font-size:26px;letter-spacing:6px;opacity:.45}
+.rv-empty p{max-width:52ch;margin-inline:auto}
+.rv-empty .rv-acts{justify-content:center;margin-top:20px}
+.rv-moving .rv-track{animation:rv-left var(--rv-time,60s) linear infinite;will-change:transform}
+.rv-moving .rv-view:hover .rv-track,.rv-away .rv-track{animation-play-state:paused}
+@keyframes rv-left{to{transform:translateX(-50%)}}
+/* Paused, or a visitor who asked for less motion: one copy, moved by hand. */
+.rv-still .rv-view{overflow-x:auto;scroll-snap-type:x proximity;-webkit-mask-image:none;mask-image:none;padding-bottom:10px}
+.rv-still .rv-track,.rv-still .rv-set{min-width:0}
+.rv-still .rv-card{scroll-snap-align:start}
+.rv-still [aria-hidden=true].rv-set{display:none}
+:root[data-appearance=dark] .rv{--rv-star:#ffc145}
