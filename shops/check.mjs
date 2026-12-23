@@ -68,6 +68,8 @@ for (const id of Object.keys(live)) {
     assert(['protected', 'open', 'free'].includes(p.type), p.slug + ': type is protected, open or free');
     assert((p.type === 'free') === (p.category === 'free'), p.slug + ': free products go in the free category');
     assert(p.type === 'free' ? /^https:\/\//.test(p.url) : Number.isInteger(p.tebex) && !p.url, p.slug + ': free needs url, paid needs only its Tebex number');
+    const own = 'https://' + id + '.kwelq.com/';
+    if (p.type === 'free' && p.url.startsWith(own)) assert(existsSync(join(here, id, p.url.slice(own.length))), p.slug + ': the download is missing');
   }
   const paid = JSON.stringify([shop.products, shop.listings.filter(p => p.type !== 'free')]);
   assert(!/drive\.google|github\.com|dropbox|\.zip/i.test(paid), 'A paid download address is public');

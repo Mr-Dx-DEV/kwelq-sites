@@ -53,9 +53,10 @@
     // Set sales to true only after a test payment has worked.
     tebex: { token: 'qe0e-9d28d248ef3f603f969454976ec486a998339ab4', sales: false },
     // Real products. The first one removes every sample. The README shows how to write one.
-    // All four are The Raider's scripts under the MIT Licence, which needs the credit to stay.
+    // All are The Raider's scripts under the MIT Licence, which needs the credit to stay.
+    // Roulette waits: Tebex's Acceptable Use Policy (1.6) bans gambling items. List it only after Tebex allows it in writing.
     listings: [
-      { slug: 'shieldx', title: 'ShieldX', category: 'scripts', section: '', frameworks: ['Standalone'], type: 'open', tebex: 7147700, own: true,
+      { slug: 'shieldx', title: 'ShieldX', category: 'free', section: '', frameworks: ['Standalone'], type: 'free', url: 'https://fivem.kwelq.com/downloads/shieldx.zip',
         text: 'Checks your server scripts for text used by known FiveM backdoors, each time it starts. Original script by The Raider, MIT Licence.',
         details: ['Prints the resource, file and matching text in the server console', 'Optional Discord webhook alert', 'Stops the server on a match, unless you turn that off', 'Searches a fixed word list, so it cannot find every backdoor', 'Skips files that a resource lists with a wildcard'] },
       { slug: 'blips-creator', title: 'Blips Creator', category: 'scripts', section: '', frameworks: ['QBCore'], type: 'open', tebex: 7147944, own: true,
@@ -63,11 +64,7 @@
         details: ['Opens with /createblip or F7', 'Icon and colour lists, or your own numbers', 'Saves blips in a JSON file', 'Needs qb-core, qb-menu and qb-input', 'Only admins and groups you allow can change blips'] },
       { slug: 'loot-system', title: 'Loot System', category: 'scripts', section: '', frameworks: ['QBCore', 'ESX'], type: 'open', tebex: 7229484, own: true,
         text: 'Players search bins and other props for items or cash. Original script by The Raider, MIT Licence.',
-        details: ['Set items, amounts and chances in one config file', 'A searched prop stays empty until the resource restarts', 'Item names must exist on your server', 'The server picks and gives every reward', 'Needs OneSync'] },
-      { slug: 'roulette', title: 'Roulette', category: 'scripts', section: '', frameworks: ['QBCore', 'ESX'], type: 'open', tebex: 7229546, own: true,
-        pictures: ['images/products/roulette.jpg'],
-        text: 'A colour roulette that players open at a dealer, with bets in in-game cash. Original script by The Raider, MIT Licence.',
-        details: ['Red and black pay 2x, green pays 14x', 'Set the place and the dealer in one config file', 'The server draws the colour and pays. You set the bet limits and chances', 'No number bets, map blip or sound', 'Needs OneSync'] }
+        details: ['Set items, amounts and chances in one config file', 'A searched prop stays empty until the resource restarts', 'Item names must exist on your server', 'The server picks and gives every reward', 'Needs OneSync'] }
     ],
     // Samples were removed when the first real listings came in.
     products: [],

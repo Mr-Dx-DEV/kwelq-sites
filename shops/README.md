@@ -1,6 +1,6 @@
 # Game sites
 
-Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valheim, Luanti, Rust, ARK and Factorio. The Store only links to them. Each site holds its shop, support, guidelines, request tracking, free tools and FAQ. FiveM has four listings that are not on sale yet. The others open as an honest empty shop.
+Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valheim, Luanti, Rust, ARK and Factorio. The Store only links to them. Each site holds its shop, support, guidelines, request tracking, free tools and FAQ. FiveM has one free script and two listings that are not on sale yet. The others open as an honest empty shop.
 
 | Folder | Holds |
 | --- | --- |
@@ -17,7 +17,7 @@ Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valh
 ## Rules
 
 - Products are bought, never requested. Only support and custom work use a request form.
-- Tebex takes every payment. Protected products go to the buyer's Cfx.re account. Open source files are emailed by Tebex after payment. Never put a paid download address in this folder: this repository and its pages are public.
+- Tebex takes every payment. Protected products go to the buyer's Cfx.re account. Open source files are emailed by Tebex after payment. Never put a paid file or its download address in this folder: this repository and its pages are public.
 - List only products the owner made or has written permission to sell.
 
 ## Community files and sellers
@@ -38,9 +38,9 @@ Release the `requests.kwelq.com` change before these pages. Until then the page 
   tebex: 1234567, text: 'One line about it.', details: ['Needs ox_lib'] }
 ```
 
-`type` is `protected`, `open` or `free`. A free product has `url`, its public download address, in place of `tebex`. `pictures` is optional and replaces the Tebex pictures. `own: true` keeps the Tebex description and pictures out, for a listing whose Tebex page is wrong or not cleared.
+`type` is `protected`, `open` or `free`. A free product has `url`, its public download address, in place of `tebex`. Its file can live in the shop's `downloads` folder. Git ignores ZIP files, so add it with `git add -f`. `pictures` is optional and replaces the Tebex pictures. `own: true` keeps the Tebex description and pictures out, for a listing whose Tebex page is wrong or not cleared.
 
-The four listings from the N3X store are The Raider's work under the MIT Licence. Keep the credit in their text and the copyright line in their files. Their files are drafts and are not in Tebex yet.
+The listings from the N3X store are The Raider's work under the MIT Licence. Keep the credit in their text and the copyright line in their files. ShieldX is free and served from `fivem/downloads`. The files for Blips Creator and Loot System are not in Tebex yet. Roulette is left out until Tebex confirms in writing that it may be sold.
 
 3. Put the public token in `tebex.token`. Never the private key.
 4. Turn on Test Mode in Tebex (Settings, Checkout), set `sales: true` in a protected test build and complete one order of each type. Remove test payments afterwards.
