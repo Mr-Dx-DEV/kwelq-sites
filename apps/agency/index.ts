@@ -54,7 +54,7 @@ const help=anchors(`
         <details><summary>Where can I get help with existing work?</summary>
           <p>Reply in your original project thread. Include the step that failed, what you expected and what happened instead.</p></details>
         <a href="/agency/contact">Agency support ↗</a> · <a href="/support/agency">Help centre ↗</a>
-      </section><section class="kq-next"><h2>See our work</h2><p>See how we fixed a failed restart and prevented duplicate signups in two local tests.</p><a href="/portfolio">View portfolio ↗</a></section>
+      </section><section class="kq-next"><h2>See our work</h2><p>See how we repaired a login, a deployment and a duplicate lead problem in our own test projects.</p><a href="/portfolio">View portfolio ↗</a></section>
     </div>`);
 const posts:Pages={...notes,
   '/blog/repair-brief':article('How to brief an AI repair','Turn an unreliable result into a test a developer can repeat.',
@@ -98,7 +98,7 @@ const pages:Pages={
   })),
   '/about':article('About Kwelq','Kwelq is a technology agency for software development, project repair and infrastructure.',
     '<h2>How we approach a project</h2><p>Start with the task a person needs to complete. Agree on an example that shows what success looks like. Test the smallest useful change against it, then document how to operate and maintain the result.</p><h2>Kwelq Store</h2><p>Explore the game directory and free server planning tools. Paid checkout is unavailable.</p>'+buttons(link(url('store'),'Visit Kwelq Store ↗','button'),link('/legal','Legal information'))),
-  '/portfolio':article('Portfolio','See the tests behind two repairs and try three Kwelq tools.',proof+showcases+buttons(link('/services','Explore services ↗'),link('https://requests.kwelq.com/enquiry','Discuss a project ↗','button'))),
+  '/portfolio':article('Portfolio','See the tests behind three repairs and try three Kwelq tools.',proof+showcases+buttons(link('/services','Explore services ↗'),link('https://requests.kwelq.com/enquiry','Discuss a project ↗','button'))),
   '/blog':article('Blog & resources','Practical notes on software projects, repairs and automation.',directory(posts)+buttons(link(url('docs'),'Read the documentation ↗'))),...posts,
   '/quote':article('Project brief guide','Use this guide to describe the task, the problem and the result you need. Send your finished outline through the project form.',
     enquiry({...topics,finish:'Finish an AI-started site or app'})+
@@ -133,7 +133,7 @@ export default site('agency',article('Finish AI-built projects and fix existing 
   <nav class="problem-links" aria-label="Quick project help">${picker}<a href="https://requests.kwelq.com/ticket">Get support ↗</a></nav></div>${sculpture}</section></div>`+
   '<section class="wrap"><h2>What do you need?</h2>'+picker+
   '<div class="kq-cards quote-options"><article><small>01 / Diagnosis</small><h3>Find the cause</h3><p>Show us one broken action. Get a test result and a plan for the repair.</p><a href="/services/bug-fixing">See diagnostic scope →</a></article>'+
-  '<article><small>02 / Deployment</small><h3>Get your app online</h3><p>Move one app to a VPS and check that it comes back after a restart.</p><a href="/portfolio#restart">See the restart test →</a></article>'+
+  '<article><small>02 / Deployment</small><h3>Get your app online</h3><p>Move one app to a VPS and check that it comes back after a restart.</p><a href="/portfolio#restart">See the deployment test →</a></article>'+
   '<article><small>03 / After launch</small><h3>Keep it running</h3><p>Choose monthly support for updates, backups and small fixes.</p><a href="/services/maintenance#monthly-care">Compare monthly plans →</a></article></div></section><section class="practice wrap"><div><span class="overline">Expertise</span><h2>Services</h2>'+link('/services','All services ↗')+
     '<div class="sequence" aria-hidden="true">'+Object.values(services).map(p=>icon(p.icon)).join('')+'</div>'+'</div>'+directory(services)+'</section>'+
   expertise+completion+journey+help+closing('agency')),pages);

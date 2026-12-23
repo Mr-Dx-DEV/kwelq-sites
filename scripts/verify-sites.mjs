@@ -181,7 +181,7 @@ for (const id of ids) {
       }
     }
     const portfolio=await (await run('/portfolio')).text();
-    for(const id of ['restart','retry'])assert(portfolio.includes('id="'+id+'"'));
+    for(const id of ['recovery','restart','retry'])assert(portfolio.includes('id="'+id+'"'));
   }
   if(key==='docs'||key==='support'){
     const search=await run('/search?q=setup&utm_medium=link');
