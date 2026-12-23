@@ -13,7 +13,7 @@
       // Colours of the drawn artwork: centre, middle, edge, line.
       ink: ['#5c1229', '#25101a', '#100d12', '#f4a9ba'],
       footer: 'FiveM weapons, vehicles, scripts, clothing, maps and server packs.',
-      nav: [['server-packs', 'Complete Server Pack'], ['scripts', 'Scripts'], ['clothing', 'Clothes'], ['vehicles', 'Vehicles'], ['maps', 'Maps & MLOs']],
+      nav: [['server-packs', 'Full Server Packs'], [['scripts', 'free'], 'Scripts'], [['maps', 'vehicles', 'clothing', 'weapons'], 'Assets']],
       open: ['weapons', 'vehicles'],
       search: 'Search weapons, vehicles, scripts…',
       // Shown once the shop has real listings.
