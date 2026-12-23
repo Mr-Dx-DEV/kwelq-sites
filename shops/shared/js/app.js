@@ -212,12 +212,17 @@
   var JOIN = (SHARED ? [['https://client.kwelq.com/#sell', 'tag', 'Sell on Kwelq', 'Made something for ' + G.name + '? Apply as a seller. We check each item first.', 'Become a seller']] : [])
     .concat([[APPLY, 'code', 'Work as a developer', 'Send your skills, CV and contact details for paid project work.', 'Apply as a developer']]);
   var join = function () { return JOIN.map(function (j) { return '<a class="join" href="' + j[0] + '"' + ext(j[0]) + '><span class="di">' + I(j[1]) + '</span><span><b>' + j[2] + '</b><small>' + esc(j[3]) + '</small></span><span class="join-go">' + j[4] + ' →</span></a>'; }).join(''); };
-  function catLink(c) { return '<a class="mp-link" href="#c-' + c.slug + '"><span class="mp-pic">' + (c.photo ? '<img src="' + c.photo + '" alt="" loading="lazy" decoding="async">' : I(c.icon)) + '</span><span><b>' + esc(c.name) + '</b><small>' + esc(c.text) + '</small></span></a>'; }
+  function catLink(c) { return '<a class="mp-link" href="#c-' + c.slug + '"><span class="di">' + I(c.icon) + '</span><span><b>' + esc(c.name) + '</b><small>' + esc(c.text) + '</small></span></a>'; }
   // Scripts are chosen by framework: each choice opens the list with that filter on.
   var framed = function (c) { return c.slug === 'scripts' && G.frameworks.length > 1; };
-  var byFramework = function (c) {
-    return G.frameworks.map(function (f) { var n = P.filter(function (p) { return p.cat === c.slug && p.fw.indexOf(f) >= 0; }).length; return '<a href="#c-' + c.slug + '" data-fw="' + f + '"><span>' + f + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</a>'; }).join('');
-  };
+  var FW_ICONS = ['cube', 'grid', 'server', 'code'];
+  function byFramework(c, full) {
+    return G.frameworks.map(function (f, i) {
+      var n = P.filter(function (p) { return p.cat === c.slug && p.fw.indexOf(f) >= 0; }).length, to = 'href="#c-' + c.slug + '" data-fw="' + f + '"';
+      return full ? '<a class="mp-link" ' + to + '><span class="di">' + I(f === 'Standalone' ? 'code' : FW_ICONS[i]) + '</span><span><b>' + f + '</b><small>' + (n ? n + (n === 1 ? ' script' : ' scripts') : f === 'Standalone' ? 'No framework needed' : 'Scripts for ' + f) + '</small></span></a>' :
+        '<a ' + to + '><span>' + f + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</a>';
+    }).join('');
+  }
   function catBox(c) {
     return '<div class="mp-cat">' + catLink(c) + (c.subs.length ? '<div class="mp-subs">' + c.subs.map(function (s) { return '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>'; }).join('') + '</div>' : '') + '</div>';
   }
@@ -229,8 +234,8 @@
     var rest = C.filter(function (c) { return !inBar(c.slug); });
     return '<nav class="nav" aria-label="Main">' + BAR.map(function (b) {
       var c = cat(b.slugs[0]);
-      if (b.slugs.length > 1) return drop(c.slug, b.name, '<div class="mp-cats">' + b.slugs.map(cat).map(catBox).join('') + '</div>');
-      if (framed(c)) return drop(c.slug, b.name, '<div class="mp-group"><h2>Choose your framework</h2><div class="mp-fw">' + byFramework(c) + '</div><a class="mp-every" href="#c-' + c.slug + '">All scripts →</a></div>');
+      if (framed(c)) return drop(c.slug, b.name, '<div class="mp-group"><h2>Choose your framework</h2><div class="mp-fw">' + byFramework(c, true) + '</div></div><div class="mp-group"><h2>Or browse</h2><div class="mp-fw">' + entry(['#c-' + c.slug, 'grid', 'All scripts', 'Every framework']) + b.slugs.slice(1).map(cat).map(catLink).join('') + '</div></div>');
+      if (b.slugs.length > 1) return drop(c.slug, b.name, '<div class="mp-cats' + (b.slugs.length % 2 ? '' : ' even') + '">' + b.slugs.map(cat).map(catBox).join('') + '</div>');
       return '<div class="nav-item" data-menu="' + c.slug + '"><a class="nav-link" href="#c-' + c.slug + '">' + esc(b.name) + '</a></div>';
     }).join('') +
       drop('services', SERVICES, group('Get help', [by('#support'), by(BUG), by('#track')]) + group('Guides and tools', [by('#guidelines'), by('#tools'), by('#faq')]) + group('Made for you', [by('#custom')]) + '<div class="mp-join">' + join() + '</div>') +

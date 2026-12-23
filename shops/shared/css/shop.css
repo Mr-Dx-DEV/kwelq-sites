@@ -105,17 +105,8 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .mp h2 { margin: 6px 6px 8px; font: 600 12.5px var(--font); letter-spacing: 0; color: var(--muted); }
 .mp-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(900px, calc(100vw - 80px)); }
 .mp-cat { padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--text) 3.5%, transparent); }
-.mp-fw { display: grid; grid-template-columns: repeat(2, 150px); gap: 8px; }
-.mp-fw a, .mp-every { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 14px; border-radius: 13px; background: color-mix(in srgb, var(--text) 5%, transparent); font-size: 14.5px; font-weight: 600; }
-.mp-fw a { color: var(--text); }
-.mp-fw a[aria-current] { background: var(--accent); color: #fff; }
-.mp-fw small { font-size: 12.5px; color: var(--muted); }
-.mp-fw a[aria-current] small { color: inherit; }
-.mp-every { margin-top: 8px; background: none; }
-.mp .mp-every { color: var(--accent-2); }
-.mp-pic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 12px; color: var(--accent-2); background: var(--accent-soft); }
-.mp-pic img { width: 100%; height: 100%; object-fit: cover; }
-.mp-pic svg { width: 21px; height: 21px; }
+.mp-cats.even { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 640px; }
+.mp-fw { display: grid; grid-template-columns: repeat(2, 210px); gap: 4px; }
 .mp-subs { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px; }
 .mp-subs a { display: flex; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 99px; background: var(--lift); font-size: 12.5px; font-weight: 500; }
 .mp .mp-subs a:hover { background: color-mix(in srgb, var(--text) 14%, transparent); }
