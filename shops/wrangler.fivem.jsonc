@@ -1,0 +1,9 @@
+{
+  // fivem.kwelq.com. Build first: node shops/build.mjs shops/dist site
+  "name": "kwelq-fivem-shop",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./dist/fivem", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "fivem.kwelq.com", "custom_domain": true }]
+}
