@@ -25,6 +25,10 @@ The public contact is support@kwelq.com. Preserve notices, media licenses and th
 
 The public applications handle read-only requests. Game-specific intake links become active only when the current Store feed confirms availability. General request links and case tracking remain available separately. No purchase, identity, delivery or database service is enabled by this source.
 
+## Caching and links
+
+Pages are never stored. Styles, scripts and link previews carry a content version in their address and may be stored for a year. Fonts and artwork keep plain addresses and may be stored for 30 days, so give replaced artwork a new file name. Unknown query parameters and trailing slashes redirect to the canonical page.
+
 ## Verification
 
 Run the site checks in a clean checkout with the locked dependencies. They exercise closed builds, the in-memory Worker packages, static asset digests and routing, without publishing files from a release build. The browser job uses an isolated test dependency lock and a local Chrome executable. Browser requests are intercepted offline. Successful checks do not grant production approval.

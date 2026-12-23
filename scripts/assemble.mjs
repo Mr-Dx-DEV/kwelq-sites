@@ -5,7 +5,7 @@ import {json, sha, headers, routes} from '../pages.mjs';
 
 export function assemble(bundle, origin, wrapper) {
   const files = {'_routes.json': routes};
-  const mime = {css:'text/css',js:'text/javascript',woff2:'font/woff2',webp:'image/webp',txt:'text/plain'};
+  const mime = {css:'text/css',js:'text/javascript',woff2:'font/woff2',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain'};
   const assets = {};
   for (const n of [...bundle.keys()].sort()) {
     if (n === 'index.js' || n === 'sha256.json') continue;

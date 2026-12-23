@@ -2,12 +2,13 @@ import {publicMedia} from './public-media.mjs';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { escapeHtml as esc } from './escape';
-import { discoverable, article, cards, favicon, layout, link, plans, prose, search, url, type Article, type Site, type Pages } from './ui';
+import { asset, discoverable, article, cards, favicon, layout, link, plans, prose, search, url, type Article, type Site, type Pages } from './ui';
 import { agencyRedirect } from './hosts.mjs';
 
 export type Bindings = {ASSETS:{fetch(request:Request):Promise<Response>}};
 type Extension = {
   paths:string[];
+  params?:readonly string[];
   search?:(q:string,hits:string[])=>Article;
   searchText?:(path:string)=>string;
   render:(request:Request,env:Bindings)=>Promise<Response|Article|null>;
@@ -32,13 +33,6 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
     const alias=id==='agency' && agencyRedirect(req.url,req.method);
     if(alias) return c.redirect(alias.location,301);
     if(u.origin!==plans[id].origin) return c.text('Unknown host',404);
-    if(u.search.length>1500)return c.text('Invalid query',400);
-    // Clean known campaign decorations on safe navigation only. Keep search and catalogue filters.
-    const tags=[...u.searchParams.keys()].filter(k=>/^(?:utm_(?:source|medium|campaign|term|content|id)|gclid|fbclid|msclkid)$/.test(k));
-    if(tags.length){
-      for(const tag of tags)u.searchParams.delete(tag);
-      return c.redirect(u.toString(),302);
-    }
     const renderPage=(p:Article)=>{
       const index=discoverable(id,path)&&!u.search;
       if(index)c.header('X-Robots-Tag','index, follow');
@@ -49,11 +43,30 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
     if(path==='/robots.txt') return c.text('User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: '+url(id,'/sitemap.xml')+'\n');
     if(path==='/sitemap.xml') return c.body('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+sitemap+'</urlset>',200,{'Content-Type':'application/xml'});
     if(publicMedia[id].some(file=>'/'+file===path)||['/site.css','/site.js','/appearance.js'].includes(path)) {
-      const asset=await c.env.ASSETS.fetch(new Request(url(id,path)));
-      return asset.status===200 && asset.body?c.body(asset.body,200,{'Content-Type':asset.headers.get('content-type')!}):c.text('Missing asset',404);
+      const file=await c.env.ASSETS.fetch(new Request(url(id,path)));
+      if(file.status!==200 || !file.body)return c.text('Missing asset',404);
+      // Only the exact current version may be kept for a year. During a release or a
+      // rollback, an address from another version must not store these bytes.
+      const version=u.searchParams.get('v');
+      const cache=version?(asset(path)===path+'?v='+version?'public, max-age=31536000, immutable':'no-store'):
+        /\.(?:woff2|webp)$/.test(path)?'public, max-age=2592000':'no-cache';
+      return c.body(file.body,200,{'Content-Type':file.headers.get('content-type')!,'Cache-Control':cache});
+    }
+    // Search, catalogue filters and nothing else. Drop referral tags and unknown parameters
+    // instead of refusing the visit, and send a trailing slash to the canonical address.
+    const page=Object.hasOwn(pages,path)?pages[path]:undefined;
+    const searching=path==='/search' && (id==='docs'||id==='support');
+    const trimmed=path.replace(/\/+$/,'')||'/';
+    const known=trimmed==='/search'&&(id==='docs'||id==='support')?['q']:
+      trimmed==='/'||Object.hasOwn(pages,trimmed)?[]:extra?.params??[];
+    const unknown=[...new Set(u.searchParams.keys())].filter(key=>!known.includes(key));
+    if(unknown.length || trimmed!==path){
+      for(const key of unknown)u.searchParams.delete(key);
+      // Build from the fixed origin so a path beginning with // cannot change the host.
+      return c.redirect(url(id,trimmed)+(u.searchParams.size?'?'+u.searchParams:''),unknown.length?302:301);
     }
     if(u.searchParams.size && (u.searchParams.size!==new Set(u.searchParams.keys()).size || u.search.length>1500)) return c.text('Invalid query',400);
-    if(path==='/search' && (id==='docs'||id==='support')){
+    if(searching){
       const parsed=query.safeParse(Object.fromEntries(u.searchParams));
       if(!parsed.success) return c.text('Enter a search term up to 80 characters.',400);
       const terms=parsed.data.q.toLowerCase().split(/\s+/);
@@ -70,9 +83,7 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
         link('/agency','Agency enquiries')+link('/products','Kwelq Store product help')+link('/knowledge','Knowledge base')+'</div>');
       return c.html(layout(id,path,article('Search','Search results','<section class="wrap band support-results"><h1>Results for “'+esc(parsed.data.q)+'”</h1>'+body+'</section>')));
     }
-    const page=Object.hasOwn(pages,path)?pages[path]:undefined;
     if(path==='/' || page) {
-      if(u.search) return c.text('Invalid query',400);
       if(!page)return renderPage(home);
       const custom=id==='docs'||(id==='agency'&&path==='/contact');
       const label={agency:'Kwelq',store:'Kwelq Store',docs:'Documentation',support:'Support'}[id];

@@ -47,7 +47,7 @@ const artwork = (id:string, view:'poster'|'tile'|'detail', first=false) => {
   const full=id==='fivem'?1664:1168;
   const set=base+'512.webp 512w, '+base+'896.webp 896w'+(view==='tile'?'':', '+base+full+'.webp '+full+'w');
   const sizes=view==='tile'?'(max-width:640px) 92vw, (max-width:970px) 45vw, min(30vw, 640px)':
-    view==='detail'?'(max-width:800px) 92vw, min(75vw, 1640px)':'(max-width:900px) 91vw, min(51vw, 1130px)';
+    view==='detail'?'(max-width:800px) 92vw, min(75vw, 1640px)':'(max-width:900px) and (min-resolution:2.5dppx) 61vw, (max-width:900px) 91vw, min(51vw, 1130px)';
   // Load only the first slide on first paint. Hydrate subsequent sources just in time.
   const deferred=view==='poster'&&!first;
   const src=deferred?'data-src':'src';
@@ -165,6 +165,7 @@ function unavailable(status:400|404){
 }
 export default site('store',home,{},{
   paths:['/store',...routes.keys(),...paths],
+  params:Object.keys(query.shape),
   async render(req){
     const u=new URL(req.url);
     const clean=u.pathname.replace(/\/$/,'');

@@ -39,7 +39,7 @@ export function assets(id){
   for(const {file,sites,sha256} of media){
     const scope=[id];
     if(!scope.some(key=>publicMedia[key].includes(file))) continue;
-    if(!/^[a-z0-9-]+\.(webp|woff2|txt)$/.test(file) ||
+    if(!/^[a-z0-9-]+\.(webp|jpg|woff2|txt)$/.test(file) ||
       scope.some(key=>publicMedia[key].includes(file)&&!sites.includes(key))) throw Error('Invalid media scope');
     const path='apps/media/'+file;
     safe(path);

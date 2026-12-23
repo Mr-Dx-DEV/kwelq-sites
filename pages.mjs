@@ -46,7 +46,7 @@ export function emit(packages) {
     assert.equal(expected['_routes.json'], pins['_routes.json']);
     assert(files['_worker.js'] && expected['_worker.js']);
     for (const [name, bytes] of Object.entries(files)) {
-      assert(/^(?:_routes\.json|_worker\.js|[a-z0-9][a-z0-9.-]*\.(?:js|css|txt|woff2|webp))$/.test(name));
+      assert(/^(?:_routes\.json|_worker\.js|[a-z0-9][a-z0-9.-]*\.(?:js|css|txt|woff2|webp|jpg))$/.test(name));
       assert.equal(sha(bytes), expected[name], 'Unexpected bytes for ' + name);
     }
   }

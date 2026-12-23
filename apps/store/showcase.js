@@ -424,7 +424,7 @@ function KQParticles(stage, canvas) {
       return;
     }
     const next=(index+1)%count;
-    if (!save) prefetch=setTimeout(()=>load(next),Math.min(interval*.5,2000));
+    if (!save) prefetch=setTimeout(()=>load(next),interval-1500);
     const tick=picks[index].querySelector('i');
     try {
       if (tick.animate) elapsed=tick.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],

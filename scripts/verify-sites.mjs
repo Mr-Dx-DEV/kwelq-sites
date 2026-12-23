@@ -101,12 +101,43 @@ for (const id of ids) {
   assert.equal(campaign.status,302);
   assert.equal(campaign.headers.get('location'),origin+'/');
   assert.match(await (await run('/robots.txt')).text(),/Allow: \/\nDisallow: \/admin/);
+  // Referral tags and unknown parameters must never cost a visit. Known filters survive.
+  for(const tag of ['srsltid=x','gbraid=x','ref=a&ref=b','utm_id='+'x'.repeat(1600)]){
+    const visit=await run('/?'+tag);
+    assert.equal(visit.status,302,tag);
+    assert.equal(visit.headers.get('location'),origin+'/');
+  }
+  const inner={agency:'/services',store:'/store',docs:'/installation',support:'/faq'}[key];
+  const slash=await run(inner+'/');
+  assert.equal(slash.status,301);
+  assert.equal(slash.headers.get('location'),origin+inner);
+  const both=await run(inner+'/?ref=x');
+  assert.equal(both.status,302);
+  assert.equal(both.headers.get('location'),origin+inner);
+  const foreign=await run(origin+'//example.com/');
+  assert.equal(new URL(foreign.headers.get('location')).origin,origin);
+  // Versioned links may be stored. Pages and mismatched versions may not.
+  const front=await run('/');
+  assert.equal(front.headers.get('cache-control'),'no-store');
+  const markup=await front.text();
+  const cached=async path=>(await app.fetch(new Request(origin+path),{ASSETS:{fetch:async input=>
+    new Response(files[new URL(input.url).pathname.slice(1)])}},{})).headers.get('cache-control');
+  for(const name of ['appearance.js','site.css','site.js','preview-'+key+'.jpg']){
+    const href='/'+name+'?v='+pins[id][name].slice(0,12);
+    assert(markup.includes(href),href);
+    assert.equal(await cached(href),'public, max-age=31536000, immutable');
+    assert.equal(await cached('/'+name+'?v=000000000000'),'no-store');
+    assert.equal(await cached('/'+name),'no-cache');
+  }
+  assert.equal(await cached('/dm.woff2'),'public, max-age=2592000');
   const excluded={agency:'/quote',store:'/games/fivem/status',docs:'/search?q=install',support:'/contact'}[key];
   assert(!urls.includes(origin+excluded));
   const page=await run(excluded);
   assert.equal(page.status,200);
   assert.match(page.headers.get('x-robots-tag'),/noindex/);
   if(key==='store'){
+    const filtered=await run('/games/redm/store/?framework=vorp&ref=x&category=scripts');
+    assert.equal(filtered.headers.get('location'),origin+'/games/redm/store?framework=vorp&category=scripts');
     const catalogue=await (await run('/store?game=fivem&category=scripts')).text();
     assert(catalogue.includes('/games/fivem/store?category=scripts'));
     const registry=(await import('../apps/store/games.json',{with:{type:'json'}})).default;
@@ -155,6 +186,7 @@ for (const id of ids) {
   if(key==='docs'||key==='support'){
     const search=await run('/search?q=setup&utm_medium=link');
     assert.equal(search.headers.get('location'),origin+'/search?q=setup');
+    assert.equal((await run('/search/?q=setup')).headers.get('location'),origin+'/search?q=setup');
   }
   for (const url of urls) {
     assert.equal(new URL(url).origin, origin);
