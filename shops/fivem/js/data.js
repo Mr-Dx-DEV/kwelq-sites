@@ -1,5 +1,4 @@
-/* FiveM shop content. Categories, services and guides follow the live request pages.
-   The products list is SAMPLES, shown only while listings is empty. */
+/* FiveM shop content. Categories, services and guides follow the live request pages. */
 (function () {
   'use strict';
   // To rename a section, change its label here. The first value is part of the address.
@@ -20,13 +19,15 @@
     home: {
       title: [['FiveM', ' Premium'], ['Scripts', ', MLOs &'], ['', 'Server Packs']],
       sub: 'Pick a script, MLO, vehicle or a complete server. Pay through Tebex, then download and install.',
+      // Shown in place of the line above until sales open.
+      soon: 'The first scripts are listed. Read what each one does and which framework it needs. Sales are not open yet.',
       checks: ['Scripts', 'Vehicles', 'Interiors'],
       trust: [['t-red', 'box', 'Browse', 'FiveM resources'], ['t-blue', 'grid', 'Explore', 'Resource categories'], ['t-green', 'users', 'QB · ESX', 'Framework compatibility'], ['t-amber', 'star', 'Discover', 'Scripts, maps and more']],
       works: ['QBCore', 'ESX', 'QBox', 'Standalone', 'ox_lib', 'oxmysql'],
       build: ['Everything You Need to Build ', 'Epic', ' FiveM Servers'],
       feats: [['code', 'Scripts & Systems', 'Browse jobs, economy systems and other server resources.'], ['building', 'Maps & MLOs', 'Explore interiors and locations for your server world.'], ['car', 'Vehicles', DEBADGED + ', police, EMS and lore-friendly vehicles.'], ['weapon', 'Weapons', 'Single weapons and complete packs.'],
         ['shirt', 'Clothing & Chains', 'Find clothing resources for your community.'], ['server', 'Server Packs', 'Review complete packs and the systems they include.'], ['sliders', 'Framework Filters', 'Narrow the catalogue by listed compatibility.'], ['gift', 'Free Resources', 'Browse the free section of the catalogue.']],
-      featured: ['debadged-coupe', 'garage-system', 'street-weapon-pack', 'streetwear-pack', 'police-cruiser', 'downtown-apartment', 'player-hud', 'starter-roleplay-server'],
+      featured: [],
       tabs: ['vehicles', 'weapons', 'free'],
       terminal: {
         lua: ['-- Kwelq Garage · QBCore example', "local QBCore = exports['qb-core']:GetCoreObject()", "RegisterNetEvent('kwelq-garage:server:store', function(plate)", '    local src = source', '    local Player = QBCore.Functions.GetPlayer(src)', '    if not Player then return end', "    MySQL.update('UPDATE player_vehicles SET state = 1 WHERE plate = ? AND citizenid = ?', { plate, Player.PlayerData.citizenid })", "    TriggerClientEvent('QBCore:Notify', src, 'Vehicle stored', 'success')", 'end)', "print('^2[kwelq-garage] ^7Loaded successfully!')"],
@@ -65,37 +66,8 @@
         text: 'A colour roulette that players open at a dealer, with bets in in-game cash. Original script by The Raider, MIT Licence.',
         details: ['Red and black pay 2x, green pays 14x', 'Set the place and the dealer in one config file', 'The server draws the colour and pays. You set the bet limits and chances', 'No number bets, map blip or sound', 'Needs OneSync'] }
     ],
-    // [title, category, section, frameworks, sample price, 'open' when sold as open source]
-    products: [
-      ['Compact SMG', 'weapons', 'singles', 'Standalone', 8],
-      ['Marksman Rifle', 'weapons', 'singles', 'Standalone', 10],
-      ['Street Weapon Pack', 'weapons', 'packs', 'Standalone', 25, 'open'],
-      ['Patrol Weapon Pack', 'weapons', 'packs', 'Standalone', 30],
-      ['Debadged Coupe', 'vehicles', 'debadged', 'Standalone', 12],
-      ['Debadged Sedan Pack', 'vehicles', 'debadged', 'Standalone', 35],
-      ['Weekend Roadster', 'vehicles', 'standard', 'Standalone', 10],
-      ['Offroad Pickup', 'vehicles', 'standard', 'Standalone', 10, 'open'],
-      ['Police Cruiser', 'vehicles', 'police', 'Standalone', 15],
-      ['Police Fleet Pack', 'vehicles', 'police', 'Standalone', 40],
-      ['Rescue Ambulance', 'vehicles', 'ems', 'Standalone', 15],
-      ['Lore-friendly Muscle Car', 'vehicles', 'lore', 'Standalone', 12],
-      ['Garage System', 'scripts', '', 'QBCore,QBox,ESX', 20, 'open'],
-      ['Player HUD', 'scripts', '', 'QBCore,QBox', 15],
-      ['Delivery Job', 'scripts', '', 'QBCore,ESX', 18, 'open'],
-      ['Shop Management', 'scripts', '', 'QBCore,QBox,ESX', 25],
-      ['Oversized Hoodie', 'clothing', 'singles', 'Standalone', 5],
-      ['Streetwear Pack', 'clothing', 'packs', 'Standalone', 20, 'open'],
-      ['Lore-friendly Work Uniforms', 'clothing', 'lore', 'Standalone', 15],
-      ['Link Chain', 'clothing', 'chains', 'Standalone', 6],
-      ['Pendant Chain Set', 'clothing', 'chains', 'Standalone', 14],
-      ['Downtown Apartment', 'maps', '', 'Standalone', 25, 'open'],
-      ['Corner Garage Interior', 'maps', '', 'Standalone', 20],
-      ['Starter Roleplay Server', 'server-packs', '', 'QBCore', 80, 'open'],
-      ['Advanced Roleplay Server', 'server-packs', '', 'QBox', 150],
-      ['Simple Speedometer', 'free', '', 'Standalone', 0],
-      ['Parking Props', 'free', '', 'Standalone', 0],
-      ['Loading Screen', 'free', '', 'Standalone', 0]
-    ],
+    // Samples were removed when the first real listings came in.
+    products: [],
     // What a real listing should tell the buyer, by category.
     details: {
       weapons: ['Weapon name and spawn code', 'Damage, recoil and ammo settings', 'Attachments and tints', 'Inventory item and icon'],

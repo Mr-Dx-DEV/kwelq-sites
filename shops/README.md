@@ -1,6 +1,6 @@
-# Game shops (preview)
+# Game shops
 
-FiveM and RedM shops, each with its own look. Nothing here is built, deployed or linked by the four public sites. FiveM has four draft listings, RedM has samples, and checkout is closed.
+FiveM and RedM shops, each with its own look. The four public sites do not build or link this folder. FiveM has four listings that are not on sale yet. RedM has only samples, so it stays a preview.
 
 | Folder | Holds |
 | --- | --- |
@@ -8,7 +8,8 @@ FiveM and RedM shops, each with its own look. Nothing here is built, deployed or
 | `fivem`, `redm` | Each shop's page, content (`js/data.js`) and pictures. RedM also has its own colours (`css/redm.css`) |
 
 - Preview: run `node shops/build.mjs /tmp/shops`, then serve `/tmp/shops/fivem` or `/tmp/shops/redm` with any static server.
-- Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Search engines are kept out until sales are open.
+- Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Search engines are kept out until sales are open. Until then listings say "Not on sale yet", show no price and do not contact Tebex.
+- Put FiveM live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.fivem.jsonc`. It is the Worker `kwelq-fivem-shop` on `fivem.kwelq.com`. Merging does not deploy it.
 - Check the content: run `node shops/check.mjs`.
 - Change a name: edit the label in `js/data.js`. "Debadged" is one value at the top of the FiveM file.
 
@@ -35,9 +36,9 @@ The four listings from the N3X store are The Raider's work under the MIT Licence
 3. Put the public token in `tebex.token`. Never the private key.
 4. Turn on Test Mode in Tebex (Settings, Checkout), set `sales: true` in a protected test build and complete one order of each type. Remove test payments afterwards.
 
-## Before this can go live
+## Before sales can open
 
 - Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex and have not run on a FiveM server, and RedM needs its own store and token.
 - Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
 - In Cloudflare Turnstile, allow `fivem.kwelq.com` and `redm.kwelq.com` for the request form's widget. Without this the check on the form fails.
-- Point `fivem.kwelq.com` and `redm.kwelq.com` here. They redirect to the Store today.
+- `redm.kwelq.com` still redirects to the Store. Give it its own Worker once it has real products.

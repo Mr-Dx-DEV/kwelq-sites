@@ -62,6 +62,9 @@ for (const id of ['fivem', 'redm']) {
   // Search engines stay out until real products are on sale.
   writeFileSync(join(dir, 'robots.txt'), 'User-agent: *\n' + (open ? 'Allow: /\nSitemap: ' + origin + '/sitemap.xml\n' : 'Disallow: /\n'));
   if (open) writeFileSync(join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + listed.map(a => '<url><loc>' + origin + a + '</loc></url>').join('\n') + '\n</urlset>\n');
+  // Addresses the game links used before the shop had its own site.
+  writeFileSync(join(dir, '_redirects'), ['/store /products', '/services /custom-work', '/servers /server-packs', '/guides /guidelines', '/status https://store.kwelq.com/games/' + id + '/status']
+    .flatMap(line => { const [from, to] = line.split(' '); return [from, from + '/'].map(a => a + ' ' + to + ' 302'); }).join('\n') + '\n');
   writeFileSync(join(dir, '_headers'), `/*
   Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://headless.tebex.io https://requests.kwelq.com https://challenges.cloudflare.com; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
