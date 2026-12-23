@@ -35,15 +35,24 @@ test('hovering artwork freezes rotation and manual navigation still works',async
   assert.equal(await play.getAttribute('aria-pressed'),'true');
   await page.locator('.kq-seek button').nth(1).click();
   await page.waitForSelector('.art-link[href="https://redm.kwelq.com/"]');
+  await page.locator('.kq-seek button').nth(6).click();
+  await cover.waitFor({state:'hidden'});
+  await page.locator('.poster-label .soon:visible').waitFor();
+  await page.locator('.kq-seek button').nth(0).click();
+  await page.waitForSelector('.art-link[href="https://fivem.kwelq.com/"]');
   await play.click();
   assert.equal(await play.getAttribute('aria-pressed'),'false');
 });
-test('every game tile opens its own site and the filter still finds it',async t=>{
+test('open game tiles lead to their site, upcoming ones nowhere, and the filter still finds it',async t=>{
   const page=await fixture(t,'/');
   const tiles=page.locator('#games a[data-game]');
-  const links=await tiles.evaluateAll(all=>all.map(a=>[a.dataset.game,a.href]));
+  const links=await tiles.evaluateAll(all=>all.map(a=>[a.dataset.game,a.href,a.textContent.includes('Upcoming')]));
   assert.equal(links.length,9);
-  for(const [id,href] of links)assert.equal(href,'https://'+id+'.kwelq.com/');
+  for(const [id,href,soon] of links){
+    const open=['fivem','redm','minecraft'].includes(id);
+    assert.equal(href,open?'https://'+id+'.kwelq.com/':'',id);
+    assert.equal(soon,!open,id);
+  }
   await page.locator('.n3-filter input').fill('blueprints');
   assert.equal(await page.locator('#games a[data-game]:visible').count(),1);
 });

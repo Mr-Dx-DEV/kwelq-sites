@@ -4,7 +4,7 @@ import {games} from '../../kwelq-visual/categories.mjs';
 import {terrain} from '../../kwelq-visual/terrain.mjs';
 import {article,icon,link,url,type Icon} from '../ui';
 import {records,type RecordView} from './records';
-import {gameSite,categoryPath} from './gamesites.mjs';
+import {gameSite,open,categoryPath} from './gamesites.mjs';
 
 export const entries=Object.entries(games) as [string,[string,string[]]][];
 export const sectionNames=new Map([
@@ -12,8 +12,12 @@ export const sectionNames=new Map([
   ['clothing','Clothing'],['server-packs','Server packs'],['free-assets','Free items']
 ]);
 export const categoryKey=(label:string)=>[...sectionNames].find(([,name])=>name===label)?.[0]??label.toLowerCase().replaceAll(' ','-');
-const kinds=[...new Set(entries.flatMap(([, [,labels]])=>labels))];
+// The catalogue lists only games that have a site. Upcoming games are on the home page.
+const live=entries.filter(([id])=>open.has(id));
+const kinds=[...new Set(live.flatMap(([, [,labels]])=>labels))];
 export const topics=new Map(kinds.map(name=>[categoryKey(name),name] as const));
+// Categories that only upcoming games have.
+export const later=new Set(entries.flatMap(([, [,labels]])=>labels.map(categoryKey)).filter(key=>!topics.has(key)&&!sectionNames.has(key)));
 const icons:Record<string,Icon>={Maps:'map',Scripts:'code',Clothing:'shirt',Outfits:'shirt',Vehicles:'vehicle','Free items':'gift','Server tools':'server',Blueprints:'nodes',Worlds:'cloud'};
 const frameworks=new Map([['qbcore','QBCore'],['qbox','Qbox'],['esx','ESX'],['standalone','Standalone'],['vorp','VORP'],['rsg','RSG']]);
 const term=z.string().trim().max(100).optional();
@@ -45,7 +49,7 @@ function tools(p:Filters){
   return `<form class="market-tools" role="search" method="get" action="/store" autocomplete="off">
     <label class="market-query">${icon('search')}<input aria-label="Search catalogue" placeholder="${review?'Search resources':'Search the directory'}" name="q" type="search" maxlength="100" value="${esc(p.q??'')}"><kbd aria-hidden="true">/</kbd></label>
     <button class="market-toggle" type="button" aria-expanded="false" hidden>Filters &amp; sort</button>
-    ${select('game','Game',choices('All games',new Map(entries.map(([id,[name]])=>[id,name]))),p.game)}
+    ${select('game','Game',choices('All games',new Map(live.map(([id,[name]])=>[id,name]))),p.game)}
     ${select('category','Category',choices('All categories',options),p.category)}
     ${select('sort','Sort by',sorts,p.sort)}
     ${review?`<div class="market-extras">
@@ -141,14 +145,14 @@ export function catalogue(raw:Filters,search:string){
       (framework==='all'||normal(r.compatibility).includes(framework))&&
       matches([r.title,r.description,r.compatibility,r.requirements,r.source,r.licence,r.path.split('/').pop(),'FiveM',r.category,r.cents===null?'free':'paid'].join(' '));
   }).sort((a,b)=>sort==='low'?(a.cents??0)-(b.cents??0):sort==='high'?(b.cents??0)-(a.cents??0):compare(a.title,b.title));
-  const groups=kinds.map(name=>({name,group:entries.filter(([id,[title,labels]])=>
+  const groups=kinds.map(name=>({name,group:live.filter(([id,[title,labels]])=>
     labels.includes(name)&&(game==='all'||game===id)&&matches(title+' '+name))}))
     .filter(({name,group})=>group.length&&(category==='all'||categoryKey(name)===category))
     .sort((a,b)=>compare(a.name,b.name));
   const count=review?products.length:groups.length;
   const cards=review?products.slice(start,start+9).map(item=>card(item,search)):
     groups.map(({name,group})=>groupCard(name,group));
-  const gameName=entries.find(([key])=>key===game)?.[1][0];
+  const gameName=live.find(([key])=>key===game)?.[1][0];
   const title=(gameName??(review?'FiveM':'Game'))+' catalogue';
   const result=invalid||(!cards.length?(count?'Page unavailable':review?'No matching records':'No matching categories'):
     count+' '+(review?(count===1?'record':'records'):(count===1?'category':'categories')));

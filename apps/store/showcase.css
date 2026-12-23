@@ -280,3 +280,11 @@ html[data-appearance=light] .kq-seek button[aria-current] i:after {background:#1
 }
 @media(prefers-reduced-motion:reduce){.kq-carousel *,.kq-spotlight * {animation:none!important;transition:none!important}}
 @media(forced-colors:active){.kq-story h1 em {color:CanvasText;-webkit-text-stroke:0}.poster-label {background:Canvas}.kq-seek i {border:2px solid ButtonText}.kq-seek [aria-current] i {border-color:Highlight}}
+
+/* Games that have no site yet: shown, never clickable. */
+.store.classic.home #games .n3xdir-tabs a.upcoming {cursor:default;translate:none;border-color:#ffffff18}
+.store.classic.home #games .n3xdir-tabs a.upcoming:after {content:none}
+.store.classic.home #games .n3xdir-tabs a.upcoming img {filter:saturate(.55) brightness(.72)}
+.store.classic.home #games .n3xdir-tabs a.upcoming span,.store.classic.home #games .n3xdir-tabs a.upcoming:hover span {display:block;width:auto;padding:0 14px;border-radius:20px;font-size:14px;font-weight:650;line-height:32px;background:#06061099;transform:none;translate:none}
+.poster-label .soon {display:inline-block;margin:.6em 0 .2em;padding:0 14px;border:1px solid #ffffff70;border-radius:20px;background:#06061099;color:#fff;font:650 14px/32px DM,sans-serif}
+.art-link[hidden] {display:none}

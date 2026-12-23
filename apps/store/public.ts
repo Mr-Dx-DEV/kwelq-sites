@@ -1,7 +1,7 @@
 import registry from './games.json';
-import {gameSite,viewPath,categoryPath} from './gamesites.mjs';
+import {address,gameSite,open,showcase,viewPath,categoryPath} from './gamesites.mjs';
 import './art.mjs';
-import {catalogue,categoryKey,entries,itemPage,query,sectionNames,topics} from './catalogue';
+import {catalogue,entries,itemPage,later,query,sectionNames,topics} from './catalogue';
 import {records} from './records';
 import { escapeHtml as esc } from '../escape';
 import { site } from '../site';
@@ -57,8 +57,8 @@ const artwork = (id:string, view:'poster'|'tile', first=false) => {
 const glyph=(d:string)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${d}"/></svg>`;
 const allArt=entries.map(([id],i)=>artwork(id,'poster',i===0)).join('');
 const slides=entries.map(([id,[name,labels]],i)=>`<div class="poster-label" data-key="${esc(id)}"${i?' hidden':''}>
-  <h2><a href="${gameSite(id)}/" aria-label="Open Kwelq ${esc(name)}">${esc(name)}${glyph('M5 19 19 5M6 5h13v13')}</a></h2>
-  <a href="${gameSite(id)}/" class="explore-link">Open Kwelq ${esc(name)} ↗</a><p>${labels.map(label=>'<span>'+esc(label)+'</span>').join('')}</p>
+  ${open.has(id)?`<h2><a href="${gameSite(id)}/" aria-label="Open Kwelq ${esc(name)}">${esc(name)}${glyph('M5 19 19 5M6 5h13v13')}</a></h2>
+  <a href="${gameSite(id)}/" class="explore-link">Open Kwelq ${esc(name)} ↗</a>`:`<h2>${esc(name)}</h2><b class="soon">Upcoming</b>`}<p>${labels.map(label=>'<span>'+esc(label)+'</span>').join('')}</p>
 </div>`).join('');
 const prev=glyph('m14.5 5-7 7 7 7'), next=glyph('m9.5 5 7 7-7 7');
 const playback=`<div class="kq-controls">
@@ -72,7 +72,7 @@ const hero=`<section class="kq-spotlight" aria-label="Kwelq Store game resources
  <div class="kq-story">
   <span class="kq-overline"><i aria-hidden="true"></i>Kwelq Store <b aria-hidden="true">/</b> Game directory</span>
   <h1>Game assets<span>.</span><br><em>Server tools<span>.</span></em></h1>
-  <p>Explore maps, scripts and server tools across ${entries.length} games, from FiveM to Factorio. Each game has its own site.</p>
+  <p>Explore maps, scripts and server tools for FiveM, RedM and Minecraft. Each has its own site. More games are upcoming.</p>
   <div class="kq-links">
     <a class="kq-primary" href="#games">Browse games <span>${glyph('M12 4v16M5 13l7 7 7-7')}</span></a>
     <a href="#games">${glyph('M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18zM10 10a2 2 0 1 1 3 1.7Q12 12.3 12 13.5M12 16h.01')}Get server help</a>
@@ -107,18 +107,23 @@ const hero=`<section class="kq-spotlight" aria-label="Kwelq Store game resources
    </dialog>
  </div>
 </div></section>`;
-const directory=`<section id="games" tabindex="-1" class="wrap n3xdir-entry"><div><span class="n3-kicker">Game directory</span><h2>Choose your game</h2><p>Every game has its own site, with its shop, tools, guides and support.</p></div>
+const directory=`<section id="games" tabindex="-1" class="wrap n3xdir-entry"><div><span class="n3-kicker">Game directory</span><h2>Choose your game</h2><p>FiveM, RedM and Minecraft each have their own site, with a shop, tools, guides and support. Games marked Upcoming have no site yet.</p></div>
     <label class="n3-filter" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input aria-label="Filter games by game or category" type="search" placeholder="Find a game or category" maxlength="50" autocomplete="off"></label>
     <div class="directory-feedback"><p role="status" class="n3-status">All games</p>
     <button type="button" hidden data-clear-filter>Clear filter</button>
     <a class="market-jump" href="/store">Explore catalogue ↗</a></div>
     <nav class="n3xdir-tabs" aria-label="Games">`+
-  entries.map(([id,[name,labels]])=>`<a href="${gameSite(id)}/" data-game="${id}" data-keywords="${esc(labels.join(' ').toLowerCase())}">
-    ${artwork(id,'tile')}<small>${labels.length} categories</small><strong>${esc(name)}</strong><span aria-hidden="true">↗</span></a>`).join('')+'</nav></section>';
+  entries.map(([id,[name,labels]])=>{
+    const tile=(top:string,mark:string)=>`data-game="${id}" data-keywords="${esc(labels.join(' ').toLowerCase())}">
+    ${artwork(id,'tile')}${top}<strong>${esc(name)}</strong>${mark}</a>`;
+    // An upcoming game is a card without an address, so it cannot be opened.
+    return open.has(id)?`<a href="${gameSite(id)}/" `+tile(`<small>${labels.length} categories</small>`,'<span aria-hidden="true">↗</span>'):
+      '<a class="upcoming" '+tile('','<span>Upcoming</span>');
+  }).join('')+'</nav></section>';
 // Free tools, FAQ, guidelines, support and tracking live on each game's own site.
 const names='<section class="wrap game-names"><p>Game names show which site each product belongs to. Kwelq is not affiliated with any game or its publisher. The pictures are original concept art.</p></section>';
-const summary='Choose a game and open its own Kwelq site for products, free server tools, guides and support.';
+const summary='Choose FiveM, RedM or Minecraft and open its own Kwelq site for products, free server tools, guides and support.';
 const home=article('Game assets and server tools',summary,hero+directory+names+closing('store'));
 const aliases=new Map([
   ['/services','/#games'],['/services.html','/#games'],
@@ -140,7 +145,7 @@ for(const [prefix,slug] of guides){
 const moved=new Map([['/server-packs','/server-packs'],['/server-packs.html','/server-packs'],['/free-resources','/free'],['/free-assets.html','/free'],
   ['/tools/load-order','/tools/load-order'],['/tools/launch-checklist','/tools/launch-checklist']].map(([from,to])=>[from!,gameSite('fivem')+to] as const));
 const known=(id:string,key:string)=>sectionNames.has(key)&&(id==='fivem'||id==='redm')||Object.hasOwn(registry[id as keyof typeof registry].categories,key);
-// The page on a game's own site for an old Store address, or undefined when there never was one.
+// Where an old Store address leads now, or undefined when there never was one.
 function gamePage(path:string,category?:string){
   const [,root,first,second='',extra]=path.split('/');
   if(extra!==undefined||!first)return;
@@ -148,10 +153,10 @@ function gamePage(path:string,category?:string){
   if(root!=='games'&&root!=='game'&&root!=='free')return;
   const id=first==='5m'&&root!=='free'?'fivem':first;
   if(!Object.hasOwn(registry,id)||(root!=='games'&&second))return;
-  if(root==='free')return gameSite(id)+viewPath(id,'free');
-  if(category&&category!=='all'&&(!second||second==='store')&&known(id,category))return gameSite(id)+categoryPath(id,category);
+  if(root==='free')return address(id,viewPath(id,'free'));
+  if(category&&category!=='all'&&(!second||second==='store')&&known(id,category))return address(id,categoryPath(id,category));
   const view=viewPath(id,second);
-  if(view)return gameSite(id)+view;
+  if(view)return address(id,view);
   return id==='redm'&&known(id,second)?gameSite(id)+categoryPath(id,second):undefined;
 }
 // Temporary, so browsers do not remember it if a release has to go back.
@@ -186,7 +191,8 @@ export default site('store',home,{},{
       const key=(p.c||p.category||'all').toLowerCase();
       const slug=legacyCategories.get(key)??key;
       const {game,category,c,search,framework,...rest}=p;
-      if(game&&game!=='all')return move(slug==='all'?gameSite(game)+'/products':known(game,slug)?gameSite(game)+categoryPath(game,slug):gameSite(game)+'/products');
+      if(game&&game!=='all')return move(address(game,known(game,slug)?categoryPath(game,slug):'/products'));
+      if(later.has(slug))return move(showcase);
       if(slug!=='all'&&!sectionNames.has(slug)&&!topics.has(slug))return null;
       if(slug!=='all'&&game!=='all'&&sectionNames.has(slug))return move(gameSite('fivem')+categoryPath('fivem',slug));
       if(search&&!rest.q)rest.q=search;
@@ -203,6 +209,7 @@ export default site('store',home,{},{
     if(/^\/(?:products|resources)\//.test(u.pathname))return unavailable(404);
     if(u.pathname==='/store'){
       if(p.c&&p.category&&p.c!==p.category)return unavailable(400);
+      if((p.game&&p.game!=='all'&&!open.has(p.game))||later.has(p.category||p.c||''))return move(showcase);
       return catalogue(p,u.search);
     }
     return null;
