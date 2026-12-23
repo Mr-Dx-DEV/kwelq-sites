@@ -72,7 +72,7 @@ export function shop(id) {
       frameworks: game.frameworks.filter(f => f !== 'Not sure'),
       ink: [shade(own.colours[0], .55), shade(own.colours[0], .22), '#0c0d10', own.colours[1]],
       footer: name + ' ' + list.slice(0, -1).join(', ') + ' and ' + list.at(-1) + '.',
-      nav: categories.map(c => [c.slug, c.name]), open: [], search: 'Search ' + list[0] + ', ' + list[1] + '…',
+      open: [], search: 'Search ' + list[0] + ', ' + list[1] + '…',
       promo: categories.slice(0, 3).map(c => c.name).join(', ') + ' for ' + name, live: 'Ready-made for ' + name
     },
     home: {
