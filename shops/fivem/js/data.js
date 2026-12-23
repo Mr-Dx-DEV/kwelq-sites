@@ -56,14 +56,14 @@
         details: ['Prints the resource, file and matching text in the server console', 'Optional Discord webhook alert', 'Stops the server on a match, unless you turn that off', 'Searches a fixed word list, so it cannot find every backdoor', 'Skips files that a resource lists with a wildcard'] },
       { slug: 'blips-creator', title: 'Blips Creator', category: 'scripts', section: '', frameworks: ['QBCore'], type: 'open', tebex: 7147944, own: true,
         text: 'Create, edit and delete map blips from an in-game menu. Original script by The Raider, MIT Licence.',
-        details: ['Opens with /createblip or F7', 'Icon and colour lists, or your own numbers', 'Saves blips in a JSON file', 'Needs qb-core, qb-menu and qb-input', 'Any player can open the menu. It has no admin check yet'] },
+        details: ['Opens with /createblip or F7', 'Icon and colour lists, or your own numbers', 'Saves blips in a JSON file', 'Needs qb-core, qb-menu and qb-input', 'Only admins and groups you allow can change blips'] },
       { slug: 'loot-system', title: 'Loot System', category: 'scripts', section: '', frameworks: ['QBCore', 'ESX'], type: 'open', tebex: 7229484, own: true,
         text: 'Players search bins and other props for items or cash. Original script by The Raider, MIT Licence.',
-        details: ['Set items, amounts and chances in one config file', 'A searched prop stays empty until the resource restarts', 'Item names must exist on your server', 'Rewards are not checked by the server yet'] },
+        details: ['Set items, amounts and chances in one config file', 'A searched prop stays empty until the resource restarts', 'Item names must exist on your server', 'The server picks and gives every reward', 'Needs OneSync'] },
       { slug: 'roulette', title: 'Roulette', category: 'scripts', section: '', frameworks: ['QBCore', 'ESX'], type: 'open', tebex: 7229546, own: true,
         pictures: ['images/products/roulette.jpg'],
         text: 'A colour roulette that players open at a dealer, with bets in in-game cash. Original script by The Raider, MIT Licence.',
-        details: ['Red and black pay 2x, green pays 14x', 'Set the place and the dealer in one config file', 'No number bets, map blip or sound', 'Winnings are not checked by the server yet'] }
+        details: ['Red and black pay 2x, green pays 14x', 'Set the place and the dealer in one config file', 'The server draws the colour and pays. You set the bet limits and chances', 'No number bets, map blip or sound', 'Needs OneSync'] }
     ],
     // [title, category, section, frameworks, sample price, 'open' when sold as open source]
     products: [

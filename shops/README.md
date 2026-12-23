@@ -37,7 +37,7 @@ The four listings from the N3X store are The Raider's work under the MIT Licence
 
 ## Before this can go live
 
-- Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex, Loot System and Roulette need server-side checks on what they pay out, and RedM needs its own store and token.
+- Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex and have not run on a FiveM server, and RedM needs its own store and token.
 - Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
 - In Cloudflare Turnstile, allow `fivem.kwelq.com` and `redm.kwelq.com` for the request form's widget. Without this the check on the form fails.
 - Point `fivem.kwelq.com` and `redm.kwelq.com` here. They redirect to the Store today.
