@@ -25,25 +25,35 @@ export function offer(id:string){
   if(id==='maintenance')return plans;
   if(!Object.hasOwn(packages,id))return '';
   const [name,usd,hours,scope]=packages[id as keyof typeof packages];
-  const demo=id==='automation'||id==='bug-fixing'?'retry':'restart';
+  const [demo,label]=({
+    'finish-ai-project':['recovery','See the recovery test →'],
+    'bug-fixing':['recovery','See the recovery test →'],
+    cloud:['restart','See the deployment test →'],
+    automation:['retry','See the duplicate lead test →']
+  } as const)[id as keyof typeof packages];
   const repair=id==='bug-fixing'?`<h3>Have a confirmed bug?</h3>
     <p>Example repair budget · ${estimate(200)} · up to 6 hours. Covers one agreed fix, a repeat test and one revision. We quote larger changes separately.</p>`:'';
   return `<section class="offer-block"><h2>${name}</h2><strong>Example budget · ${usd>=300?'from ':''}${estimate(usd)} · up to ${hours} hours</strong>
     <p>${scope}</p>${repair}<p>Hours describe work time. We confirm the final price and delivery date after reviewing your brief.</p>
-    ${link('/portfolio#'+demo,demo==='retry'?'See the duplicate signup test →':'See the restart test →')} · ${link('/services/maintenance#monthly-care','Compare monthly care →')}</section>`;
+    ${link('/portfolio#'+demo,label)} · ${link('/services/maintenance#monthly-care','Compare monthly care →')}</section>`;
 }
 
-export const proof=`<h2>Two repairs you can verify</h2>
-<p>We ran these tests locally with sample data. They show our method and its limits. Both examples are Kwelq demonstrations.</p>
+export const proof=`<h2>Three repairs, tested before and after</h2>
+<p>We built these sample projects with known faults, repaired them and ran the same tests before and after. They are Kwelq demonstrations with made-up data, not client work.</p>
 <div class="kq-studies">
-<article id="restart"><small>01 / Deployment</small><h3>A service fails after restart</h3>
-<p>A sample app ran with a temporary setting. A fresh process lost the setting and its health check returned HTTP 503.</p>
-<p>We moved the setting into the launch configuration and started two fresh processes. Both returned HTTP 200. This checks startup behavior on one machine. A live VPS still needs network and recovery tests.</p>
-<details><summary>Repeat the test</summary><p>Start the service without its required setting. Check the health endpoint. Add the setting to the launch configuration, restart twice and check the endpoint after each restart.</p></details>
+<article id="recovery"><small>01 / Project recovery</small><h3>Login and data problems in a small web app</h3>
+<p>The app looked finished, but only 3 of 8 acceptance checks passed. Restarting it logged people out, an email typed with different capital letters was refused, and one user could open another user's note. When the AI service failed, the whole app stopped.</p>
+<p>We repaired the login, limited each note to its owner and handled AI service failures. All 8 checks passed on the same test. If the AI service hangs, the user now gets a clear message in about 3 seconds.</p>
+<details><summary>What this does not show</summary><p>This is a small sample with planted faults, tested on one machine. A real project starts with a review, because its faults are not known in advance.</p></details>
+${request('finish-ai-project','Discuss a recovery')}</article>
+<article id="restart"><small>02 / Deployment</small><h3>The app runs, but no order can be saved</h3>
+<p>A database address copied from a laptop pointed the app at its own container. The home page answered HTTP 200 while saving an order returned HTTP 503.</p>
+<p>We corrected one line, then added a health check, automatic restart and permanent storage. The app recovered from a restart, a crash and a database outage, and rolled back to its earlier version. The saved orders were still there each time.</p>
+<details><summary>What this does not show</summary><p>We used Docker on one test machine. Domain, HTTPS, firewall and load were not tested. Both releases held the same code, so the rollback had no database change to undo.</p></details>
 ${request('cloud','Discuss a deployment')}</article>
-<article id="retry"><small>02 / Automation</small><h3>One signup creates two contacts</h3>
-<p>We simulated a lost reply after a signup was saved. Retrying the same event inserted a second contact in a local database.</p>
-<p>We made the event ID unique and ignored repeat inserts. Two attempts produced one contact. A different event still created a new contact. A real CRM needs its own retry and concurrency tests.</p>
-<details><summary>Repeat the test</summary><p>Save an event and discard the reply. Send the same ID again, count the records and compare with a fresh ID. Check that the retry preserves the original contact.</p></details>
+<article id="retry"><small>03 / Automation</small><h3>One lead creates several CRM records</h3>
+<p>An n8n workflow created 2 records when the same event arrived twice, and 3 when the CRM saved the lead but replied too late. When the CRM stayed down, the lead was lost.</p>
+<p>The repaired workflow left 1 record in each of those tests. During the outage it kept the lead in a queue and sent it once the CRM was back.</p>
+<details><summary>What this does not show</summary><p>The n8n workflows are real, but the CRM was a stand-in we wrote so that delays and outages could be repeated. The repair needs a CRM that can create or update a contact by a unique ID.</p></details>
 ${request('automation','Discuss a workflow')}</article></div>
 <h2>Explore our own tools</h2>`;
