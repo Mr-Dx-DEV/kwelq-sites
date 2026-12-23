@@ -42,7 +42,7 @@ export const proof=`<h2>Three repairs, tested before and after</h2>
 <p>We built these sample projects with known faults, repaired them and ran the same tests before and after. They are Kwelq demonstrations with made-up data, not client work.</p>
 <div class="kq-studies">
 <article id="recovery"><small>01 / Project recovery</small><h3>Login and data problems in a small web app</h3>
-<p>The app looked finished, but only 3 of 8 acceptance checks passed. Restarting it logged people out, typing an email in lower case blocked login, and one user could open another user's note. When the AI service failed, the whole app stopped.</p>
+<p>The app looked finished, but only 3 of 8 acceptance checks passed. Restarting it logged people out, an email typed with different capital letters was refused, and one user could open another user's note. When the AI service failed, the whole app stopped.</p>
 <p>We repaired the login, limited each note to its owner and handled AI service failures. All 8 checks passed on the same test. If the AI service hangs, the user now gets a clear message in about 3 seconds.</p>
 <details><summary>What this does not show</summary><p>This is a small sample with planted faults, tested on one machine. A real project starts with a review, because its faults are not known in advance.</p></details>
 ${request('finish-ai-project','Discuss a recovery')}</article>
@@ -52,7 +52,7 @@ ${request('finish-ai-project','Discuss a recovery')}</article>
 <details><summary>What this does not show</summary><p>We used Docker on one test machine. Domain, HTTPS, firewall and load were not tested. Both releases held the same code, so the rollback had no database change to undo.</p></details>
 ${request('cloud','Discuss a deployment')}</article>
 <article id="retry"><small>03 / Automation</small><h3>One lead creates several CRM records</h3>
-<p>An n8n workflow created 2 records when the same event arrived twice, and 3 when the CRM replied too late. When the CRM stayed down, the lead was lost.</p>
+<p>An n8n workflow created 2 records when the same event arrived twice, and 3 when the CRM saved the lead but replied too late. When the CRM stayed down, the lead was lost.</p>
 <p>The repaired workflow left 1 record in each of those tests. During the outage it kept the lead in a queue and sent it once the CRM was back.</p>
 <details><summary>What this does not show</summary><p>The n8n workflows are real, but the CRM was a stand-in we wrote so that delays and outages could be repeated. The repair needs a CRM that can create or update a contact by a unique ID.</p></details>
 ${request('automation','Discuss a workflow')}</article></div>
