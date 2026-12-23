@@ -10,8 +10,8 @@ const {default:app}=await import('data:text/javascript;base64,'+Buffer.from(bund
 const browser=await chromium.launch({executablePath:process.env.GAME_BROWSER, args:['--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking']});
 after(()=>browser.close());
 const local='http://127.0.0.1:8899';
-async function fixture(t,path,{javaScriptEnabled=true}={}){
-  const page=await browser.newPage({offline:true,javaScriptEnabled,serviceWorkers:'block',viewport:{width:1366,height:820}});
+async function fixture(t,path,{javaScriptEnabled=true,feed,reducedMotion}={}){
+  const page=await browser.newPage({offline:true,javaScriptEnabled,reducedMotion,serviceWorkers:'block',viewport:{width:1366,height:820}});
   t.after(()=>page.close());
   page.setDefaultTimeout(5000);
   const errors=[];
@@ -19,6 +19,7 @@ async function fixture(t,path,{javaScriptEnabled=true}={}){
   t.after(()=>assert.deepEqual(errors,[]));
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
+    if(url.href==='https://requests.kwelq.com/public/reviews'&&feed)return route.fulfill({json:feed,headers:{'Access-Control-Allow-Origin':'*'}});
     if(url.origin!==local)return route.abort();
     const asset=bundle.get('assets'+url.pathname);
     if(asset)return route.fulfill({body:Buffer.from(asset),contentType:({js:'text/javascript',css:'text/css',webp:'image/webp',woff2:'font/woff2'})[url.pathname.split('.').pop()]});
@@ -28,6 +29,27 @@ async function fixture(t,path,{javaScriptEnabled=true}={}){
   await page.goto(local+path);
   return page;
 }
+// Placeholder text for this check only. Real reviews come from customers.
+const example=n=>({site:'store',subject:'Example',display:'Example '+n,country:'bd',place:'Bangladesh',score:4,quote:'Placeholder text for a check.',reply:''});
+test('reviews close the home page, move left, pause, and claim nothing when there are none',async t=>{
+  const feed={open:true,total:2,average:4,reviews:[example(1),example(2)]};
+  const page=await fixture(t,'/',{feed}),strip=page.locator('main > [data-reviews]:last-child');
+  await strip.scrollIntoViewIfNeeded();
+  assert.match(await strip.locator('.rv-total').textContent(),/4\.0 out of 5from 2 reviews/);
+  const left=()=>strip.locator('.rv-card').first().evaluate(n=>n.getBoundingClientRect().x);
+  await page.mouse.move(0,0);
+  const from=await left();await page.waitForTimeout(400);assert(await left()<from);
+  await strip.getByRole('button',{name:'Pause moving reviews'}).click();
+  const held=await left();await page.waitForTimeout(300);assert.equal(await left(),held);
+  assert.equal(await strip.locator('.rv-card:visible').count(),2);
+  const calm=await fixture(t,'/',{feed,reducedMotion:'reduce'});
+  await calm.locator('.rv-still').waitFor();
+  const none=await fixture(t,'/',{feed:{open:true,total:0,average:null,reviews:[]}});
+  await none.getByRole('link',{name:'Leave the first review'}).waitFor();
+  assert.equal(await none.locator('.rv-card,.rv-total').count(),0);
+  const paused=await fixture(t,'/',{feed:{open:false,total:0,average:null,reviews:[]}});
+  await paused.waitForTimeout(300);assert.equal(await paused.locator('[data-reviews]').isVisible(),false);
+});
 test('hovering artwork freezes rotation and manual navigation still works',async t=>{
   const page=await fixture(t,'/');
   const cover=page.locator('.art-link'), play=page.locator('.kq-play');

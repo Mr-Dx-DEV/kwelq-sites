@@ -173,3 +173,7 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .qa details p { padding: 0 34px 20px 0; line-height: 1.65; color: var(--text-2); }
 @media (max-width: 820px) { .kit { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .qa summary svg { transition: none; } }
+
+/* Customer reviews, in this shop's colours */
+.rv { --rv-ink: var(--text); --rv-dim: var(--text-2); --rv-card: var(--card); --rv-line: var(--border-strong); --rv-link: var(--accent); }
+:root:not([data-theme="light"]) .rv { --rv-star: #ffc145; }
