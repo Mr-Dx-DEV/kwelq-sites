@@ -95,7 +95,7 @@ export const prose = (label:string,p:Article) =>
 function footer(id:Site){
   const games=(original:string)=>id==='store'?'/#games':original;
   const group=(label:string,items:Nav)=>`<nav aria-label="${label}"><strong>${label}</strong>${items.map(([href,title])=>link(href,title)).join('')}</nav>`;
-  return `<footer class="site-end"><div class="wrap">
+  return `<footer class="site-end" data-dots-area><div class="wrap">
     <div class="end-grid">
       <div class="end-contact">${brand(id)}
         <span>Contact Kwelq</span><strong>support@kwelq.com</strong>
@@ -104,6 +104,7 @@ function footer(id:Site){
       ${group('Explore',[[url('store'),store.brand],[url('store','/#games'),'Game sites'],[url('docs'),'Documentation'],[url('agency','/blog'),'Agency articles']])}
       ${group('Get help',[['https://requests.kwelq.com/case','Check a request'],['https://requests.kwelq.com/ticket','Open a ticket'],[url('support'),'Support centre'],[url('agency','/contact'),'Agency support'],[url('support','/products'),'Kwelq Store help'],[url('support','/orders'),'Existing orders']])}
     </div>
+    <div class="kd-name" data-dots="name" data-words="Kwelq${{agency:'',store:'|Store',docs:'|Docs',support:'|Support'}[id]}" hidden aria-hidden="true"></div>
     <div class="fine"><span>${id==='store'?'Kwelq Store · Not affiliated with any game or its publisher.':'Kwelq'}</span>
       ${link(url('agency','/privacy'),'Privacy')}${link(url('agency','/legal'),'Legal')}${link(url('agency','/terms'),'Terms')}${link(url('agency','/contact'),'Contact')}<a href="#main">Back to top ↑</a></div>
   </div></footer>`;

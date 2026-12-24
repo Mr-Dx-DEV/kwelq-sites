@@ -62,7 +62,7 @@ for (const id of ['fivem', 'redm', ...ids]) {
   const dir = join(out, id);
   cpSync(join(here, 'shared'), dir, {recursive: true});
   // The review strip, the owner's changes and the chat work the same on every Kwelq site.
-  for (const name of ['reviews', 'live', 'chat']) for (const kind of ['css', 'js']) cpSync(join(here, '../apps/' + name + '.' + kind), join(dir, kind, name + '.' + kind));
+  for (const name of ['reviews', 'live', 'chat', 'dots', 'welcome']) for (const kind of ['css', 'js']) cpSync(join(here, '../apps/' + name + '.' + kind), join(dir, kind, name + '.' + kind));
   if (ids.includes(id)) fill(id, dir); else cpSync(join(here, id), dir, {recursive: true});
   if (mode !== 'samples') {
     // Samples never leave this folder unless a preview asks for them.

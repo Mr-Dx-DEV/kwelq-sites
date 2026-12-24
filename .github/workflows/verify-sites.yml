@@ -31,3 +31,4 @@ jobs:
           export GAME_BROWSER="$(command -v google-chrome)"
           test -x "$GAME_BROWSER"
           node scripts/game-browser.mjs
+          CHROME="$GAME_BROWSER" node shops/welcome-check.mjs
