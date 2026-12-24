@@ -493,6 +493,10 @@
   // Limit external translation to known public routes, even when counting is off.
   document.querySelector('#region .region-more').dataset.page=location.origin+location.pathname;
   if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||window.top!==window.self)return;
+  // A visit begins on a page that was not opened from this site, reloaded or gone back to. Only the host of the other site is sent.
+  let from='';
+  try{from=new URL(document.referrer).hostname}catch{}
+  const begins=from!==location.hostname&&!['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type);
   fetch('https://requests.kwelq.com/count',{method:'POST',referrerPolicy:'no-referrer',credentials:'omit',
-    headers:{'Content-Type':'text/plain'},body:location.pathname,keepalive:true,redirect:'error'}).catch(()=>{});
+    headers:{'Content-Type':'text/plain'},body:location.pathname+'\n'+(begins?from:'')+'\n'+(begins?1:0),keepalive:true,redirect:'error'}).catch(()=>{});
 })();

@@ -2,12 +2,12 @@
 // Most questions are answered from the facts. The AI is asked only when it is switched on, the facts have no clear answer
 // and today's allowance is not used up. Messages are not stored.
 import {DurableObject} from 'cloudflare:workers';
-import {LIMIT, allowed, answer, checkCodes, clean, codes, prompt, unsure, wantsCode, withProducts, isPrivate} from './answer.mjs';
+import {LIMIT, allowed, answer, checkCodes, clean, codes, prompt, unsure, wantsCode, withContent, withProducts, isPrivate} from './answer.mjs';
 import SITES from './dist/facts.json';
 
 const ORIGINS = {agency: 'https://kwelq.com', ...Object.fromEntries(Object.keys(SITES).filter(id => id !== 'agency').map(id => [id, 'https://' + id + '.kwelq.com']))};
 // Neurons for one million tokens, from Cloudflare's price page. Change both when MODEL changes.
-const MODEL = '@cf/google/gemma-4-26b-a4b-it', IN = 9091, OUT = 27273, LONGEST = 260;
+const MODEL = '@cf/google/gemma-4-26b-a4b-it', IN = 9091, OUT = 27273, LONGEST = 360;
 const cost = (input, output) => Math.ceil((input * IN + output * OUT) / 1e6);
 
 // One counter for the whole site family. It is asked before the AI is, so the daily allowance cannot be passed.
@@ -33,7 +33,12 @@ async function askAI(env, site, text, history) {
   const result = await env.AI.run(MODEL, {messages, max_completion_tokens: LONGEST, temperature: .2, chat_template_kwargs: {enable_thinking: false}}, {rejectIfBusy: true, signal: AbortSignal.timeout(12000)});
   const {prompt_tokens: a, completion_tokens: b} = result.usage ?? {};
   if (Number.isFinite(a) && Number.isFinite(b)) await meter.giveBack(held - cost(a, b));
-  return allowed(result.choices?.[0]?.message?.content ?? '', known);
+  const {message, finish_reason: end} = result.choices?.[0] ?? {}, said = String(message?.content ?? '');
+  // An answer that ran out of room ends at its last full sentence.
+  const used = allowed(end === 'length' ? said.replace(/[^.!?।]*$/, '') : said, known);
+  // The reason only. Words from a talk are never logged.
+  if (!used) console.log('AI answer not used:', !said ? 'empty' : /\bUNSURE\b/.test(said) ? 'unsure' : 'guard');
+  return used;
 }
 
 // Codes and products come from the owner's admin. null means that it did not answer.
@@ -46,9 +51,12 @@ async function control(env, path) {
 const kept = new Map();
 async function withLive(env, id) {
   const site = SITES[id];
-  if (!site.shop) return site;
   let entry = kept.get(id);
-  if (!entry || entry.until < Date.now()) kept.set(id, entry = {until: Date.now() + 60000, site: withProducts(site, await control(env, 'products/' + id), ORIGINS[id])});
+  if (!entry || entry.until < Date.now()) {
+    // Every price on the four main sites stands on an Agency page.
+    const [changes, products] = await Promise.all([control(env, 'content/' + (site.shop ? id : 'agency')), site.shop ? control(env, 'products/' + id) : null]);
+    kept.set(id, entry = {until: Date.now() + 60000, site: withProducts(withContent(site, changes?.data), products, ORIGINS[id])});
+  }
   return entry.site;
 }
 

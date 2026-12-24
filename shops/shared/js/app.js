@@ -826,6 +826,7 @@ window.CONTENT.ready(function () {
     trees(); terminal();
     if (r.view === 'home') REVIEWS.show();
     REVIEWBOX.show();
+    COUNT(r.view);
     var h = here();
     document.querySelectorAll('.mp a').forEach(function (a) { if (keyOf(a) === h && (!('fw' in a.dataset) || a.dataset.fw === F.fw)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var now = r.cat ? r.cat.slug : r.p ? r.p.cat : '';
