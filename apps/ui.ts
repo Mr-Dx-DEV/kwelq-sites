@@ -134,7 +134,7 @@ export function layout(id:Site,path:string,p:Article,index=false) {
     return link(href,label,active?'current':'').replace('aria-current="page"',path===href?'aria-current="page"':'aria-current="location"');
   }).join('');
   const launcher='<details class="launcher"><summary aria-label="Explore Kwelq platforms">'+icon('launch')+'</summary>'+directory(id)+'</details>';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="en" data-place="${id}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.title)} · ${esc(name)}</title><meta name="description" content="${esc(p.summary)}"><meta name="robots" content="${index?'index,follow':'noindex,nofollow'}">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.summary)}"><meta property="og:site_name" content="${esc(name)}">${metadata}
 ${schema?'<script type="application/ld+json">'+schema+'</script>':''}

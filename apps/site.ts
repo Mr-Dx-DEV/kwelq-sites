@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { escapeHtml as esc } from './escape';
 import { asset, discoverable, article, cards, favicon, layout, link, plans, prose, search, url, type Article, type Site, type Pages } from './ui';
 import { agencyRedirect } from './hosts.mjs';
+import { changes, edit } from './live';
 
 export type Bindings = {ASSETS:{fetch(request:Request):Promise<Response>}};
 type Extension = {
@@ -16,8 +17,8 @@ type Extension = {
 const query=z.strictObject({q:z.string().trim().min(1).max(80)});
 export const headers={
   'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow',
-  'Content-Security-Policy':"default-src 'none'; style-src 'self'; img-src 'self' https://requests.kwelq.com/flags/; font-src 'self'; script-src 'self'; connect-src https://requests.kwelq.com/count https://requests.kwelq.com/public/ https://requests.kwelq.com/helpful https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
-  'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
+  'Content-Security-Policy':"default-src 'none'; style-src 'self'; img-src 'self' https://requests.kwelq.com/flags/ https://requests.kwelq.com/pictures/; font-src 'self'; script-src 'self'; connect-src https://requests.kwelq.com/count https://requests.kwelq.com/public/ https://requests.kwelq.com/content/ https://requests.kwelq.com/helpful https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json; frame-ancestors https://admin.kwelq.com; base-uri 'none'; form-action 'self'; object-src 'none'",
+  'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
   'Permissions-Policy':'microphone=(), camera=(), geolocation=()',
 };
 export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
@@ -33,10 +34,15 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
     const alias=id==='agency' && agencyRedirect(req.url,req.method);
     if(alias) return c.redirect(alias.location,301);
     if(u.origin!==plans[id].origin) return c.text('Unknown host',404);
+    // The editor in the admin shows the page in a frame. It gets the original words and adds the draft itself.
+    const send=async(html:string,status:200|404=200)=>{
+      const own=req.headers.get('Sec-Fetch-Dest')==='iframe'?null:await changes(id);
+      return c.html(own?edit(html,own):html,status);
+    };
     const renderPage=(p:Article)=>{
       const index=discoverable(id,path)&&!u.search;
       if(index)c.header('X-Robots-Tag','index, follow');
-      return c.html(layout(id,path,p,index));
+      return send(layout(id,path,p,index));
     };
     if(path==='/index.html') return c.redirect('/',301);
     if(path==='/favicon.svg') return c.body(favicon(id),200,{'Content-Type':'image/svg+xml'});
@@ -77,11 +83,11 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
         if(!terms.every(term=>text.includes(term)))return [];
         return [{path,weight:terms.filter(term=>heading.includes(term)).length}];
       }).sort((a,b)=>b.weight-a.weight).map(hit=>hit.path);
-      if(extra?.search) return c.html(layout(id,path,extra.search(parsed.data.q,hits)));
+      if(extra?.search) return send(layout(id,path,extra.search(parsed.data.q,hits)));
       const body=search('Search again',parsed.data.q)+(hits.length?'<p role="status">'+hits.length+' matching article'+(hits.length===1?'':'s')+'</p>'+cards(pages,hits):
         '<p role="status">No matches. Try a shorter phrase or choose a help topic.</p><div class="actions">'+
         link('/agency','Agency enquiries')+link('/products','Kwelq Store product help')+link('/knowledge','Knowledge base')+'</div>');
-      return c.html(layout(id,path,article('Search','Search results','<section class="wrap band support-results"><h1>Results for “'+esc(parsed.data.q)+'”</h1>'+body+'</section>')));
+      return send(layout(id,path,article('Search','Search results','<section class="wrap band support-results"><h1>Results for “'+esc(parsed.data.q)+'”</h1>'+body+'</section>')));
     }
     if(path==='/' || page) {
       if(!page)return renderPage(home);
@@ -96,7 +102,7 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
       return new Response(result.body,{status:result.status,headers:copy});
     }
     if(result) return renderPage(result);
-    return c.html(layout(id,'/404',article('Page unavailable','Page unavailable','<div class="wrap copy"><h1>Page unavailable</h1>'+link('/','Back home →','button')+'</div>')),404);
+    return send(layout(id,'/404',article('Page unavailable','Page unavailable','<div class="wrap copy"><h1>Page unavailable</h1>'+link('/','Back home →','button')+'</div>')),404);
   });
   return app;
 }
