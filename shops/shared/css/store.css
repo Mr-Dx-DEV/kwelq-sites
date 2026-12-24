@@ -886,3 +886,13 @@ body.cd-lock { overflow: hidden; }
 [data-legal] h3 { font-size: 1.1rem; margin: 24px 0 8px; }
 [data-legal] p, [data-legal] ul { margin: 0 0 14px; }
 [data-legal] a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Add to cart, Buy now and Claim on a card ---------- */
+.pc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pc-acts .btn { height: 42px; padding: 0 8px; gap: 6px; white-space: nowrap; }
+.pc-acts svg, .buy-stack svg { width: 18px; height: 18px; flex-shrink: 0; }
+@media (max-width: 560px) { .pc-acts { grid-template-columns: 1fr; } }
+.cd-foot .btn + p { margin-top: 10px; }
+@media (max-width: 1400px) { .account-entry { width: 38px !important; padding: 0; justify-content: center; } .account-entry span { display: none; } }
+/* The phone menu has the account link too, so the smallest screens keep room for the name of the shop. */
+@media (max-width: 420px) { .header-actions .account-entry { display: none; } }

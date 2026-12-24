@@ -5,6 +5,8 @@
   var D = window.SHOP, G = D.site, H = D.home, C = D.categories;
   // Samples exist only in a preview built with them. A shop with no product at all is EMPTY and says so.
   var DEMO = !D.listings.length && D.products.length > 0, SALES = D.listings.length > 0 && D.tebex.sales === true, CLOSED = !DEMO && !SALES;
+  // Kwelq's own shop: products, prices and the two switches come from the admin. Orders are finished on the client site.
+  var OPEN = { claims: false, sales: false }, CLIENT = 'https://client.kwelq.com/', waiting = false;
   var EMPTY = !DEMO && !D.listings.length;
   // Until sales open, listings show no price and Tebex is not contacted.
   var TOKEN = SALES && D.tebex.token;
@@ -17,11 +19,15 @@
   // Free work from visitors, and items from sellers, for the open games. The owner accepts each one in the admin first.
   var SHARED = ['fivem', 'redm', 'minecraft'].indexOf(G.id) >= 0, FORMS = 'https://requests.kwelq.com/', shared = null;
   var SERVICES = G.name + ' Services';
-  // How a buyer receives a product. Both kinds are paid through Tebex.
-  var KIND = {
+  // How a buyer receives a product. The first set is only for a shop that still sells through Tebex.
+  var KIND = SALES ? {
     open: { name: 'Open source', short: 'You get the full source files.', get: 'Tebex emails you a private download link after payment.' },
     locked: { name: 'Protected', short: 'Locked with Cfx.re asset escrow.', get: 'The resource is added to your Cfx.re account. Download it from the Cfx.re Portal.' },
     free: { name: 'Free', short: 'Open source, at no cost.', get: 'Download it from the product page.' }
+  } : {
+    open: { name: 'Open source', short: 'You get the full source files.', get: 'Download it from your dashboard right after payment, and again whenever you need it.' },
+    locked: { name: 'Protected', short: 'Locked with Cfx.re asset escrow.', get: 'The resource is added to your Cfx.re account. Download it from the Cfx.re Portal.' },
+    free: { name: 'Free', short: 'Open source, at no cost.', get: 'Claim it with your Kwelq account, then download it from your dashboard.' }
   };
   var kind = function (p) { return KIND[p.free ? 'free' : p.open ? 'open' : 'locked']; };
   var $ = function (id) { return document.getElementById(id); };
@@ -59,6 +65,7 @@
     tag: '<path d="M12.600 2.600 21 11a2 2 0 0 1 0 2.800L13.800 21a2 2 0 0 1-2.800 0L2.600 12.600A2 2 0 0 1 2 11.200V4a2 2 0 0 1 2-2h7.200a2 2 0 0 1 1.400.600z"/><circle cx="7.500" cy="7.500" r="1.200"/>', plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     down: '<path d="m6 9 6 6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
     heart: '<path d="M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z"/>',
     shield: '<path d="M12 2.500 20 5.500v6c0 5-3.400 8.500-8 10-4.600-1.500-8-5-8-10v-6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
@@ -68,17 +75,29 @@
   };
   var I = function (k) { return svg(RAW[k]); };
   var caret = I('down').replace('<svg', '<svg class="caret"');
-  // A price is only known once Tebex has answered.
+  // Can this product go in the cart now?
+  function ready(p) { return DEMO || (p.ours ? p.free ? OPEN.claims : OPEN.sales : SALES && !p.free); }
+  // The client site signs the buyer in, checks every price again and finishes the order.
+  function finish(ids) { return CLIENT + '#checkout=' + G.id + ':' + ids.join(); }
+  function acts(p, big) {
+    var size = big ? ' btn-lg btn-block' : ' btn-sm', add = '<button type="button" class="btn ' + (p.free ? 'btn-ghost' : 'btn-primary') + size + '" data-add="' + p.id + '" aria-label="Add ' + esc(p.title) + ' to cart"' + off(p) + '>' + I('cart') + 'Add to cart</button>';
+    var name = p.free ? 'Claim' + (big ? ' for free' : '') : 'Buy now', look = 'class="btn ' + (p.free ? 'btn-primary' : 'btn-ghost') + size + '" aria-label="' + (p.free ? 'Claim ' : 'Buy ') + esc(p.title) + (p.free ? '' : ' now') + '"';
+    var now = p.ours ? '<a ' + look + ' href="' + finish([p.id]) + '">' + name + '</a>' : '<button type="button" ' + look + ' data-buy="' + p.id + '"' + off(p) + '>' + name + '</button>';
+    return p.free ? now + add : add + now;
+  }
+  // A price is only known once the shop has answered.
   function money(p) {
     if (p.free) return 'Free';
-    if (CLOSED) return 'Not on sale yet';
+    if (p.ours ? !OPEN.sales : CLOSED || !DEMO && !SALES) return 'Not on sale yet';
     if (p.price === null) return state === 'loading' ? 'Loading price' : 'Not available';
     return DEMO ? '$' + p.price : new Intl.NumberFormat('en', { style: 'currency', currency: p.currency }).format(p.price);
   }
-  // Sold only with a price from Tebex.
+  // Sold only with a known price.
   var off = function (p) { return p.price === null ? ' disabled' : ''; };
   function total(items) {
     var paid = items.filter(function (p) { return !p.free; });
+    if (!paid.length) return items.length ? 'Free' : '';
+    if (!DEMO && !paid.every(ready)) paid = paid.filter(ready);
     if (paid.some(function (p) { return p.price === null; })) return '';
     var sum = paid.reduce(function (n, p) { return n + p.price; }, 0);
     return DEMO ? '$' + sum : paid.length ? new Intl.NumberFormat('en', { style: 'currency', currency: paid[0].currency }).format(sum) : '';
@@ -106,11 +125,15 @@
   var mem = [];
   function item(id) { return P.find(function (p) { return p.id === id; }); }
   var cart = {
-    get: function () { try { var a = JSON.parse(localStorage.getItem(CART) || '[]'); return Array.isArray(a) ? a.filter(item) : []; } catch (e) { return mem; } },
+    get: function () { try { var a = JSON.parse(localStorage.getItem(CART) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return mem; } },
+    // The stored list can hold products that have not loaded yet, so only this one is filtered.
+    items: function () { return cart.get().map(item).filter(Boolean); },
+    add: function (id) { var a = cart.get(); if (a.indexOf(id) >= 0) return true; if (cart.items().length >= 20) { toast('One order holds up to 20 products.'); return false; } cart.set(a.concat(id)); return true; },
+    drop: function (ids) { cart.set(cart.get().filter(function (x) { return ids.indexOf(x) < 0; })); },
     set: function (a) { mem = a; try { localStorage.setItem(CART, JSON.stringify(a)); } catch (e) {} badge(); }
   };
   function badge() {
-    var n = cart.get().length;
+    var n = cart.items().length;
     document.querySelectorAll('[data-count-badge]').forEach(function (b) { b.textContent = n; b.style.display = n ? 'flex' : 'none'; });
   }
   // The theme is dark by default, whatever the viewer around the page uses.
@@ -183,7 +206,7 @@
           }).join('') + '</div></div>' : '') + '</div>';
       }).join('') +
       '<h2>Work with Kwelq</h2><div class="tree-join">' + JOIN.map(function (j) { return treeLink(j[0], I(j[1]), j[4]); }).join('') + '</div>' +
-      '<div class="tree-join" style="margin-top:6px">' + treeLink('#payment', I('heart'), 'Payment / Tips', r.view === 'payment') + '</div>' +
+      '<div class="tree-join" style="margin-top:6px">' + treeLink(CLIENT, I('user'), 'My account') + treeLink('#payment', I('heart'), 'Payment / Tips', r.view === 'payment') + '</div>' +
       '<h2>' + SERVICES + '</h2><div class="tree-more">' +
       treeLink('#support', I('help'), 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + treeLink(BUG, I('bug'), 'Report a bug', r.intent === 'support' && r.key === 'bug') +
       treeLink('#track', I('track'), 'Track a request', r.view === 'track') + treeLink('#guidelines', I('doc'), 'Guidelines', r.view === 'guidelines') +
@@ -254,7 +277,8 @@
       topMenu() +
       '<div class="header-actions"><button class="icon-btn" id="searchBtn" type="button" aria-label="Search"' + (EMPTY ? ' hidden' : '') + '>' + I('search') + '</button>' +
       '<button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>' +
-      (CLOSED ? '' : '<button class="icon-btn cart-btn" type="button" data-open-cart aria-label="Cart">' + I('cart') + '<span class="cart-label">Cart</span><span class="badge-count" data-count-badge></span></button>') +
+      (EMPTY ? '' : '<button class="icon-btn cart-btn" type="button" data-open-cart aria-label="Cart">' + I('cart') + '<span class="cart-label">Cart</span><span class="badge-count" data-count-badge></span></button>') +
+      '<a class="icon-btn account-entry" href="' + CLIENT + '" aria-label="My account">' + I('user') + '<span>My account</span></a>' +
       '<button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">' + I('menu') + '</button></div></div></header>' +
       '<div class="drawer-backdrop" id="backdrop"></div><aside class="drawer" id="drawer" inert aria-label="Menu"><div class="drawer-head"><a class="logo" href="#home">' + logo + '</a><button class="icon-btn" id="drawerClose" type="button" aria-label="Close menu">' + I('close') + '</button></div><div id="drawerTree"></div></aside>' +
       '<div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Search the shop" hidden><div class="search-panel"><form class="search-form" id="searchForm" role="search">' + I('search') + '<input id="searchInput" maxlength="100" placeholder="' + G.search + '" autocomplete="off" aria-label="Search"><button type="button" class="search-esc" id="searchClose">Esc</button></form>' +
@@ -276,12 +300,16 @@
       '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + esc(f) + '</span>'; }).join('') + (!p.free ? '<span class="chip kind">' + kind(p).name + '</span>' : '') + '</div>' +
       '<a class="pc-title" ' + to + '>' + esc(p.title) + '</a><div class="pc-rating"><span>' + esc(c.name + (s ? ' / ' + s[1] : '')) + '</span></div>' +
       '<div class="pc-foot"><div class="price' + (p.free ? ' free' : p.price === null ? ' wait' : '') + '">' + money(p) + '</div>' +
-      (!p.free && !CLOSED ? '<button type="button" class="pc-add" data-add="' + p.id + '" aria-label="Add ' + esc(p.title) + ' to cart"' + off(p) + '>' + I('plus') + '<span>Add to cart</span></button>' : '<a class="pc-claim" ' + to + '>Details</a>') + '</div></div></article>';
+      (ready(p) ? '' : '<a class="pc-claim" ' + to + '>Details</a>') + '</div>' + (ready(p) ? '<div class="pc-acts">' + acts(p) + '</div>' : '') + '</div></article>';
   }
 
   // ---------- Home ----------
-  var TABS = { featured: ['Featured', DEMO ? H.featured : P.slice(0, 8).map(function (p) { return p.id; }), '#all'] };
-  H.tabs.filter(function (k) { return count(k); }).forEach(function (k) { TABS[k] = [k === 'free' ? 'Free' : cat(k).name, null, '#c-' + k]; });
+  var TABS;
+  function tabs() {
+    TABS = { featured: ['Featured', DEMO ? H.featured : P.slice(0, 8).map(function (p) { return p.id; }), '#all'] };
+    H.tabs.filter(function (k) { return count(k); }).forEach(function (k) { TABS[k] = [k === 'free' ? 'Free' : cat(k).name, null, '#c-' + k]; });
+  }
+  tabs();
   var tabItems = function (k) { return (TABS[k][1] ? TABS[k][1].map(item).filter(Boolean) : P.filter(function (p) { return p.cat === k; })).slice(0, 8).map(card).join(''); };
   function head(t, s, e) { return '<div class="section-head center reveal"><div><span class="eyebrow">' + e + '</span><h2 class="section-title">' + t + '</h2><p class="section-sub">' + s + '</p></div></div>'; }
   var job = function (j) { return '<a class="job" href="' + j[0] + '"><small>' + esc(j[1]) + '</small><h3>' + esc(j[2]) + '</h3><p>' + esc(j[3]) + '</p><span class="go">' + esc(j[4]) + ' →</span></a>'; };
@@ -309,7 +337,7 @@
       (EMPTY ? '' : '<section class="section section-alt"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Shop</span><h2 class="section-title">Featured Resources</h2></div><div class="ptab-pills" role="group" aria-label="Product lists">' + Object.keys(TABS).map(function (k, i) { return '<button type="button" data-tab="' + k + '" aria-pressed="' + !i + '" class="' + (i ? '' : 'on') + '">' + TABS[k][0] + '</button>'; }).join('') + '</div></div><div class="product-grid" id="tabGrid">' + tabItems('featured') + '</div><div style="text-align:center;margin-top:26px"><a class="btn btn-ghost" id="tabMore" href="#all">View all →</a></div></div></section>' +
       '<section class="section fx"><div class="container"><div class="section-head center reveal"><div><h2 class="section-title fx-title">' + H.build[0] + '<span class="hl-accent">' + H.build[1] + '</span>' + H.build[2] + '</h2><p class="section-sub">Explore the resources and details that help you plan your next build.</p></div></div><div class="fx-grid">' + H.feats.map(function (f) { return '<div class="fx-card reveal"><span class="fx-ico">' + I(f[0]) + '</span><h3>' + esc(f[1]) + '</h3><p>' + f[2] + '</p></div>'; }).join('') + '</div></div></section>' +
       (packs ? '<section class="section"><div class="container"><div class="pack reveal"><div><span class="eyebrow">Server Packs</span><h2>Complete Server Packs</h2><p class="pack-sub">Explore complete builds for your next server</p><a class="btn btn-primary btn-lg" href="#c-server-packs">View Server Packs</a></div><div class="pack-benefits">' + ['Compare included systems', 'Review framework support', 'Explore pack details'].map(function (b) { return '<div class="pack-benefit">' + I('check') + b + '</div>'; }).join('') + '</div></div></div></section>' : '') +
-      '<section class="section section-alt"><div class="container">' + head('How buying works', CLOSED ? 'Once sales open, every payment goes through Tebex' : 'Every payment goes through Tebex', 'Checkout') + buying() + '</div></section>') +
+      '<section class="section section-alt"><div class="container">' + head('How buying works', SALES ? 'Every payment goes through Tebex' : 'One account keeps your orders and files together', 'Checkout') + buying() + '</div></section>') +
       '<section class="section"><div class="container">' + head('Work with Kwelq', 'Sell what you make, or build for our clients', 'Join us') + '<div class="join-row">' + join() + '</div></div></section>' +
       '<section class="section section-alt"><div class="container">' + head('Need help?', 'Ask a question, report a problem or follow your request', G.name + ' Services') + '<div class="help-row">' + MEGA.slice(0, 4).map(entry).join('') + '</div></div></section>' +
       '<section class="rv" data-reviews data-site="' + G.id + '" data-wrap="container" hidden aria-label="Customer reviews"></section>';
@@ -334,7 +362,7 @@
       (EMPTY ? '<section class="container listing"><div class="empty"><b>No products here yet</b>A product appears here when it is ready to show. The tools and guides are free to use now.<br><br><a class="btn btn-primary" href="#tools">Free tools</a> <a class="btn btn-ghost" href="#guidelines">Guidelines</a></div></section>' :
       '<section class="container listing"><div class="frow"><input class="input" id="fq" maxlength="100" value="' + esc(F.q) + '" placeholder="Search here…" aria-label="Search products">' +
       '<select class="input" id="ffw" aria-label="Framework">' + opt([['', 'All frameworks']].concat(G.frameworks.map(function (f) { return [f, f]; })), F.fw) + '</select>' +
-      '<select class="input" id="fkind" aria-label="Type">' + opt([['', 'All types']].concat(G.cfx ? [['locked', 'Protected']] : [], [['open', 'Open source'], ['free', 'Free']]), F.kind) + '</select>' +
+      '<select class="input" id="fkind" aria-label="Type">' + opt([['', 'All types']].concat(P.some(function (p) { return !p.open; }) ? [['locked', 'Protected']] : [], [['open', 'Open source'], ['free', 'Free']]), F.kind) + '</select>' +
       '<select class="input" id="fsort" aria-label="Sort by">' + opt([['featured', 'Featured']].concat(CLOSED ? [] : [['low', 'Price: low to high'], ['high', 'Price: high to low']], [['az', 'Name: A to Z']]), F.sort) + '</select></div>' +
       '<div class="toolbar" style="margin-top:10px"><span class="count" id="count" aria-live="polite"></span></div><div class="product-grid" id="grid"></div></section>');
   }
@@ -360,6 +388,7 @@
   }
   function product(r) {
     var p = r.p;
+    if (!p && waiting) return '<div class="container"><div class="empty" style="margin:60px 0" role="status"><h1 style="font-size:24px">Loading the product</h1></div></div>';
     if (!p) return '<div class="container"><div class="empty" style="margin:60px 0"><h1 style="font-size:24px">Product not found</h1><p>It may have been renamed or removed.</p><a class="btn btn-ghost" href="#all">Browse the store</a></div></div>';
     var c = cat(p.cat), s = section(p), pics = shots(p), trail = [[c.name, '#c-' + c.slug]];
     if (s) trail.push([s[1], '#c-' + c.slug + '-' + s[0]]);
@@ -375,7 +404,7 @@
       ['about', 'Description', '<div class="prose">' + (p.about || (p.text ? '<p>' + esc(p.text) + '</p>' : '')) + '</div>'],
       ['details', 'Details', '<ul class="feature-list">' + p.facts.map(function (f) { return '<li>' + I('check') + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>'],
       ['install', 'Installation', '<div class="prose"><p>Follow the steps in the resource first. These guides apply to every resource:</p>' + guideList() + '</div>'],
-      ['get', 'How you get it', '<ol class="how">' + (p.free ? [['Open the download', 'Free resources need no payment.'], ['Install', 'The files are open source.']] : steps([kind(p)])).map(li).join('') + '</ol>']
+      ['get', 'How you get it', '<ol class="how">' + (p.free && p.url ? [['Open the download', 'Free resources need no payment.'], ['Install', 'The files are open source.']] : steps([kind(p)])).map(li).join('') + '</ol>']
     ].filter(function (t) { return t[0] !== 'details' || p.facts.length; });
     return '<div class="container"><div class="pd"><div><div class="gallery-main g-stage" id="stage"' + (pics.length > 1 ? ' role="group" aria-label="Product pictures"' : '') + '><div class="g-track">' + pics.map(function (x, i) { return '<div class="g-slide' + (i ? '' : ' on') + '"><img src="' + x + '" alt="' + (i ? '' : (DEMO ? 'Sample picture for ' : 'Picture of ') + esc(p.title)) + '" draggable="false"></div>'; }).join('') + '</div>' + (DEMO ? '<span class="pc-badge">Sample</span>' : '') + '' +
         (pics.length > 1 ? '<button type="button" class="gallery-nav prev" data-shot="-1" aria-label="Previous picture">‹</button><button type="button" class="gallery-nav next" data-shot="1" aria-label="Next picture">›</button><span class="g-count" id="shotNo">1 / ' + pics.length + '</span>' : '') + '</div>' +
@@ -383,8 +412,8 @@
       '<aside class="buybox" aria-label="Buy">' + '<div>' + crumbs(trail) + '<h1>' + esc(p.title) + '</h1></div>' +
         '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + esc(f) + '</span>'; }).join('') + '</div>' +
         '<div class="buy-price"><b class="' + (p.free ? 'up' : p.price === null ? 'wait' : '') + '">' + money(p) + '</b>' + (DEMO ? '<span class="muted small">Sample price</span>' : '') + '</div>' +
-        '<div class="buy-kind">' + I(p.open ? 'code' : 'lock') + '<span><b>' + kind(p).name + '</b>' + kind(p).short + ' ' + kind(p).get + '</span></div>' +
-        '<div class="buy-stack">' + (!p.free && CLOSED ? '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Not on sale yet</button>' : !p.free ? '<button type="button" class="btn btn-primary btn-lg btn-block" data-add="' + p.id + '"' + off(p) + '>Add to cart</button><button type="button" class="btn btn-ghost btn-lg btn-block" data-buy="' + p.id + '"' + off(p) + '>Buy now</button>' : p.url ? '<a class="btn btn-primary btn-lg btn-block" href="' + p.url + '" target="_blank" rel="noopener">Download</a>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Downloads are closed</button>') + '</div>' +
+        '<div class="buy-kind">' + I(p.free ? 'gift' : p.open ? 'code' : 'lock') + '<span><b>' + kind(p).name + '</b>' + kind(p).short + ' ' + kind(p).get + '</span></div>' +
+        '<div class="buy-stack">' + (ready(p) ? acts(p, true) : p.free && p.url ? '<a class="btn btn-primary btn-lg btn-block" href="' + p.url + '" target="_blank" rel="noopener">Download</a>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>' + (p.free ? 'Not open yet' : 'Not on sale yet') + '</button>') + '</div>' +
         '<dl class="facts"><div><dt>Category</dt><dd><a href="#c-' + c.slug + '">' + esc(c.name) + '</a></dd></div><div><dt>Section</dt><dd>' + (s ? '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>' : 'General') + '</dd></div><div><dt>Works with</dt><dd>' + esc(p.fw.join(', ')) + '</dd></div><div><dt>Type</dt><dd>' + kind(p).name + '</dd></div></dl>' +
         '<p class="buy-help">Already own it? <a href="' + BUG + '" data-about="' + p.id + '">Report a bug</a> or <a href="#support">get support</a>.</p></aside></div>' +
       '<section class="pd-tabs"><div class="ptabs" role="tablist" aria-label="Product information">' + tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab-' + t[0] + '" data-ptab="' + t[0] + '" aria-controls="pane-' + t[0] + '" aria-selected="' + !i + '" tabindex="' + (i ? -1 : 0) + '" class="' + (i ? '' : 'on') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
@@ -471,10 +500,11 @@
     });
   }
   function faq() {
-    var now = SALES ? 'Yes. Pick a product and pay through Tebex. Each product page says how you get the files.' : EMPTY ? 'Not yet. No products are listed. The free tools and guides are open.' : DEMO ? 'Not yet. This is a preview with sample products.' : 'Not yet. You can read about each product, but sales are not open.';
+    var now = SALES ? 'Yes. Pick a product and pay through Tebex. Each product page says how you get the files.' : OPEN.sales ? 'Yes. Add products to your cart or press Buy now, sign in, and pay. The files are in your dashboard right after payment.' : OPEN.claims ? 'Free products are open: press Claim on one. Paid products are not on sale yet.' : EMPTY ? 'Not yet. No products are listed. The free tools and guides are open.' : DEMO ? 'Not yet. This is a preview with sample products.' : 'Not yet. You can read about each product, but sales are not open.';
     var list = [
       ['Can I buy something now?', now],
-      ['How do I get a product after I pay?', G.cfx ? KIND.locked.name + ': ' + KIND.locked.get + ' ' + KIND.open.name + ': ' + KIND.open.get : 'Tebex takes the payment and emails you a private download link.'],
+      ['How do I get a product after I pay?', !SALES ? 'Open <a href="' + CLIENT + '#downloads">Downloads</a> in your dashboard. Everything you bought or claimed is there, and you can download it again whenever you need it.' : G.cfx ? KIND.locked.name + ': ' + KIND.locked.get + ' ' + KIND.open.name + ': ' + KIND.open.get : 'Tebex takes the payment and emails you a private download link.'],
+      ['Do I need an account?', 'Yes, to claim or buy. Enter your email, then the code we send you. There is no password.'],
       ['Do I have to send a request to buy a product?', 'No. Products are bought in the shop. The forms are only for support, bug reports and custom work.'],
       ['Where can I ask about an existing order?', 'Read the <a href="https://support.kwelq.com/orders" target="_blank" rel="noopener">order support guide</a>, or send an <a href="' + ask('support', 'order') + '">order support request</a>. Keep payment and account details private.'],
       ['How do I follow my request?', 'Open <a href="#track">Track a request</a> and use your private access code.'],
@@ -523,30 +553,37 @@
   }
 
   // ---------- Buying ----------
-  // Tebex takes the payment for both kinds. A file or link is only ever sent by Tebex after payment,
-  // so this site must never hold a download address for a paid product.
+  // Files are only ever sent after payment or a claim, so this site must never hold a download address for a paid product.
   function li(s) { return '<li><b>' + s[0] + '</b><p>' + s[1] + '</p></li>'; }
   function steps(kinds) {
+    if (!SALES) return [kinds[0] === KIND.free ? ['Press Claim', 'Or add several products to your cart first.'] : ['Press Buy now', 'Or add several products to your cart first.'], ['Sign in', 'Enter your email, then the code we send you. A new account is made for you.'],
+      kinds.some(function (k) { return k !== KIND.free; }) ? ['Pay', 'You see the final price, with your coupon, before you pay.'] : ['Add your contact details', 'We ask for your phone number, Discord ID and server invite.'], ['Get your files', 'Open Downloads in your dashboard at any time.']];
     return (G.cfx ? [['Sign in with Cfx.re', 'Tebex uses it to know which account the order belongs to.']] : []).concat([['Pay on Tebex', 'Tebex shows the final price and takes the payment.']],
       kinds.map(function (k) { return [kinds.length > 1 ? 'Get your files: ' + k.name.toLowerCase() : 'Get your files', k.get]; }));
   }
   function buying() {
-    return '<div class="kinds reveal">' + (G.cfx ? ['locked', 'open'] : ['open']).map(function (k) {
-      return '<div><h3>' + I(k === 'open' ? 'code' : 'lock') + KIND[k].name + '</h3><p>' + KIND[k].short + '</p><ol class="how">' + steps([KIND[k]]).map(li).join('') + '</ol><button type="button" class="btn btn-ghost" data-kind="' + k + '">Browse ' + KIND[k].name.toLowerCase() + '</button></div>';
+    return '<div class="kinds reveal">' + (!SALES ? ['open', 'free'] : G.cfx ? ['locked', 'open'] : ['open']).map(function (k) {
+      return '<div><h3>' + I(k === 'open' ? 'code' : k === 'free' ? 'gift' : 'lock') + KIND[k].name + '</h3><p>' + KIND[k].short + '</p><ol class="how">' + steps([KIND[k]]).map(li).join('') + '</ol><button type="button" class="btn btn-ghost" data-kind="' + k + '">Browse ' + (k === 'free' ? 'free products' : KIND[k].name.toLowerCase()) + '</button></div>';
     }).join('') + '</div>';
   }
   function checkout() {
-    var items = cart.get().map(item), kinds = [KIND.locked, KIND.open].filter(function (k) { return items.some(function (p) { return kind(p) === k; }); });
-    var hero = '<section class="page-hero"><div class="container">' + crumbs([['Store', '#all'], ['Checkout']]) + '<h1><span class="di di-lg">' + I('cart') + '</span>Checkout</h1><p>' + (SALES ? 'Check your order, then pay on Tebex.' : DEMO ? 'This preview shows the steps. No payment is taken.' : 'Sales are not open yet.') + '</p></div></section>';
+    var items = cart.items(), kinds = [KIND.locked, KIND.open, KIND.free].filter(function (k) { return items.some(function (p) { return kind(p) === k; }); });
+    var hero = '<section class="page-hero"><div class="container">' + crumbs([['Store', '#all'], ['Checkout']]) + '<h1><span class="di di-lg">' + I('cart') + '</span>Checkout</h1><p>' + (SALES ? 'Check your order, then pay on Tebex.' : DEMO ? 'This preview shows the steps. No payment is taken.' : CLOSED ? 'Orders are not open yet.' : 'Check your order, then sign in to finish it.') + '</p></div></section>';
     if (CLOSED) return hero + '<div class="container"><div class="empty" style="margin:48px 0 80px"><b>Nothing can be bought yet</b>You can still look at every product.<br><br><a class="btn btn-primary" href="#all">Browse the store</a></div></div>';
     if (!items.length) return hero + '<div class="container"><div class="empty" style="margin:48px 0 80px"><b>Your cart is empty</b>Add a product to see the checkout steps.<br><br><a class="btn btn-primary" href="#all">Browse the store</a></div></div>';
     return hero + '<div class="container ck"><div><h2>Your order</h2><div class="ck-list">' + items.map(function (p) {
       return '<div class="ck-line"><img src="' + art(p) + '" alt=""><div><a href="#p-' + p.id + '">' + esc(p.title) + '</a><p>' + kind(p).name + '. ' + kind(p).get + '</p></div><div><b>' + money(p) + '</b><br><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
-    }).join('') + '</div><h2>What happens next</h2><ol class="how">' + steps(kinds).map(li).join('') + '</ol></div>' +
-      '<aside class="ck-side" aria-label="Order total"><h2>Total</h2><div class="ck-sum"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div><button type="button" class="btn btn-primary btn-lg btn-block" data-pay' + (SALES && state === 'ready' ? '' : ' disabled') + '>Pay with Tebex</button><p id="payNote" role="status">' + (SALES ? G.cfx ? 'You sign in with Cfx.re on the next page.' : 'You pay on the next page.' : 'Payment is closed until the shop has real products.') + '</p></aside></div>';
+    }).join('') + '</div><h2>What happens next</h2><ol class="how">' + steps(kinds).slice(SALES ? 0 : 1).map(li).join('') + '</ol></div>' +
+      '<aside class="ck-side" aria-label="Order total"><h2>Summary</h2><div class="ck-sum"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div>' + (SALES || DEMO ? '<button type="button" class="btn btn-primary btn-lg btn-block" data-pay' + (SALES && state === 'ready' ? '' : ' disabled') + '>' + (SALES ? 'Pay with Tebex' : 'Continue') + '</button><p id="payNote" role="status">' + (SALES ? G.cfx ? 'You sign in with Cfx.re on the next page.' : 'You pay on the next page.' : 'Payment is closed until the shop has real products.') + '</p>' : next(items)) + '</aside></div>';
   }
 
-  var onSale = function () { return cart.get().map(item).filter(function (p) { return !p.free && p.price !== null; }).map(function (p) { return p.tebex; }); };
+  // The button that takes the cart to the client site.
+  function next(items) {
+    var now = items.filter(ready), paid = now.some(function (p) { return !p.free; }), left = items.length - now.length;
+    return (now.length ? '<a class="btn btn-primary btn-lg btn-block" href="' + finish(now.map(function (p) { return p.id; })) + '">' + (paid ? 'Checkout' : 'Claim now') + '</a>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>Not open yet</button>') +
+      '<p>' + (left && now.length ? (left === 1 ? 'One product is' : left + ' products are') + ' not on sale yet and stay in your cart.' : 'You sign in on the next page. Coupons go there too.') + '</p>';
+  }
+  var onSale = function () { return cart.items().filter(function (p) { return !p.free && p.price !== null; }).map(function (p) { return p.tebex; }); };
   function pay(back) {
     var b = document.querySelector('[data-pay]'), ids = onSale();
     if (!SALES || !b || !ids.length) return;
@@ -749,12 +786,12 @@
   // ---------- Cart drawer ----------
   var cd, back;
   function drawCart(fresh) {
-    var items = cart.get().map(item);
+    var items = cart.items();
     cd.querySelector('h2').textContent = 'Your cart' + (items.length ? ' (' + items.length + ')' : '');
     put(cd.querySelector('.cd-body'), items.length ? items.map(function (p) {
       return '<div class="cd-line' + (p.id === fresh ? ' new' : '') + '"><img src="' + art(p) + '" alt=""><div class="cd-info"><a class="cd-title" href="#p-' + p.id + '">' + esc(p.title) + '</a><span class="cd-meta">' + (DEMO ? 'Sample · ' : '') + kind(p).name + '</span></div><div class="cd-price"><b>' + money(p) + '</b><button type="button" data-rm="' + p.id + '" aria-label="Remove ' + esc(p.title) + '">Remove</button></div></div>';
-    }).join('') : '<div class="cd-empty"><div class="cd-empty-ico">' + I('cart') + '</div><b>Your cart is empty</b><span>Add a product and it shows up here.</span><a class="btn btn-primary" href="#all">Browse the store</a></div>');
-    put(cd.querySelector('.cd-foot'), items.length ? '<div class="cd-row cd-total"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div><a class="btn btn-primary btn-lg btn-block" href="#checkout">Go to checkout</a><p>' + (SALES ? 'Payment is handled by Tebex.' : 'No payment is taken yet.') + '</p>' : '');
+    }).join('') : '<div class="cd-empty"><div class="cd-empty-ico">' + I('cart') + '</div><b>Your cart is empty</b><span>' + (CLOSED ? 'Orders are not open yet. You can still look at every product.' : 'Add a product and it shows up here.') + '</span><a class="btn btn-primary" href="#all">Browse the store</a></div>');
+    put(cd.querySelector('.cd-foot'), items.length ? '<div class="cd-row cd-total"><span>' + (DEMO ? 'Sample total' : 'Total') + '</span><span>' + total(items) + '</span></div>' + (SALES || DEMO ? '<a class="btn btn-primary btn-lg btn-block" href="#checkout">Go to checkout</a><p>' + (SALES ? 'Payment is handled by Tebex.' : 'No payment is taken yet.') + '</p>' : next(items)) : '');
   }
   function showCart(on, fresh) {
     if (!cd) {
@@ -840,9 +877,9 @@
     if (!t('.mp') || t('a')) drops(null);
     if ((b = t('[data-tree]'))) return fold(b);
     if (t('[data-find]')) { menu(false); return search(true); }
-    if ((b = t('[data-add]'))) { var a = cart.get(); if (a.indexOf(b.dataset.add) < 0) cart.set(a.concat(b.dataset.add)); showCart(true, b.dataset.add); return; }
-    if ((b = t('[data-rm]'))) { cart.set(cart.get().filter(function (x) { return x !== b.dataset.rm; })); if (route().view === 'checkout') render(true); if (cd && cd.classList.contains('open')) { drawCart(); cd.querySelector('.cd-head button').focus(); } return; }
-    if ((b = t('[data-buy]'))) { var had = cart.get(); if (had.indexOf(b.dataset.buy) < 0) cart.set(had.concat(b.dataset.buy)); go('checkout'); return; }
+    if ((b = t('[data-add]'))) { if (cart.add(b.dataset.add)) showCart(true, b.dataset.add); return; }
+    if ((b = t('[data-rm]'))) { cart.drop([b.dataset.rm]); if (route().view === 'checkout') render(true); if (cd && cd.classList.contains('open')) { drawCart(); cd.querySelector('.cd-head button').focus(); } return; }
+    if ((b = t('[data-buy]'))) { if (cart.add(b.dataset.buy)) go('checkout'); return; }
     if ((b = t('[data-about]'))) R.about = b.dataset.about;
     if ((b = t('[data-pack]'))) choosePack(+b.dataset.pack);
     if ((b = t('[data-tip]'))) { var sum = Math.min(1000, (parseFloat($('tipSum').value) || 0) + +b.dataset.tip); $('tipSum').value = String(+sum.toFixed(2)); $('tipErr').textContent = ''; $('tipSum').removeAttribute('aria-invalid'); return; }
@@ -887,15 +924,45 @@
   });
   addEventListener('scroll', function () { $('site-header').classList.toggle('is-compact', scrollY > 24); }, { passive: true });
   addEventListener(PATHS ? 'popstate' : 'hashchange', function () { render(); });
-  header(); badge();
-  ['pointerover', 'pointerleave'].forEach(function (k) { document.querySelector('.nav').addEventListener(k, hover); });
-  document.querySelector('.nav').addEventListener('focusout', function (e) { if (shown && e.relatedTarget && !shown.contains(e.relatedTarget)) drops(null); });
+  function chrome() {
+    drops(null); header(); badge();
+    ['pointerover', 'pointerleave'].forEach(function (k) { document.querySelector('.nav').addEventListener(k, hover); });
+    document.querySelector('.nav').addEventListener('focusout', function (e) { if (shown && e.relatedTarget && !shown.contains(e.relatedTarget)) drops(null); });
+  }
+  // The client site sends the buyer back with what was bought, so it leaves the cart.
+  var bought = /^#bought=([a-z0-9,-]+)$/.exec(location.hash);
+  if (bought) { cart.drop(bought[1].split(',')); history.replaceState(null, '', location.pathname + location.search); }
+  chrome();
   var hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(function () { return { F: F, R: R }; });
-  var start = function (d) { if (d && d.F) { F = Object.assign(F, d.F); R = Object.assign(R, d.R); } render(); load(); };
+  var start = function (d) { if (d && d.F) { F = Object.assign(F, d.F); R = Object.assign(R, d.R); } if (SHARED && !DEMO && !SALES) waiting = true; render(); load(); };
   // Tebex owns the price, and the pictures and description unless the listing has its own.
   // A listing it does not know cannot be bought.
+  // Products from the admin. One with the address of a listing here keeps that listing's pictures and details.
+  function addOwn(d) {
+    var names = { 'mlos-maps': 'maps', 'ui-and-hud': 'scripts', 'in-game-items': 'scripts', bundles: 'server-packs', props: 'maps' };
+    OPEN = { claims: d.claims === true, sales: d.sales === true };
+    d.items.forEach(function (x) {
+      var p = item(x.slug), c = x.price ? cat(names[x.category] || x.category) || C[0] : cat('free') || C[0];
+      if (!p) {
+        P.push(p = { id: x.slug, title: x.title, cat: c.slug, sub: '', fw: [x.framework], order: P.length, pics: [], text: x.summary, facts: x.version ? ['Version ' + x.version] : [] });
+        p.about = [x.summary].concat(String(x.details || '').split(/\n+/)).filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      } else if ((p.cat === 'free') !== !x.price) { p.cat = c.slug; p.sub = ''; }
+      p.ours = p.open = true; p.free = !x.price; p.price = x.price / 100; p.currency = d.currency;
+    });
+    EMPTY = !P.length; CLOSED = !OPEN.claims && !OPEN.sales;
+  }
+  function own() {
+    waiting = true;
+    fetch(FORMS + 'products/' + G.id, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw Error('No answer'); return r.json(); }).then(function (d) {
+      waiting = false; addOwn(d);
+      if (!d.items.length) return route().view === 'product' && render(true);
+      tabs(); chrome();
+      if (['request', 'payment'].indexOf(route().view) < 0) render(true);
+    }).catch(function () { waiting = false; if (route().view === 'product') render(true); });
+  }
   function load() {
+    if (SHARED && !DEMO && !SALES) return own();
     if (!TOKEN) return;
     (SHARED ? feed().then(addSold).then(badge).catch(function () {}) : Promise.resolve()).then(TEBEX.load).then(function (all) {
       P.forEach(function (p) {

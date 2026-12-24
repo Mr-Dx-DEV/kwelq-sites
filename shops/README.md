@@ -9,16 +9,28 @@ Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valh
 | `template`, `games.mjs` | The other seven. One page and style, and each game's words, colours and heading face |
 
 - Preview: run `node shops/build.mjs /tmp/shops`, then serve one folder in it with any static server. It shows what the real site shows. Add `samples` at the end to fill RedM with sample products.
-- Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Samples are left out. Search engines are kept out until sales are open. Until then listings say "Not on sale yet", show no price and do not contact Tebex.
+- Real site: run `node shops/build.mjs /tmp/site site`. Every category and product gets its own page and address. Samples are left out. Search engines are kept out until sales are open. Until then listings say "Not on sale yet" and show no price.
 - Put a site live: build with `node shops/build.mjs shops/dist site`, then `wrangler deploy -c shops/wrangler.<game>.jsonc`. Each game is its own Worker, `kwelq-<game>-shop` on `<game>.kwelq.com`. Only FiveM, RedM and Minecraft are open. The other six are built here for later: the Store shows them as Upcoming, and their addresses lead to that list. To open one, put its site live, allow it in the request form and in Turnstile, then add it to `open` in `apps/store/gamesites.mjs` and to the Docs link in `apps/updates.js` and release the Store and Docs. `5m.kwelq.com` leads to FiveM through the Store. Merging does not deploy anything.
-- Check the content: run `node shops/check.mjs`.
+- Check the content: run `node shops/check.mjs`. Check the cart, Buy now and Claim in a browser: `PLAYWRIGHT_CORE=<path> CHROME=<path> node shops/buy-check.mjs`.
 - Change a name: edit the label in `js/data.js`. "Debadged" is one value at the top of the FiveM file.
 
 ## Rules
 
 - Products are bought, never requested. Only support and custom work use a request form.
-- Tebex takes every payment. Protected products go to the buyer's Cfx.re account. Open source files are emailed by Tebex after payment. Never put a paid download address in this folder: this repository and its pages are public.
+- Never put a paid download address in this folder: this repository and its pages are public.
 - List only products the owner made or has written permission to sell.
+
+## Cart and orders
+
+FiveM, RedM and Minecraft read their products from `requests.kwelq.com/products/<game>`. The owner adds each one in the admin, under Kwelq shop, and opens free claims and paid sales there with two switches. Nothing needs a new release of the shop.
+
+- While a switch is off, its products say "Not on sale yet" and have no buttons. If the list cannot be read, the shop shows only its own listings, closed.
+- A product whose address name matches a listing in `js/data.js` keeps that listing's text, pictures and credit. The price and the buttons come from the admin. Any other product joins the shop by itself.
+- Add to cart keeps the product in the visitor's browser. Checkout, Buy now and Claim open `client.kwelq.com/#checkout=<game>:<address names>`. The client site signs the visitor in, checks every price again, takes the coupon and finishes the order. It returns with `#bought=<address names>`, and those leave the cart.
+- A product that is only in the admin has no page of its own in the build, so its first load answers 404 while showing the product. Add it to `listings` when search engines should find it.
+- Sellers' items (75% share) still need Tebex and are not part of this cart yet.
+
+The older way through Tebex still works for a shop with `tebex.sales: true`. It takes over the whole cart. All shops have it off.
 
 ## Community files and sellers
 
@@ -36,7 +48,9 @@ Every shop has a "Payment / Tips" page (`/payment`) with a tip form and three mo
 - Visitors enter the amount again on the payment page. Nothing they type in the tip form is sent or stored.
 - `PACKS` holds the owner's own packs and prices. They are separate from the monthly care plans in `apps/agency/offers.ts`. A pack opens the server maintenance request (or the game's own first service) with its name filled in.
 
-## Adding a real product
+## Adding a product through Tebex
+
+Only for a shop that sells through Tebex. For Kwelq's own checkout, add the product in the admin instead.
 
 1. Create the package in Tebex. Attach the Cfx.re asset for a protected product, or upload the file for an open source one.
 2. Add it to `listings` in the shop's `js/data.js`. Tebex supplies the price, description and pictures.
@@ -55,7 +69,7 @@ The four listings from the N3X store are The Raider's work under the MIT Licence
 
 ## Before sales can open
 
-- Do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex and have not run on a FiveM server, and RedM needs its own store and token.
+- For Kwelq's own checkout, follow "Shop and client dashboard" in the README of the admin code. For Tebex, do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex and have not run on a FiveM server, and RedM needs its own store and token.
 - Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
 - In Cloudflare Turnstile, allow every open game's host for the request form's widget. Without this the check on the form fails.
 

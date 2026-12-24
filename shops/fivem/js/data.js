@@ -21,7 +21,7 @@
     },
     home: {
       title: [['FiveM', ' Premium'], ['Scripts', ', MLOs &'], ['', 'Server Packs']],
-      sub: 'Pick a script, MLO, vehicle or a complete server. Pay through Tebex, then download and install.',
+      sub: 'Pick a script, MLO, vehicle or a complete server. Pay, then download it from your dashboard.',
       // Shown in place of the line above until sales open.
       soon: 'The first scripts are listed. Read what each one does and which framework it needs. Sales are not open yet.',
       checks: ['Scripts', 'Vehicles', 'Interiors'],

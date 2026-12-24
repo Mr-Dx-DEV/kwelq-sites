@@ -18,7 +18,7 @@ window.SHOP = {
   },
   home: {
     title: [['RedM', ' Horses,'], ['Wagons', ', Outfits'], ['', '& Town Scripts']],
-    sub: 'Pick a horse, wagon, script or a complete server. Pay through Tebex, then download and install.',
+    sub: 'Pick a horse, wagon, script or a complete server. Pay, then download it from your dashboard.',
     checks: ['Horses', 'Wagons', 'Towns'],
     trust: [['t-red', 'horse', 'Browse', 'RedM resources'], ['t-blue', 'grid', 'Explore', 'Resource categories'], ['t-green', 'users', 'VORP · RSG', 'Framework compatibility'], ['t-amber', 'star', 'Discover', 'Stables, towns and more']],
     works: ['VORP', 'RSG', 'Standalone', 'ox_lib', 'oxmysql'],
