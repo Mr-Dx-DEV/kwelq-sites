@@ -62,6 +62,7 @@
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
     heart: '<path d="M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z"/>',
     shield: '<path d="M12 2.500 20 5.500v6c0 5-3.400 8.500-8 10-4.600-1.500-8-5-8-10v-6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+    clock: '<circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2"/>',
     star: '<path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.800L12 17.800 5.800 21l1.200-6.800-5-4.900 6.900-1z"/>',
     sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
   };
@@ -660,11 +661,22 @@
   // Tips are gifts, so they cannot go through Tebex: its Acceptable Use Policy (1.8) bans payments that buy nothing.
   // Set this to { name: 'Service name', url: 'https://…' } to open tips. Until then the form says that they are closed.
   var TIP = null;
-  // The owner's monthly developer packs: name, dollars a month, what it holds, what it leaves out, days of notice to cancel.
+  // The owner's monthly developer packs: name, dollars a month, what it holds, what it leaves out, days of notice to cancel, hours a month.
   var PACKS = [
-    ['Dev Support Pack', 280, ['1 hour daily Discord voice support', 'Script setup, configuration and fixing', 'Light optimization', 'Database fixes', '24/7 Discord DM support'], ['No custom scripts', 'No player ticket support'], 2],
-    ['Full Server Management', 450, ['2.5 hours daily voice support', 'Full developer ticket support', 'Direct player communication', 'Custom script development', 'Deep optimization', 'Anti-duplication and exploit protection', '24/7 Discord and ticket support'], [], 10],
-    ['Premium Partner Pack', 650, ['4 hours daily voice support', 'Full player ticket handling', 'Weekly updates', '2–4 custom scripts monthly', 'Advanced optimization', G.cfx ? 'Custom UI / NUI' : 'Custom UI', 'Event-day support', 'Emergency priority fixes', 'Monthly performance report'], [], 10]
+    ['Dev Support Pack', 280, ['Joins you on Discord voice when needed', 'Script setup, configuration and fixing', 'Small vibe code fixes', 'Light optimization', 'Database fixes', '24/7 Discord DM support'], ['No custom scripts', 'No player ticket support'], 2, 15],
+    ['Full Server Management', 450, ['Joins you on Discord voice when needed', 'Custom script writing and building', 'Vibe code fixes', 'Repair of projects you built with AI', 'Full developer ticket support', 'Direct player communication', 'Deep optimization', 'Anti-duplication and exploit protection', '24/7 Discord and ticket support'], [], 10, 60],
+    ['Premium Partner Pack', 650, ['Joins you on Discord voice when needed', '2–4 custom scripts monthly', 'Your own ideas, planned and built', 'Vibe code and AI project repair', 'Full player ticket handling', 'Weekly updates', 'Advanced optimization', G.cfx ? 'Custom UI / NUI' : 'Custom UI', 'Event-day support', 'Emergency priority fixes', 'Monthly performance report'], [], 10, 90]
+  ];
+  // What the monthly hours can be used for: icon, name, text.
+  var WORK = [
+    ['code', 'Script writing', 'New scripts written for the way your server works.'],
+    ['box', 'Script building', 'Jobs, shops, menus and systems, from plan to working script.'],
+    ['bug', 'Vibe code fixes', 'Code that an AI wrote and nobody can get to run.'],
+    ['tool', 'AI project repair', 'Started something with AI and got stuck? We find the faults and finish it.'],
+    ['star', 'Work on any idea', 'Bring a rough idea. We plan it with you, then build it.'],
+    ['image', 'Custom UI', 'Menus, HUDs and screens in your own style.'],
+    ['sliders', 'Optimization', 'Find what slows the server down and fix it.'],
+    ['server', 'Database work', 'Repair saved data, slow queries and broken tables.']
   ];
   function payment() {
     var shut = !TIP && PATHS;
@@ -680,10 +692,10 @@
           (TIP ? '<a class="btn btn-primary btn-lg" href="' + TIP.url + '" target="_blank" rel="noopener">Continue to ' + TIP.name + ' ↗</a>' : '') + '<button type="button" class="btn btn-ghost btn-lg" data-tip-back>Change</button></div></div></section>' +
       '<section class="sv-block" id="packs"><h2>Monthly developer packages</h2><p>A developer who looks after your ' + G.name + ' server every month. Each pack covers one server.</p><div class="packs">' + PACKS.map(function (p, i) {
         var line = function (icon, t, cls) { return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + I(icon) + '<span>' + esc(t) + '</span></li>'; };
-        return '<article class="pk pk-' + i + '">' + (i === 1 ? '<span class="pk-tag">Popular</span>' : '') + '<h3>' + p[0] + '</h3><div class="pk-price"><b>$' + p[1] + '</b><span>/ month</span></div>' +
+        return '<article class="pk pk-' + i + '">' + (i === 1 ? '<span class="pk-tag">Popular</span>' : '') + '<h3>' + p[0] + '</h3><div class="pk-price"><b>$' + p[1] + '</b><span>/ month</span></div><p class="pk-hours">' + I('clock') + '<span><b>Up to ' + p[5] + ' hours</b> of support a month</span></p>' +
           '<ul class="feature-list">' + p[2].map(function (t) { return line('check', t); }).join('') + p[3].map(function (t) { return line('close', t, 'pk-no'); }).join('') + line('doc', 'Cancel anytime with ' + p[4] + '-day notice', 'pk-no') + '</ul>' +
           '<a class="btn ' + (i === 1 ? 'btn-primary' : 'btn-ghost') + ' btn-lg btn-block" href="' + ask('service', D.services.maintenance ? 'maintenance' : Object.keys(D.services)[0]) + '" data-pack="' + i + '" aria-label="Get started with ' + p[0] + '">Get started</a></article>';
-      }).join('') + '</div><div class="promise"><span class="di di-lg">' + I('shield') + '</span><h2>Bug Fix Promise</h2><p>All bugs fixed within 24 hours (normal priority).<br>Critical issues fixed ASAP.</p></div></section>' +
+      }).join('') + '</div></section><section class="sv-block"><h2>What we can build and fix</h2><p>Every pack covers small fixes, light optimization and database work. New scripts and AI project repair start with Full Server Management. Custom UI and work on your own ideas come with Premium Partner.</p><div class="work">' + WORK.map(function (w) { return '<div><span class="di">' + I(w[0]) + '</span><h3>' + w[1] + '</h3><p>' + w[2] + '</p></div>'; }).join('') + '</div><div class="promise"><span class="di di-lg">' + I('shield') + '</span><h2>Bug Fix Promise</h2><p>All bugs fixed within 24 hours (normal priority).<br>Critical issues fixed ASAP.</p></div></section>' +
       '<section class="sv-block"><h2>How a monthly pack starts</h2><ol class="how">' + [['Choose a pack', 'Send a short note about your server. No payment is taken at this step.'], ['Agree on the start', 'We confirm the price, the start date and what comes first in writing.'], ['Work starts', 'Your support begins on the agreed day.']].map(li).join('') + '</ol></section></div>';
   }
   function tip() {
@@ -698,7 +710,7 @@
   }
   function choosePack(i) {
     var p = PACKS[i], old = (R.notes || '').replace(/^Monthly pack: .*\n*/, '');
-    R.notes = 'Monthly pack: ' + p[0] + ' ($' + p[1] + ' a month)\n\n' + old;
+    R.notes = 'Monthly pack: ' + p[0] + ' ($' + p[1] + ' a month, up to ' + p[5] + ' hours)\n\n' + old;
     R.stage = 'Existing';
   }
 
