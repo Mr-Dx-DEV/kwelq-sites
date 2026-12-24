@@ -5,17 +5,14 @@ import { z } from 'zod';
 const ref=z.string().regex(/^[a-zA-Z0-9_-]{3,80}$/);
 const id=z.string().regex(/^[a-z0-9-]{2,90}$/);
 const price={cents:z.int().positive(),currency:z.literal('USD')};
-const paid=z.discriminatedUnion('provider',[
-  z.strictObject({id,provider:z.literal('stripe'),scope:z.enum(['service','software','saas','subscription','independent-digital']),...price}),
-  z.strictObject({id,provider:z.literal('tebex'),scope:z.enum(['designated','cfx']),packageId:z.string().regex(/^[1-9][0-9]{0,15}$/),...price}),
-]);
-const pinned=z.strictObject({id,provider:z.enum(['stripe','tebex']),destination:z.string().max(240)});
+const paid=z.strictObject({id,provider:z.literal('stripe'),scope:z.enum(['service','software','saas','subscription','independent-digital']),...price});
+const pinned=z.strictObject({id,provider:z.literal('stripe'),destination:z.string().max(240)});
 const approval=z.strictObject({
   item:paid, seller:ref, rights:ref, eligibility:ref, policies:ref, delivery:ref, owner:ref, reviewer:ref,
   destination:z.string().max(240), expires:z.iso.datetime(),
 });
 export type PaidItem=z.infer<typeof paid>;
-export type Classification='stripe'|'tebex'|'free'|'unavailable';
+export type Classification='stripe'|'free'|'unavailable';
 type Pin=z.infer<typeof pinned>;
 
 // The pin set must be independently reviewed and versioned alongside the item.
@@ -35,11 +32,6 @@ export function reviewedDestination(item:unknown,records:readonly unknown[],pins
   const selected=pins.filter(v=>v.id===p.id||v.destination===href);
   const pin=selected[0];
   if(!pin||selected.length!==1||pin.id!==p.id||pin.provider!==p.provider||pin.destination!==href) return null;
-  if(p.provider==='tebex'){
-    if((p.scope==='designated'||/^n3x-\d+$/.test(p.id))&&p.id!=='n3x-'+p.packageId) return null;
-    const match=/^https:\/\/n3x\.tebex\.io\/package\/([1-9][0-9]*)$/.exec(href);
-    return match?.[1]===p.packageId?href:null;
-  }
   if(/^n3x-\d+$/.test(p.id)) return null;
   return /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(href)?href:null;
 }

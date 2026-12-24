@@ -76,11 +76,11 @@ export function shop(id) {
       promo: categories.slice(0, 3).map(c => c.name).join(', ') + ' for ' + name, live: 'Ready-made for ' + name
     },
     home: {
-      title: own.title, sub: game.hero + ' Pick a product, pay through Tebex, then download and install.', checks: categories.slice(0, 3).map(c => c.name),
+      title: own.title, sub: game.hero + ' Pick a product, pay, then download it from your dashboard.', checks: categories.slice(0, 3).map(c => c.name),
       trust: [], works: [], build: ['Made for ', name, ' servers'], feats: categories.map((c, i) => [c.icon, c.name, c.text]), featured: [], tabs: [],
       scene: {image: 'images/scene.webp', small: 'images/scene-896.webp', alt: own.scene}
     },
-    categories, tebex: {token: '', sales: false}, listings: [], products: [],
+    categories, listings: [], products: [],
     details: Object.fromEntries(Object.keys(game.categories).map((key, i) => [categories[i].slug, kinds[key][2]])),
     services: {assessment: [game.services.assessment, 'Need a change to your setup?', 'Describe the version and goal so we can check feasibility and scope.']},
     support: {bug: 'Report a bug', ...game.support},

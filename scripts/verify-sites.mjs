@@ -54,6 +54,13 @@ for (const id of ids) {
   const files = assemble(bundle, origin, readFileSync('scripts/adapter.template','utf8'));
   assert.deepEqual(Object.keys(files).sort(), Object.keys(pins[id]).sort());
   for(const [name, data] of Object.entries(files))assert.equal(sha(data),pins[id][name],id+' '+name);
+  // The website editor's answers come from Control. None is published here, so the pages must be as built.
+  let published=null;
+  globalThis.fetch=async url=>{
+    assert.equal(String(url),'https://requests.kwelq.com/content/'+id.slice(6));
+    if(published instanceof Error)throw published;
+    return Response.json({rev:1,data:published});
+  };
   const code = Buffer.from(files['_worker.js']).toString('base64');
   const {default: app} = await import('data:text/javascript;base64,' + code);
   const run = (path, method = 'GET') =>
@@ -178,10 +185,10 @@ for (const id of ids) {
     const response = await run(url);
     assert.equal(response.status, 200, url);
     assert.equal(response.headers.get('x-robots-tag'), 'index, follow');
-    assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+    assert.match(response.headers.get('content-security-policy'), /frame-ancestors https:\/\/admin\.kwelq\.com;?/);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     const html = await response.text();
-    assert.match(html,/<html lang="en">/);
+    assert(html.includes('<html lang="en" data-place="'+key+'">'));
     assert.equal(html.match(/class="region-toggle"/g)?.length,1);
     assert(html.includes('id="region-language"')&&html.includes('id="region-currency"'));
     assert(!html.includes('translate.google.com/translate'));
@@ -190,5 +197,25 @@ for (const id of ids) {
     if(url===origin+'/')assert(html.includes('data-reviews'));
     assert(!/type=["']password|action=["']https?:|checkout\.stripe\.com|buy\.tebex\.io/i.test(html), url);
   }
+  // Published words, pictures and the notice are in the page itself. Each import is a fresh Worker.
+  const fresh=async(tag,data,headers={})=>{
+    published=data;
+    const {default:worker}=await import('data:text/javascript;base64,'+code+'#'+tag);
+    return (await worker.fetch(new Request(origin+'/',{headers}),{},{})).text();
+  };
+  const words=/<h1\b[^>]*>\s*([^<]*[a-z][^<]*)/i.exec(markup)[1].trim();
+  const picture=/<img\b[^>]*\ssrc="([^"]+)"/.exec(markup)?.[1].split('?')[0].replace(/^\//,'');
+  const photo='https://requests.kwelq.com/pictures/11111111-1111-4111-8111-111111111111';
+  const change={texts:[[words,'New <words> & "more"']],images:picture?[[picture,photo]]:[],notice:{on:true,text:'Closed on Friday',link:'/faq',look:'info'}};
+  const edited=await fresh('edited',change);
+  assert(edited.includes('data-live="1"')&&edited.includes('New &lt;words&gt; &amp; &quot;more&quot;'),id);
+  assert(edited.includes('<a href="/faq">Closed on Friday</a></div><header'));
+  if(picture)assert(edited.includes(' src="'+photo+'"'));
+  assert(!(await fresh('hidden',{texts:[[words,'']]})).slice(markup.indexOf('<body')).includes('>'+words+'<'));
+  const unsafe=await fresh('unsafe',{texts:[],images:picture?[[picture,'https://example.com/x.png']]:[],notice:{on:true,text:'Hi',link:'javascript:alert(1)',look:'info'}});
+  assert(!unsafe.includes('example.com/x.png')&&!unsafe.includes('javascript:alert'));
+  // In the editor the page stays as built, because the editor shows the draft itself. An outage changes nothing.
+  assert.equal(await fresh('framed',change,{'sec-fetch-dest':'iframe'}),markup);
+  assert.equal(await fresh('outage',new Error('offline')),markup);
   console.log(id, urls.length, 'pages and', names.length, 'assets verified');
 }

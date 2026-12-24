@@ -18,7 +18,7 @@ window.SHOP = {
   },
   home: {
     title: [['RedM', ' Horses,'], ['Wagons', ', Outfits'], ['', '& Town Scripts']],
-    sub: 'Pick a horse, wagon, script or a complete server. Pay through Tebex, then download and install.',
+    sub: 'Pick a horse, wagon, script or a complete server. Pay, then download it from your dashboard.',
     checks: ['Horses', 'Wagons', 'Towns'],
     trust: [['t-red', 'horse', 'Browse', 'RedM resources'], ['t-blue', 'grid', 'Explore', 'Resource categories'], ['t-green', 'users', 'VORP · RSG', 'Framework compatibility'], ['t-amber', 'star', 'Discover', 'Stables, towns and more']],
     works: ['VORP', 'RSG', 'Standalone', 'ox_lib', 'oxmysql'],
@@ -43,12 +43,9 @@ window.SHOP = {
     { slug: 'server-packs', name: 'Server Packs', icon: 'server', photo: 'images/server-packs.jpg', text: 'Complete server builds, ready to configure.', subs: [] },
     { slug: 'free', name: 'Free Resources', icon: 'gift', text: 'Resources that cost nothing.', subs: [] }
   ],
-  // Public token from https://creator.tebex.io/developers/api-keys. Never the private key.
-  // Set sales to true only after a test payment has worked.
-  tebex: { token: '', sales: false },
   // Real products. The first one removes every sample. The README shows how to write one.
   listings: [],
-  // [title, category, section, frameworks, sample price, 'open' when sold as open source]
+  // [title, category, section, frameworks, sample price]
   products: [
     ['Bay Riding Horse', 'horses', 'breeds', 'Standalone', 8],
     ['Dapple Grey Draft Horse', 'horses', 'breeds', 'Standalone', 10],
@@ -56,21 +53,21 @@ window.SHOP = {
     ['Trail Saddle', 'horses', 'tack', 'Standalone', 6],
     ['Saddle and Blanket Set', 'horses', 'tack', 'Standalone', 14],
     ['Supply Wagon', 'wagons', 'work', 'Standalone', 12],
-    ['Farm Cart', 'wagons', 'work', 'Standalone', 9, 'open'],
+    ['Farm Cart', 'wagons', 'work', 'Standalone', 9],
     ['Passenger Coach', 'wagons', 'coaches', 'Standalone', 16],
     ['Lever Action Rifle', 'weapons', 'singles', 'Standalone', 10],
     ['Sidearm Pack', 'weapons', 'packs', 'Standalone', 24],
     ['Ranch Hand Outfit', 'outfits', 'singles', 'Standalone', 6],
     ['Town Sheriff Outfit', 'outfits', 'singles', 'Standalone', 8],
-    ['Frontier Outfit Pack', 'outfits', 'packs', 'Standalone', 24, 'open'],
+    ['Frontier Outfit Pack', 'outfits', 'packs', 'Standalone', 24],
     ['Wide Brim Hat Set', 'outfits', 'hats', 'Standalone', 7],
-    ['Stable System', 'scripts', '', 'VORP,RSG', 22, 'open'],
-    ['Ranch Job', 'scripts', '', 'VORP,RSG', 20, 'open'],
+    ['Stable System', 'scripts', '', 'VORP,RSG', 22],
+    ['Ranch Job', 'scripts', '', 'VORP,RSG', 20],
     ['Town Store', 'scripts', '', 'VORP', 18],
     ['Player HUD', 'scripts', '', 'RSG', 14],
     ['River Town Saloon', 'maps', '', 'Standalone', 22],
-    ['Canyon Camp', 'maps', '', 'Standalone', 16, 'open'],
-    ['Starter Frontier Server', 'server-packs', '', 'VORP', 80, 'open'],
+    ['Canyon Camp', 'maps', '', 'Standalone', 16],
+    ['Starter Frontier Server', 'server-packs', '', 'VORP', 80],
     ['Advanced Frontier Server', 'server-packs', '', 'RSG', 150],
     ['Campfire Props', 'free', '', 'Standalone', 0],
     ['Frontier Loading Screen', 'free', '', 'Standalone', 0]

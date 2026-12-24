@@ -27,7 +27,16 @@ The public applications handle read-only requests. Game-specific intake links be
 
 ## Customer reviews
 
-Every home page ends with the review strip in `apps/reviews.js` and `apps/reviews.css`. The game sites in `shops` use the same two files. It reads `https://requests.kwelq.com/public/reviews` and shows only reviews the owner approved in the console. The server counts the rating and total from those reviews. Never write reviews, names, ratings or totals into this source. Without a review the strip invites the first one, and it stays hidden while the form is paused or unreachable. Release the console with the review form before the sites.
+Every home page ends with the review strip in `apps/reviews.js` and `apps/reviews.css`. The game sites in `shops` use the same two files. It reads `https://requests.kwelq.com/public/reviews` and shows only reviews the owner approved in the console. The server counts the rating and total from those reviews. Never write reviews, names, ratings or totals into this source. Without a review the strip invites the first one, and it stays hidden while the form is paused or unreachable. Release the console with the review form before the sites. The shops also show a small form under the strip (`shops/shared/js/review-box.js`). It appears only when the console accepts reviews from that shop.
+
+## Chat helper
+
+Every site shows the chat in `apps/chat.js` and `apps/chat.css`. It asks the Worker in `chat` at `https://chat.kwelq.com/ask`. Messages are not stored there, and a visitor's talk stays in the browser tab.
+
+- Answers come from facts that `chat/facts.mjs` collects from the sites' own pages, listings and prices. After a site changes, run `node chat/build.mjs` and release the Worker again. Put new questions and their Bangla words in the same file.
+- Products and prices are read live from `requests.kwelq.com/products/<game>`, and discount codes from `requests.kwelq.com/coupons/<site>`. The chat shows only codes the owner marked as public. Codes never go to the AI.
+- The AI is Cloudflare Workers AI. `ASSISTANT` in `chat/wrangler.jsonc` switches it on or off. It answers only what the facts cannot, and a reply with an amount that is not in the facts is dropped. `DAILY_NEURONS` stays below Cloudflare's free daily allowance, so it costs nothing.
+- Check it with `node chat/build.mjs && node chat/check.mjs`. Release: `wrangler deploy -c chat/wrangler.jsonc`, before the sites. Until the Worker is live the chat sends visitors to support.
 
 ## Caching and links
 
@@ -36,3 +45,7 @@ Pages are never stored. Styles, scripts and link previews carry a content versio
 ## Verification
 
 Run the site checks in a clean checkout with the locked dependencies. They exercise closed builds, the in-memory Worker packages, static asset digests and routing, without publishing files from a release build. The browser job uses an isolated test dependency lock and a local Chrome executable. Browser requests are intercepted offline. Successful checks do not grant production approval.
+
+## Website editor
+
+Texts, pictures and one notice on the four sites can be changed in the admin. `apps/live.ts` asks `requests.kwelq.com/content/<site>` at most once a minute and puts the published changes in the page on the server. If there is no answer within 0.9 seconds, the page is served as built and the browser asks once itself. Whole sections cannot be moved from the admin. Release Control first; without its `/content` address these sites look exactly as built.

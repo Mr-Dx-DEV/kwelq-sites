@@ -2,8 +2,8 @@ import { site } from '../site';
 import { article, buttons, cards, icon, switcher, search, link, section, url, type Pages } from '../ui';
 import { draft } from '../forms';
 
-const tebex=link('https://www.tebex.io/support','Tebex Support ↗','button');
-const help=buttons(tebex,link('/contact','Other contact options'));
+const ticket=link('https://requests.kwelq.com/ticket#existing-order','Get help with an order ↗','button');
+const help=buttons(ticket,link('/contact','Other contact options'));
 const options=`<nav class="wrap help-routes" aria-label="Choose support">
   <a href="https://requests.kwelq.com/enquiry">${icon('code')}<span><strong>New project</strong><small>Request a free quote</small></span>${icon('arrow')}</a>
   <a href="https://requests.kwelq.com/ticket#existing-project">${icon('support')}<span><strong>Existing project</strong><small>Get help with work already under way</small></span>${icon('arrow')}</a>
@@ -19,29 +19,29 @@ const topics:Pages={
     buttons(link(url('docs','/products'),'Resource guidance ↗'),link('/contact#support-note','Prepare a support note →'))+
     buttons(link(url('docs','/troubleshooting'),'Troubleshooting checklist →'),link(url('store','/#games'),'Browse game categories ↗'))+
     '<h2>Purchased products</h2><p>Use the creator contact on your original listing. Have your resource version, framework and steps to reproduce ready. Do not post payment details publicly.</p>'+link('/delivery','Missing a purchase? →'),'box'),
-  '/orders':article('Existing orders','Get help with a receipt or a payment made through Tebex.',
-    '<h2>Find your receipt</h2><p>Check the purchase mailbox and spam folder for the Tebex confirmation. Use the help link on your receipt. If you cannot find one, go directly to Tebex Support.</p><h2>Pending payment</h2><p>Check with Tebex before paying again. This site cannot look up orders or take payment.</p>'+help,'receipt'),
+  '/orders':article('Existing orders','Find an order, a receipt or your files.',
+    '<h2>Find your order</h2><p>Sign in to <a href="https://client.kwelq.com/#orders">your Kwelq account</a> with the email you used. It lists your orders and downloads. Check the spam folder too if a message is missing.</p><h2>Pending payment</h2><p>Look at the order in your account before paying again. If it still says that it waits for payment, ask us first. This page cannot look up orders or take payment.</p>'+help,'receipt'),
   '/delivery':article('Delivery help','Check what to do if a resource has not arrived.',
     '<ol><li>Confirm the payment status on the original receipt.</li><li>Compare the recipient account and product with the listing. Never share login codes.</li><li>For a completed purchase, contact the creator through the original listing with the missing item and relevant version. Use receipt help for payment issues.</li></ol><p>This site cannot issue or transfer access.</p>'+help,'cloud'),
   '/refunds':article('Refund enquiries','Find the right channel for a billing dispute or refund request.',
-    '<p>Use the help link on the original receipt or contact Tebex Support for a Tebex purchase. Explain what happened and when. Keep details in the provider’s private channel.</p><p>Refund decisions and timing cannot be confirmed here. For an agency engagement, reply in the original project thread.</p>'+help,'nodes'),
+    '<p>Send an order request with your order number. Explain what happened and when. Leave out card and bank details.</p><p>Refund decisions and timing cannot be confirmed here. For an agency engagement, reply in the original project thread.</p>'+help,'nodes'),
   '/agency':article('Agency enquiries','Plan a new brief or follow up on existing work.',
     '<h2>Already working with us?</h2><p>Reply in your original project thread. Include the last step that worked, what happened next and what you expected. Leave out private links and credentials.</p>'+
     buttons(link('/contact#support-note','Prepare a project support note →'),link(url('agency','/contact#meeting'),'Meeting guidance ↗'))+
     '<h2>Starting a project?</h2><p>Send a project enquiry or suggest a meeting time. The brief guide helps you organise your notes.</p>'+
     buttons(link('https://requests.kwelq.com/enquiry','Send a project enquiry ↗','button'),link(url('agency','/contact'),'Agency support ↗'))+
     '<nav class="kq-help-links" aria-label="Related help">'+link(url('agency','/services'),'Explore services ↗')+link('/orders','Kwelq Store order help →')+'</nav>','code'),
-  '/contact':article('Contact options','Reach Tebex about a purchase or prepare a local support note.',
+  '/contact':article('Contact options','Ask about an order or a project, or prepare a local support note.',
     buttons(link('https://requests.kwelq.com/ticket','Open a support ticket','button'),link('https://requests.kwelq.com/case','Check a request ↗'),link('/agency','Agency enquiries →'),link('/products','Kwelq Store product help →'))+
-    '<p>Use the original project or creator thread for existing work. For website support, privacy or content questions, email <strong>support@kwelq.com</strong>. The note editor below is a local draft. Use the ticket form above to submit a request. Ask for a private code using the same email to check updates. This site cannot verify an identity, retrieve account data or process orders.</p>'+tebex+
+    '<p>Use the original project or creator thread for existing work. For website support, privacy or content questions, email <strong>support@kwelq.com</strong>. The note editor below is a local draft. Use the ticket form above to submit a request. Ask for a private code using the same email to check updates. This site cannot verify an identity, retrieve account data or process orders.</p>'+ticket+
     draft('Support note',['Setup','Compatibility','Delivery','Previous project','Other']).replace('<form ','<form id="support-note" '),'support')
 };
 const pages:Pages={...topics,
   '/knowledge':article('Knowledge base','Find a guide by topic.',search('Search help articles')+cards(topics)+buttons(link('/faq','Frequently asked questions →'))),
   '/faq':article('Frequently asked questions','Answers about products, purchases and support.',
     search('Search help articles')+[['Can I buy a package here?','No. You can request a resource or use the free browser tools. Checkout is disabled.','/products'],
-      ['Where is my receipt?','Check the mailbox used for checkout, including spam. Follow the Tebex help route for missing receipts.','/orders'],
-      ['Can I request a refund here?','There is no refund form here. Start with the original receipt or provider.','/refunds'],
+      ['Where is my receipt?','Sign in to your Kwelq account with the email you used. Your orders are listed there.','/orders'],
+      ['Can I request a refund here?','There is no refund form here. Send an order request with your order number.','/refunds'],
       ['What should I do if a resource crashes?','Reproduce the issue on a private test server. Record framework and resource versions, exact steps and the first error with private details removed.','/products'],
       ['Can I book an Agency meeting?','Suggest a time and time zone in a project enquiry. Check your private case for confirmation.','/agency'],
       ['How do I follow up on a project?','Use your original project thread. Include the last successful step and the result you expected. Keep private details out of public channels.','/agency'],
