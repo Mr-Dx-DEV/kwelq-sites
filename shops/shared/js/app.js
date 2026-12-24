@@ -322,7 +322,8 @@ window.CONTENT.ready(function () {
       }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + drawn('grid') + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + (EMPTY ? 'No products yet' : P.length + ' ' + (DEMO ? 'samples' : 'products')) + '</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>',
       join: '<section class="section"><div class="container">' + head('Work with Kwelq', 'Sell what you make, or build for our clients', 'Join us') + '<div class="join-row">' + join() + '</div></div></section>',
       help: '<section class="section section-alt"><div class="container">' + head('Need help?', 'Ask a question, report a problem or follow your request', G.name + ' Services') + '<div class="help-row">' + MEGA.slice(0, 4).map(entry).join('') + '</div></div></section>',
-      reviews: '<section class="rv" data-reviews data-site="' + G.id + '" data-wrap="container" hidden aria-label="Customer reviews"></section>'
+      reviews: '<section class="rv" data-reviews data-site="' + G.id + '" data-wrap="container" hidden aria-label="Customer reviews"></section>' +
+        '<section class="section rb-wrap" data-review-box hidden aria-label="Write a review"></section>'
     };
     if (!EMPTY) Object.assign(part, {
       trust: '<section class="trust"><div class="container"><div class="trust-grid reveal">' + H.trust.map(function (t) { return '<div class="trust-item ' + t[0] + '"><i class="trust-ico">' + I(t[1]) + '</i><b>' + t[2] + '</b><span>' + t[3] + '</span></div>'; }).join('') + '</div><div class="fw-strip reveal"><span>Works with</span>' + H.works.map(function (f) { return '<b>' + f + '</b>'; }).join('') + '</div></div></section>',
@@ -824,6 +825,7 @@ window.CONTENT.ready(function () {
     }
     trees(); terminal();
     if (r.view === 'home') REVIEWS.show();
+    REVIEWBOX.show();
     var h = here();
     document.querySelectorAll('.mp a').forEach(function (a) { if (keyOf(a) === h && (!('fw' in a.dataset) || a.dataset.fw === F.fw)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var now = r.cat ? r.cat.slug : r.p ? r.p.cat : '';

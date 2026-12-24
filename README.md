@@ -27,7 +27,7 @@ The public applications handle read-only requests. Game-specific intake links be
 
 ## Customer reviews
 
-Every home page ends with the review strip in `apps/reviews.js` and `apps/reviews.css`. The game sites in `shops` use the same two files. It reads `https://requests.kwelq.com/public/reviews` and shows only reviews the owner approved in the console. The server counts the rating and total from those reviews. Never write reviews, names, ratings or totals into this source. Without a review the strip invites the first one, and it stays hidden while the form is paused or unreachable. Release the console with the review form before the sites.
+Every home page ends with the review strip in `apps/reviews.js` and `apps/reviews.css`. The game sites in `shops` use the same two files. It reads `https://requests.kwelq.com/public/reviews` and shows only reviews the owner approved in the console. The server counts the rating and total from those reviews. Never write reviews, names, ratings or totals into this source. Without a review the strip invites the first one, and it stays hidden while the form is paused or unreachable. Release the console with the review form before the sites. The shops also show a small form under the strip (`shops/shared/js/review-box.js`). It appears only when the console accepts reviews from that shop.
 
 ## Caching and links
 

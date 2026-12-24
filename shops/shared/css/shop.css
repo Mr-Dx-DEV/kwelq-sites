@@ -314,3 +314,23 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .pk .feature-list .pk-no, .pk .feature-list .pk-no svg { color: var(--text-2); }
 /* A narrow bar has no room for the full name. */
 @media (max-width: 1119px) { .nav-wide { display: none; } .nav { gap: 0; } .nav-tip { padding-inline: 6px; } }
+
+/* Small review form under the reviews */
+.rb-wrap { padding: 0 20px clamp(40px, 6vw, 88px); }
+.rb { max-width: 640px; margin: 0 auto; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--border-strong); border-radius: 22px; background: var(--card); }
+.rb h2 { font-size: clamp(20px, 3vw, 24px); outline: 0; scroll-margin-top: 90px; }
+.rb-sub { margin: 4px 0 14px; color: var(--text-2); }
+.rb fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+/* Five to one in the page, shown right to left, so a star can light the ones before it. */
+.rb-stars div { display: inline-flex; flex-direction: row-reverse; margin-left: -6px; position: relative; }
+.rb-stars input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.rb-stars label { padding: 2px 6px; cursor: pointer; color: var(--border-strong); }
+.rb-stars label::before { content: "★"; font-size: 36px; line-height: 44px; }
+.rb-stars label:hover, .rb-stars label:hover ~ label, .rb-stars input:checked ~ label { color: #f0a020; }
+.rb-stars input:focus-visible + label { outline: 2px solid var(--accent); border-radius: 8px; }
+.rb-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 16px; }
+.rb-private { margin: 4px 0 12px; font-size: 14px; color: var(--text-2); }
+.rb-check { margin: 16px 0; }
+.rb .btn { width: 100%; min-height: 50px; }
+.rb-note:not(:empty) { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); }
+.rb-note a { text-decoration: underline; }
