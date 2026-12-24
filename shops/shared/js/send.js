@@ -56,5 +56,5 @@
       };
     });
   }
-  window.SEND = { open: open, stop: stop };
+  window.SEND = { open: open, stop: stop, turnstile: turnstile };
 })();
