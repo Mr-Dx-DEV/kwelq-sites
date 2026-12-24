@@ -20,11 +20,15 @@ const server = createServer((req, res) => {
 }).listen(0);
 await new Promise(done => server.once('listening', done));
 const origin = 'http://127.0.0.1:' + server.address().port;
-const made = (slug, title, price, category = 'scripts') => ({slug, title, summary: title + ' summary', details: 'First line\n<b>Second</b> line', category, framework: id === 'fivem' ? 'QBCore' : 'VORP', price, version: '1.2.0'});
+const made = (slug, title, price, more = {}, category = 'scripts') => ({slug, title, summary: title + ' summary', about: 'First line\n<b>Second</b> line', category, section: '', frameworks: [id === 'fivem' ? 'QBCore' : 'VORP'], points: ['Needs <i>OneSync</i>'], pictures: [], price, version: '1.2.0', ready: true, ...more});
+const shots = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'];
+const loot = made('loot-system', 'Loot System', 399, {summary: 'Players search bins. Original script by The Raider, MIT Licence.', ready: false});
+const patrol = made('patrol-car', 'Patrol Car', 900, {section: 'police', pictures: shots}, 'vehicles');
+const pixel = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const lists = {
-  open: {claims: true, sales: true, currency: 'USD', items: [made('blips-creator', 'Blips Creator', 299), made('night-garage', 'Night Garage', 1250), made('spawn-kit', 'Spawn Kit', 0)]},
+  open: {claims: true, sales: true, currency: 'USD', items: [made('blips-creator', 'Blips Creator', 299), made('night-garage', 'Night Garage', 1250), made('spawn-kit', 'Spawn Kit', 0), loot, patrol]},
   free: {claims: true, sales: false, currency: 'USD', items: [made('night-garage', 'Night Garage', 1250), made('spawn-kit', 'Spawn Kit', 0)]},
-  shut: {claims: false, sales: false, currency: 'USD', items: []}
+  shut: {claims: false, sales: false, currency: 'USD', items: [loot]}
 };
 const browser = await chromium.launch({executablePath: process.env.CHROME || undefined, headless: true});
 try {
@@ -35,6 +39,7 @@ try {
       await page.route(url => url.origin !== origin, route => {
         const url = route.request().url();
         if (url.startsWith('https://requests.kwelq.com/products/')) return feed === 'down' ? route.fulfill({status: 404, body: ''}) : route.fulfill({json: lists[feed], headers: {'access-control-allow-origin': '*'}});
+        if (url.startsWith('https://requests.kwelq.com/pictures/')) return route.fulfill({contentType: 'image/gif', body: pixel});
         if (url.startsWith('https://client.kwelq.com/')) return route.fulfill({contentType: 'text/html', body: '<title>Client</title>'});
         return route.abort();
       });
@@ -56,7 +61,11 @@ try {
     assert.equal(await p.locator('.cart-btn [data-count-badge]').innerText(), '2');
     await p.locator('.cart-btn').scrollIntoViewIfNeeded();
     await v.shot('list');
-    // Loot System is listed here but not in the admin, so it cannot be bought.
+    // The admin decides what is listed and in which order. ShieldX is only in data.js here, so it is gone.
+    assert.deepEqual(await p.locator('.product-card .pc-title').allInnerTexts(), ['Blips Creator', 'Night Garage', 'Spawn Kit', 'Loot System', 'Patrol Car']);
+    assert.match(await card('Patrol Car').locator('img').getAttribute('src'), /pictures\/11111111-[0-9a-f-]+-s$/);
+    assert.match(await card('Patrol Car').innerText(), /Vehicles \/ Police/);
+    // Loot System has no file yet, so it cannot be bought.
     assert.equal(await card('Loot System').getByRole('button').count(), 0);
     assert.match(await card('Loot System').innerText(), /Not on sale yet/);
     assert.equal(await card('Spawn Kit').getByRole('link', {name: 'Claim Spawn Kit'}).getAttribute('href'), 'https://client.kwelq.com/#checkout=fivem:spawn-kit');
@@ -65,13 +74,27 @@ try {
     await p.waitForURL('https://client.kwelq.com/#checkout=fivem:night-garage,spawn-kit');
     await v.end();
 
-    // Buy now goes straight on with one product. A listing keeps its own text, which credits its maker.
+    // Buy now goes straight on with one product.
     v = await visit('open', '/products/blips-creator'); p = v.page;
     await p.getByText('$2.99').waitFor();
-    assert.match(await p.locator('#pane-about').textContent(), /The Raider/);
     await v.shot('product');
     await p.locator('.buybox').getByRole('link', {name: 'Buy Blips Creator now'}).click();
     await p.waitForURL('https://client.kwelq.com/#checkout=fivem:blips-creator');
+    await v.end();
+
+    // Every picture is on the product page, and its section opens too.
+    v = await visit('open', '/products/patrol-car'); p = v.page;
+    await p.locator('#shotNo').waitFor();
+    assert.deepEqual(await p.locator('#stage img').evaluateAll(all => all.map(x => x.src.split('/').pop())), shots);
+    assert.equal(await p.locator('#pane-details li').count(), 2);
+    assert.equal(await p.locator('#pane-details i').count(), 0);
+    await p.locator('.facts').getByRole('link', {name: 'Police'}).click();
+    await p.getByRole('link', {name: 'Patrol Car', exact: true}).waitFor();
+    await v.end();
+
+    // Removed in the admin: its old address says so.
+    v = await visit('open', '/products/shieldx');
+    await v.page.getByRole('heading', {name: 'Product not found'}).waitFor();
     await v.end();
 
     // A product that is only in the admin has a page too, and its text is never read as HTML.

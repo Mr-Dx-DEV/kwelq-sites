@@ -76,7 +76,7 @@
   var I = function (k) { return svg(RAW[k]); };
   var caret = I('down').replace('<svg', '<svg class="caret"');
   // Can this product go in the cart now?
-  function ready(p) { return DEMO || (p.ours ? p.free ? OPEN.claims : OPEN.sales : SALES && !p.free); }
+  function ready(p) { return DEMO || (p.ours ? p.file && (p.free ? OPEN.claims : OPEN.sales) : SALES && !p.free); }
   // The client site signs the buyer in, checks every price again and finishes the order.
   function finish(ids) { return CLIENT + '#checkout=' + G.id + ':' + ids.join(); }
   function acts(p, big) {
@@ -88,7 +88,7 @@
   // A price is only known once the shop has answered.
   function money(p) {
     if (p.free) return 'Free';
-    if (p.ours ? !OPEN.sales : CLOSED || !DEMO && !SALES) return 'Not on sale yet';
+    if (p.ours ? !ready(p) : CLOSED || !DEMO && !SALES) return 'Not on sale yet';
     if (p.price === null) return state === 'loading' ? 'Loading price' : 'Not available';
     return DEMO ? '$' + p.price : new Intl.NumberFormat('en', { style: 'currency', currency: p.currency }).format(p.price);
   }
@@ -114,7 +114,7 @@
   var section = function (p) { return cat(p.cat).subs.find(function (x) { return x[0] === p.sub; }); };
   // A section can bring its own photo or icon: [slug, label, icon, photo].
   function art(p) {
-    if (p.pics && p.pics.length) return p.pics[0];
+    if (p.pics && p.pics.length) return p.thumb || p.pics[0];
     var s = section(p);
     return s && s[3] ? s[3] : s && s[2] ? drawn(s[2]) : catArt(cat(p.cat));
   }
@@ -414,7 +414,7 @@
         '<div class="buy-price"><b class="' + (p.free ? 'up' : p.price === null ? 'wait' : '') + '">' + money(p) + '</b>' + (DEMO ? '<span class="muted small">Sample price</span>' : '') + '</div>' +
         '<div class="buy-kind">' + I(p.free ? 'gift' : p.open ? 'code' : 'lock') + '<span><b>' + kind(p).name + '</b>' + kind(p).short + ' ' + kind(p).get + '</span></div>' +
         '<div class="buy-stack">' + (ready(p) ? acts(p, true) : p.free && p.url ? '<a class="btn btn-primary btn-lg btn-block" href="' + p.url + '" target="_blank" rel="noopener">Download</a>' : '<button type="button" class="btn btn-primary btn-lg btn-block" disabled>' + (p.free ? 'Not open yet' : 'Not on sale yet') + '</button>') + '</div>' +
-        '<dl class="facts"><div><dt>Category</dt><dd><a href="#c-' + c.slug + '">' + esc(c.name) + '</a></dd></div><div><dt>Section</dt><dd>' + (s ? '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>' : 'General') + '</dd></div><div><dt>Works with</dt><dd>' + esc(p.fw.join(', ')) + '</dd></div><div><dt>Type</dt><dd>' + kind(p).name + '</dd></div></dl>' +
+        '<dl class="facts"><div><dt>Category</dt><dd><a href="#c-' + c.slug + '">' + esc(c.name) + '</a></dd></div><div><dt>Section</dt><dd>' + (s ? '<a href="#c-' + c.slug + '-' + s[0] + '">' + esc(s[1]) + '</a>' : 'General') + '</dd></div>' + (p.fw.length ? '<div><dt>Works with</dt><dd>' + esc(p.fw.join(', ')) + '</dd></div>' : '') + '<div><dt>Type</dt><dd>' + kind(p).name + '</dd></div></dl>' +
         '<p class="buy-help">Already own it? <a href="' + BUG + '" data-about="' + p.id + '">Report a bug</a> or <a href="#support">get support</a>.</p></aside></div>' +
       '<section class="pd-tabs"><div class="ptabs" role="tablist" aria-label="Product information">' + tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab-' + t[0] + '" data-ptab="' + t[0] + '" aria-controls="pane-' + t[0] + '" aria-selected="' + !i + '" tabindex="' + (i ? -1 : 0) + '" class="' + (i ? '' : 'on') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         tabs.map(function (t, i) { return '<div role="tabpanel" id="pane-' + t[0] + '" aria-labelledby="tab-' + t[0] + '"' + (i ? ' hidden' : '') + '>' + t[2] + '</div>'; }).join('') + '</section>' +
@@ -938,25 +938,26 @@
   var start = function (d) { if (d && d.F) { F = Object.assign(F, d.F); R = Object.assign(R, d.R); } if (SHARED && !DEMO && !SALES) waiting = true; render(); load(); };
   // Tebex owns the price, and the pictures and description unless the listing has its own.
   // A listing it does not know cannot be bought.
-  // Products from the admin. One with the address of a listing here keeps that listing's pictures and details.
+  // The admin's list replaces the listings in data.js, so the owner can change, move, hide and remove every product there.
+  // A free product always stands in the free category. The owner's text is added as text, never as HTML.
   function addOwn(d) {
-    var names = { 'mlos-maps': 'maps', 'ui-and-hud': 'scripts', 'in-game-items': 'scripts', bundles: 'server-packs', props: 'maps' };
+    var had = P.length;
     OPEN = { claims: d.claims === true, sales: d.sales === true };
-    d.items.forEach(function (x) {
-      var p = item(x.slug), c = x.price ? cat(names[x.category] || x.category) || C[0] : cat('free') || C[0];
-      if (!p) {
-        P.push(p = { id: x.slug, title: x.title, cat: c.slug, sub: '', fw: [x.framework], order: P.length, pics: [], text: x.summary, facts: x.version ? ['Version ' + x.version] : [] });
-        p.about = [x.summary].concat(String(x.details || '').split(/\n+/)).filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
-      } else if ((p.cat === 'free') !== !x.price) { p.cat = c.slug; p.sub = ''; }
-      p.ours = p.open = true; p.free = !x.price; p.price = x.price / 100; p.currency = d.currency;
+    P = d.items.map(function (x, i) {
+      var c = !x.price && cat('free') || cat(x.category) || C[0], ids = x.pictures || [], at = FORMS + 'pictures/';
+      return { id: x.slug, title: x.title, cat: c.slug, sub: c.subs.some(function (s) { return s[0] === x.section; }) ? x.section : '', fw: x.frameworks || [], order: i, ours: true, open: true, file: x.ready === true,
+        free: !x.price, price: x.price / 100, currency: d.currency, text: x.summary, facts: (x.points || []).concat(x.version ? 'Version ' + x.version : []),
+        pics: ids.map(function (id) { return at + id; }), thumb: ids.length ? at + ids[0] + '-s' : '',
+        about: [x.summary].concat(String(x.about || '').split(/\n+/)).filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') };
     });
     EMPTY = !P.length; CLOSED = !OPEN.claims && !OPEN.sales;
+    return had || P.length;
   }
   function own() {
     waiting = true;
     fetch(FORMS + 'products/' + G.id, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw Error('No answer'); return r.json(); }).then(function (d) {
-      waiting = false; addOwn(d);
-      if (!d.items.length) return route().view === 'product' && render(true);
+      waiting = false;
+      if (!addOwn(d)) return route().view === 'product' && render(true);
       tabs(); chrome();
       if (['request', 'payment'].indexOf(route().view) < 0) render(true);
     }).catch(function () { waiting = false; if (route().view === 'product') render(true); });

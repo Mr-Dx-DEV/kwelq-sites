@@ -25,7 +25,8 @@ Every game in the Store has its own site: FiveM, RedM, Minecraft, Terraria, Valh
 FiveM, RedM and Minecraft read their products from `requests.kwelq.com/products/<game>`. The owner adds each one in the admin, under Kwelq shop, and opens free claims and paid sales there with two switches. Nothing needs a new release of the shop.
 
 - While a switch is off, its products say "Not on sale yet" and have no buttons. If the list cannot be read, the shop shows only its own listings, closed.
-- A product whose address name matches a listing in `js/data.js` keeps that listing's text, pictures and credit. The price and the buttons come from the admin. Any other product joins the shop by itself.
+- Once the list has loaded it replaces the listings in `js/data.js`: names, texts, pictures, categories, order and prices all come from the admin, and a product that is hidden or removed there leaves the shop. The admin starts with the four FiveM listings. The ones in `js/data.js` stay for search engines and for when the list cannot be read, so keep the two alike.
+- A product without a file in the admin says "Not on sale yet" and has no buttons.
 - Add to cart keeps the product in the visitor's browser. Checkout, Buy now and Claim open `client.kwelq.com/#checkout=<game>:<address names>`. The client site signs the visitor in, checks every price again, takes the coupon and finishes the order. It returns with `#bought=<address names>`, and those leave the cart.
 - A product that is only in the admin has no page of its own in the build, so its first load answers 404 while showing the product. Add it to `listings` when search engines should find it.
 - Sellers' items (75% share) still need Tebex and are not part of this cart yet.
