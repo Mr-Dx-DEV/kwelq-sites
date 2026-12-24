@@ -206,10 +206,11 @@ for (const id of ids) {
   const words=/<h1\b[^>]*>\s*([^<]*[a-z][^<]*)/i.exec(markup)[1].trim();
   const picture=/<img\b[^>]*\ssrc="([^"]+)"/.exec(markup)?.[1].split('?')[0].replace(/^\//,'');
   const photo='https://requests.kwelq.com/pictures/11111111-1111-4111-8111-111111111111';
-  const change={texts:[[words,'New <words> & "more"']],images:picture?[[picture,photo]]:[],notice:{on:true,text:'Closed on Friday',link:'/faq',look:'info'}};
+  const change={texts:[[words,'New <words> & "more"']],images:picture?[[picture,photo]]:[],notice:{on:true,text:'Closed on Friday',link:'/faq',look:'info'},popup:{on:true,title:'"><script>'}};
   const edited=await fresh('edited',change);
   assert(edited.includes('data-live="1"')&&edited.includes('New &lt;words&gt; &amp; &quot;more&quot;'),id);
   assert(edited.includes('<a href="/faq">Closed on Friday</a></div><header'));
+  assert(edited.includes('data-popup="{&quot;on&quot;:true,&quot;title&quot;:&quot;\\&quot;&gt;&lt;script&gt;&quot;}"'));
   if(picture)assert(edited.includes(' src="'+photo+'"'));
   assert(!(await fresh('hidden',{texts:[[words,'']]})).slice(markup.indexOf('<body')).includes('>'+words+'<'));
   const unsafe=await fresh('unsafe',{texts:[],images:picture?[[picture,'https://example.com/x.png']]:[],notice:{on:true,text:'Hi',link:'javascript:alert(1)',look:'info'}});

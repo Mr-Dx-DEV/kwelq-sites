@@ -6,11 +6,16 @@ import {candidate} from '../apps/build.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE||'playwright-core');
 const bundle=await candidate('store');
-const {default:app}=await import('data:text/javascript;base64,'+Buffer.from(bundle.get('index.js')).toString('base64'));
+// The Worker keeps an answer for a minute, so each kind of page gets its own copy.
+const worker=async tag=>(await import('data:text/javascript;base64,'+Buffer.from(bundle.get('index.js')).toString('base64')+'#'+tag)).default;
+const app=await worker('closed'),welcoming=await worker('welcome');
 const browser=await chromium.launch({executablePath:process.env.GAME_BROWSER, args:['--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking']});
 after(()=>browser.close());
+// What the owner published, never the live answer. The welcome window is off, except in its own check.
+let published={popup:{on:false}};
+globalThis.fetch=async()=>Response.json({rev:1,data:published});
 const local='http://127.0.0.1:8899';
-async function fixture(t,path,{javaScriptEnabled=true,feed,reducedMotion}={}){
+async function fixture(t,path,{javaScriptEnabled=true,feed,reducedMotion,data={popup:{on:false}}}={}){
   const page=await browser.newPage({offline:true,javaScriptEnabled,reducedMotion,serviceWorkers:'block',viewport:{width:1366,height:820}});
   t.after(()=>page.close());
   page.setDefaultTimeout(5000);
@@ -23,7 +28,8 @@ async function fixture(t,path,{javaScriptEnabled=true,feed,reducedMotion}={}){
     if(url.origin!==local)return route.abort();
     const asset=bundle.get('assets'+url.pathname);
     if(asset)return route.fulfill({body:Buffer.from(asset),contentType:({js:'text/javascript',css:'text/css',webp:'image/webp',woff2:'font/woff2'})[url.pathname.split('.').pop()]});
-    const response=await app.fetch(new Request('https://store.kwelq.com'+url.pathname+url.search),{},{});
+    published=data;
+    const response=await (data.popup?app:welcoming).fetch(new Request('https://store.kwelq.com'+url.pathname+url.search),{},{});
     return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
   });
   await page.goto(local+path);
@@ -64,6 +70,16 @@ test('hovering artwork freezes rotation and manual navigation still works',async
   await page.waitForSelector('.art-link[href="https://fivem.kwelq.com/"]');
   await play.click();
   assert.equal(await play.getAttribute('aria-pressed'),'false');
+});
+test('the welcome window opens over the Store, closes, and stays closed for the visit',async t=>{
+  const page=await fixture(t,'/',{data:{}}),box=page.locator('dialog.kp[open]');
+  await box.getByRole('link',{name:'RedM'}).waitFor();
+  assert.equal(await box.getByRole('timer').count(),0);
+  await box.getByRole('button',{name:'Close'}).click();
+  await page.locator('.kq-seek button').nth(1).click();
+  await page.waitForSelector('.art-link[href="https://redm.kwelq.com/"]');
+  await page.reload();await page.waitForTimeout(1800);
+  assert.equal(await box.count(),0);
 });
 test('open game tiles lead to their site, upcoming ones nowhere, and the filter still finds it',async t=>{
   const page=await fixture(t,'/');

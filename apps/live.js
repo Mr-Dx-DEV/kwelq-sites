@@ -1,4 +1,4 @@
-/* The owner's own texts, pictures and notice. The four sites and the game shops share this file.
+/* The owner's own texts, pictures, notice and welcome window. The four sites and the game shops share this file.
    Everything comes from the website editor in the admin. New words are added as text, never as HTML.
    Inside the admin's frame it also tells the editor what was clicked. Nowhere else can this happen: only that address is asked and heard. */
 (function(){
@@ -6,7 +6,7 @@
  var framed=window.parent!==window,editing=false,data={},texts={},images={},was=new WeakMap(),had=new WeakMap(),frame=null,watch=null,hooks={};
  function tidy(s){return s.replace(/\s+/g,' ').trim()}
  function plain(src){return src.split(/[?#]/)[0].replace(/^\/+/,'')}
- function skip(n){var p=n.parentNode;return !p||/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT|OPTION)$/.test(p.nodeName)||p.closest('.kw-note,[translate=no]')}
+ function skip(n){var p=n.parentNode;return !p||/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT|OPTION)$/.test(p.nodeName)||p.closest('.kw-note,.kp,[translate=no]')}
  // The words of the site itself, also after the owner's words took their place.
  function first(n){var o=was.get(n);return o&&o.now===n.nodeValue?o.first:n.nodeValue}
  function word(n){
@@ -44,7 +44,7 @@
   data=d||{};texts={};images={};
   (data.texts||[]).forEach(function(t){texts[t[0]]=t[1]});
   (data.images||[]).forEach(function(t){if(t[1].indexOf(PICTURES)===0||!/^[a-z]+:|^\/\//i.test(t[1]))images[t[0]]=t[1]});
-  notice();walk(document.body);
+  notice();walk(document.body);if(window.WELCOME)window.WELCOME.set(data.popup);
   if(!watch&&(framed||(data.texts||[]).length||(data.images||[]).length)){
    watch=new MutationObserver(function(list){list.forEach(function(m){
     if(m.type==='characterData')word(m.target);
@@ -88,21 +88,21 @@
   }
   parent.postMessage(out,ADMIN);
  }
- function hello(){if(framed)parent.postMessage({kwelq:'hello',place:hooks.place,path:location.pathname+location.hash,base:hooks.base||{}},ADMIN)}
+ function hello(){if(framed)parent.postMessage({kwelq:'hello',place:hooks.place,path:location.pathname+location.hash,base:Object.assign({popup:window.WELCOME&&window.WELCOME.own},hooks.base)},ADMIN)}
  function start(options){
   hooks=options||{};
   if(options.data)apply(options.data);
   if(!framed)return;
   addEventListener('message',function(e){
    if(e.source!==parent||e.origin!==ADMIN||!e.data)return;
-   if(e.data.kwelq==='look'){if(hooks.look&&hooks.look(e.data.part))return;var part=document.querySelector('[data-part="'+String(e.data.part).replace(/[^a-z]/g,'')+'"]');if(part)part.scrollIntoView({block:'center'});return}
+   if(e.data.kwelq==='look'){if(window.WELCOME)window.WELCOME.look(e.data.part==='popup');if(!e.data.part||e.data.part==='popup')return;if(hooks.look&&hooks.look(e.data.part))return;var part=document.querySelector('[data-part="'+String(e.data.part).replace(/[^a-z]/g,'')+'"]');if(part)part.scrollIntoView({block:'center'});return}
    if(e.data.kwelq!=='draft')return;
    editing=e.data.select===true;mark(null);
    if(hooks.draft&&hooks.draft(e.data.data||{}))return;
    apply(e.data.data);
   });
   ['click','mousedown','mouseup','pointerdown','submit','keydown'].forEach(function(type){addEventListener(type,function(e){
-   if(!editing||type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+   if(!editing||e.target.closest&&e.target.closest('.kp')||type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
    e.preventDefault();e.stopImmediatePropagation();
    if(type==='click'){var hit=under(e);if(hit){mark(hit.box);choose(hit)}}
   },true)});
@@ -115,5 +115,9 @@
  var place=document.documentElement.dataset.place;
  if(!place)return;
  if(framed)start({place:place});
- else if(document.documentElement.dataset.live!=='1')fetch('https://requests.kwelq.com/content/'+place,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){return r.ok?r.json():null}).then(function(r){if(r&&r.data)start({place:place,data:r.data})}).catch(function(){});
+ else if(document.documentElement.dataset.live==='1'){
+  // The page holds the owner's words already. Only the window still has to know what it shows.
+  var popup;try{popup=JSON.parse(document.documentElement.dataset.popup||'null')}catch(e){popup={on:false}}
+  if(window.WELCOME)window.WELCOME.set(popup);
+ }else fetch('https://requests.kwelq.com/content/'+place,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){return r.ok?r.json():null}).then(function(r){if(r&&r.data)start({place:place,data:r.data})}).catch(function(){});
 })();

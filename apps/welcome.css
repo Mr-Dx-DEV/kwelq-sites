@@ -1,0 +1,63 @@
+/* The window that opens when a visit starts. It is dark on every site, in the colour of the page it stands on. */
+dialog.kp{--kp:var(--solid,var(--accent));--kp-soft:color-mix(in srgb,var(--kp) 45%,#fff);position:fixed;inset:0;width:min(560px,calc(100vw - 32px));max-width:none;height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:hidden auto;overscroll-behavior:contain;border:1px solid color-mix(in srgb,var(--kp) 46%,#ffffff1f);border-radius:26px;background:radial-gradient(120% 74% at 78% -6%,color-mix(in srgb,var(--kp) 44%,transparent),transparent 72%),#0c0d12;color:#f6f5f3;font-size:16px;line-height:1.5;letter-spacing:0;text-align:left;box-shadow:0 40px 120px #000c,0 0 90px color-mix(in srgb,var(--kp) 26%,transparent)}
+dialog.kp:focus{outline:0}
+dialog.kp::backdrop{background:#050609d4}
+dialog.kp[open]{animation:kp-in .5s cubic-bezier(.2,.9,.3,1.12)}
+dialog.kp[open]::backdrop{animation:kp-dim .35s}
+@keyframes kp-in{from{opacity:0;transform:translateY(34px) scale(.95)}}
+@keyframes kp-dim{from{opacity:0}}
+.kp *{box-sizing:border-box}
+.kp .kp-in{position:relative;padding:34px 34px 28px}
+.kp .kd-canvas{z-index:0}
+.kp .kp-in>:not(.kd-canvas){position:relative;z-index:2}
+.kp .kp-in>.kp-spot{position:absolute;z-index:0;top:46px;right:42px;width:132px;height:132px;color:#fff;--kd-accent:var(--kp-soft)}
+.kp .kp-in>.kp-x{position:absolute;z-index:3;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:1px solid #ffffff2b;border-radius:14px;background:#14151bcc;color:#fff;cursor:pointer;box-shadow:none;transition:background .2s}
+.kp .kp-x:hover{background:#2a2c36}
+.kp .kp-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.kp :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.kp .kp-kick{margin:0 190px 14px 0;color:var(--kp-soft);font-size:14px;font-weight:700;line-height:1.4}
+dialog.kp h2{font-style:normal;text-transform:none;min-height:118px;margin:0 176px 0 0;color:#f6f5f3;font-family:var(--fd-font-display,DM,Arial,sans-serif);font-size:clamp(31px,6.4vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+dialog.kp h2 b{display:block;color:var(--kp-soft);font-weight:inherit}
+.kp .kp-text{max-width:none;margin:16px 0 22px;color:#c3c5cf;font-size:16.5px;line-height:1.55}
+.kp .kp-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:0 0 14px}
+.kp .kp-row>*{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:10px 8px;border:1px solid #ffffff1c;border-radius:15px;background:#ffffff0d;color:#f6f5f3;font-size:15px;font-weight:650;line-height:1.25;text-align:center;text-decoration:none}
+.kp .kp-row>a:hover{border-color:var(--kp-soft);background:#ffffff17;color:#fff}
+.kp .kp-time>*{min-height:80px}
+.kp .kp-time b{font-size:29px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.kp .kp-time span{color:#a9acb8;font-size:13px;font-weight:500}
+.kp .kp-code{display:flex;align-items:stretch;justify-content:space-between;margin:0 0 14px;border-radius:17px;background:#f7f1e6;color:#1b1216;-webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) 100%/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) 100%/51% 100% no-repeat}
+.kp .kp-code div{min-width:0;padding:13px 10px 13px 28px}
+.kp .kp-code small{display:block;color:#5d4d52;font-size:13px;line-height:1.3}
+.kp .kp-code strong{display:block;color:inherit;font-size:27px;font-weight:800;line-height:1.2;letter-spacing:.02em;overflow-wrap:anywhere}
+.kp .kp-code button{flex:none;min-width:104px;margin:0;padding:0 24px 0 18px;border:0;border-left:2px dashed #1b121640;border-radius:0;background:none;color:color-mix(in srgb,var(--kp) 70%,#000);font:700 16px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:none}
+.kp .kp-code button:hover{background:#0000000d}
+.kp .kp-code button:focus-visible{outline-color:#1b1216;outline-offset:-6px}
+.kp .kp-go{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px;padding:12px 22px;border-radius:17px;background:linear-gradient(120deg,color-mix(in srgb,var(--kp) 88%,#000),color-mix(in srgb,var(--kp) 66%,#000));color:#fff;font-size:17px;font-weight:700;text-decoration:none;box-shadow:inset 0 1px #ffffff40,0 14px 34px color-mix(in srgb,var(--kp) 30%,transparent)}
+.kp .kp-go:hover{color:#fff;filter:brightness(1.12);text-decoration:none}
+.kp .kp-go svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:translate .2s}
+.kp .kp-go:hover svg{translate:5px 0}
+.kp .kp-note{max-width:none;margin:14px 0 0;color:#a9acb8;font-size:14px;line-height:1.5}
+/* Winter: a string of lights along the top edge, and snow. */
+.kp .kp-in>.kp-lights{position:absolute;z-index:1;top:0;left:0;width:100%;height:46px;overflow:visible;pointer-events:none}
+.kp-lights path{fill:none;stroke:#3f4a3f;stroke-width:2;vector-effect:non-scaling-stroke}
+.kp .kp-in>.kp-bulbs{position:absolute;z-index:1;top:0;left:0;right:0;height:0}
+.kp-bulbs i{position:absolute;width:9px;height:13px;margin-left:-4.5px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:var(--c);box-shadow:0 0 14px 3px color-mix(in srgb,var(--c) 60%,transparent);animation:kp-glow 2.4s infinite alternate ease-in-out}
+.kp-bulbs i:nth-child(3n+1){--c:#ffcf6b}.kp-bulbs i:nth-child(3n+2){--c:#ff5d6c;animation-delay:-.9s}.kp-bulbs i:nth-child(3n){--c:#66d9a0;animation-delay:-1.7s}
+@keyframes kp-glow{from{opacity:.55}}
+.kp[data-look=winter] .kp-in{padding-top:58px}
+.kp[data-look=winter] .kp-spot{top:62px}
+/* On a phone it stands at the bottom, and the page stays in sight. */
+@media(max-width:600px){
+ dialog.kp{width:100%;margin:auto 0 0;max-height:88dvh;border-radius:24px 24px 0 0;border-width:1px 0 0}
+ .kp .kp-in{padding:26px 20px calc(20px + env(safe-area-inset-bottom))}
+ .kp .kp-in>.kp-spot{top:32px;right:74px;width:80px;height:80px}
+ .kp[data-look=winter] .kp-spot{top:58px}
+ .kp .kp-kick{margin-right:150px}
+ dialog.kp h2{min-height:0;margin-right:132px;font-size:clamp(25px,7.6vw,32px)}
+ .kp .kp-text{margin:14px 0 18px;font-size:16px}
+ .kp .kp-row{gap:7px}.kp .kp-row>*{font-size:14px;padding-inline:5px}
+ .kp .kp-time b{font-size:24px}
+ .kp .kp-code div{padding-left:22px}.kp .kp-code strong{font-size:22px}
+ @keyframes kp-in{from{transform:translateY(60%)}}
+}
+@media(prefers-reduced-motion:reduce){.kp[open],.kp[open]::backdrop,.kp-bulbs i{animation:none}}

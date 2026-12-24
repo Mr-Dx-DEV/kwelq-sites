@@ -77,6 +77,13 @@ The game hosts redirect to the Store until their own site is live (Worker `kwelq
 
 To undo it, go the other way: restore the old Store first, then the game host. Deploying `kwelq-game-landings` again takes back the hosts of open games, so remove them from its routes first.
 
+## Welcome window and dots
+
+- `apps/welcome.js` opens a window when a visit starts: on kwelq.com, the Store and the three open shops. Each site's own words are in `OWN` there. The owner changes them, adds a code and an end time, or turns the window off in the admin, under Website, Edit website, Popup. It does not open on support, tracking, checkout, payment and form pages. From December 1 to January 6 the built-in one has lights and snow.
+- Never put an offer in `OWN`. A discount belongs in the admin, where its coupon is.
+- `apps/dots.js` draws the site's name in every footer, and the Kwelq sign at the end of a shop's home page, from dots that fly together. Any element with `data-dots` works. With reduced motion they stand still.
+- Check both in a browser: `PLAYWRIGHT_CORE=<path> CHROME=<path> node shops/welcome-check.mjs`.
+
 ## Website editor
 
 The owner changes texts, pictures, categories, the menu, the home page, the packs, the tip link and one notice in the admin, under Website, Edit website. The files here stay the built-in version.

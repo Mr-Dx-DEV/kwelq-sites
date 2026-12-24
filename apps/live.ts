@@ -1,6 +1,6 @@
 import { escapeHtml as esc } from './escape';
-// The owner's changes from the website editor: words, pictures and one notice. The page is complete without them.
-type Changes={texts?:[string,string][],images?:[string,string][],notice?:{on:boolean,text:string,link:string,look:string}};
+// The owner's changes from the website editor: words, pictures, one notice and the welcome window. The page is complete without them.
+type Changes={texts?:[string,string][],images?:[string,string][],notice?:{on:boolean,text:string,link:string,look:string},popup?:unknown};
 const API='https://requests.kwelq.com/content/',PICTURES='https://requests.kwelq.com/pictures/',KEEP=60_000;
 let kept:{at:number,data:Changes|null}|undefined;
 async function ask(id:string){
@@ -38,5 +38,5 @@ export function edit(html:string,c:Changes):string{
     const text=/^(?:https:\/\/|\/(?!\/))/.test(n.link)?'<a href="'+esc(n.link)+'">'+esc(n.text)+'</a>':esc(n.text);
     body=body.replace(/<header\b/,()=>'<div class="kw-note" role="note" data-look="'+esc(n.look)+'">'+text+'</div><header');
   }
-  return html.slice(0,start).replace('<html ','<html data-live="1" ')+body;
+  return html.slice(0,start).replace('<html ',()=>'<html data-live="1" '+(c.popup?'data-popup="'+esc(JSON.stringify(c.popup))+'" ':''))+body;
 }

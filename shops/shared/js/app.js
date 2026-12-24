@@ -276,13 +276,15 @@ window.CONTENT.ready(function () {
       '<div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Search the shop" hidden><div class="search-panel"><form class="search-form" id="searchForm" role="search">' + I('search') + '<input id="searchInput" maxlength="100" placeholder="' + G.search + '" autocomplete="off" aria-label="Search"><button type="button" class="search-esc" id="searchClose">Esc</button></form>' +
       '<div class="search-cats"><span>Browse categories</span><div>' + C.map(function (c) { return '<a class="search-chip" href="#c-' + c.slug + '"><span class="di">' + I(c.icon) + '</span>' + esc(c.name) + '</a>'; }).join('') + '</div></div></div></div>');
     var li = function (h, t) { return '<li><a href="' + h + '"' + ext(h) + '>' + esc(t) + '</a></li>'; };
-    put($('site-footer'), '<footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="#home">' + logo + '</a><p>' + G.footer + '</p></div>' +
+    put($('site-footer'), '<footer class="footer" data-dots-area><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="#home">' + logo + '</a><p>' + G.footer + '</p></div>' +
       '<div><h2>Products</h2><ul>' + C.slice(0, 4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + '</ul></div>' +
       '<div><h2>More</h2><ul>' + C.slice(4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + li('#all', 'All products') + '</ul></div>' +
       '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + li('#payment', 'Payment / Tips') + '</ul></div>' +
       '<div><h2>Kwelq</h2><ul>' + li(STORE + '#games', 'All games') + li(APPLY, 'Apply as a developer') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
       (DEMO ? '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' : '') +
+      '<div class="kd-name" data-dots="name" data-words="Kwelq|' + G.name + '" hidden aria-hidden="true"></div>' +
       '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>' + G.legal + '</span></div></div></footer>');
+    DOTS.scan();
   }
 
   // ---------- Cards ----------
@@ -339,7 +341,8 @@ window.CONTENT.ready(function () {
       '<p class="hx-sub">' + (EMPTY ? 'No products are listed yet. Each one appears here when it is ready to show. The free tools, guides and support are open now.' : esc(H.own || CLOSED && H.soon || H.sub)) + '</p><p class="hx-checks">' + H.checks.map(function (c, i) { return '<span class="c' + i + '">✓ ' + c + '</span>'; }).join('<span class="dot">·</span>') + '</p>' +
       '<div class="hx-cta">' + (EMPTY ? '<a class="btn btn-primary btn-lg hx-main" href="#tools">Open the free tools <span aria-hidden="true">→</span></a><a class="btn btn-ghost btn-lg" href="#support">Get support</a>' : '<a class="btn btn-primary btn-lg hx-main" href="#all">Browse the store <span aria-hidden="true">→</span></a>') + (packs ? '<a class="btn btn-ghost btn-lg" href="#c-server-packs">View Server Packs</a>' : '') + '</div></div>' +
       visual + '</div></section>' +
-      open + H.order.filter(function (k) { return H.hidden.indexOf(k) < 0; }).map(function (k) { return (part[k] || '').replace('<section ', '<section data-part="' + k + '" '); }).join('');
+      open + H.order.filter(function (k) { return H.hidden.indexOf(k) < 0; }).map(function (k) { return (part[k] || '').replace('<section ', '<section data-part="' + k + '" '); }).join('') +
+      '<section class="kd-band" data-dots-area><div class="container"><div class="kd-mark" data-dots="mark" hidden aria-hidden="true"></div><h2>Need something <em>made for you?</em></h2><p>Hire a developer for a one-off job on your ' + G.name + ' server.</p><a class="btn btn-primary btn-lg" href="#custom">View options</a></div></section>';
   }
 
   // ---------- Listing ----------
@@ -824,7 +827,7 @@ window.CONTENT.ready(function () {
       if (r.cat) $('catHero').style.setProperty('--art', 'url("' + new URL(art({ cat: r.cat.slug, sub: r.sub }), document.baseURI).href + '")');
     }
     trees(); terminal();
-    if (r.view === 'home') REVIEWS.show();
+    if (r.view === 'home') { REVIEWS.show(); DOTS.scan(); }
     REVIEWBOX.show();
     COUNT(r.view);
     var h = here();
