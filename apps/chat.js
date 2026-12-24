@@ -101,7 +101,7 @@
   if(open){down();if(!quiet)input.focus()}else if(!quiet)opener.focus();
  }
  function start(){
-  var box=el('div','kc'),head=el('div','kc-head'),title=el('div'),shut=el('button','kc-shut'),label=el('label','kc-sr','Your question'),foot=el('p','kc-foot','Automatic answers. Do not share passwords or card details.');
+  var box=el('div','kc'),head=el('div','kc-head'),title=el('div'),shut=el('button','kc-shut'),label=el('label','kc-sr','Your question'),foot=el('p','kc-foot','Some answers use AI. Do not share passwords or card details.');
   box.setAttribute('translate','no');if(shop)box.classList.add('kc-shop');
   opener=el('button','kc-open');opener.type='button';opener.setAttribute('aria-controls','kc-panel');
   opener.append(icon('M21 11.500a8 8 0 0 1-8.500 8 9.500 9.500 0 0 1-3.800-.8L3 20.500l1.700-4.700A7.600 7.600 0 0 1 3.500 11.500a8.500 8.500 0 0 1 9-8 8.300 8.300 0 0 1 8.500 8zM8.500 11.500h.01M12.300 11.500h.01M16 11.500h.01'),icon('M6 6l12 12M18 6 6 18'));

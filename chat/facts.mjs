@@ -87,8 +87,8 @@ function common(game) {
       'কী করেছিলেন, কী হওয়ার কথা ছিল আর প্রথম এররটি লিখে রাখুন। ট্রাবলশুটিং গাইড দেখুন, না হলে সাপোর্টে জানান।',
       'Troubleshooting guide', mains.docs + '/troubleshooting'],
     ['privacy', 'privacy, my data, delete my data, personal information, প্রাইভেসি, আমার তথ্য',
-      'The privacy page explains what Kwelq keeps and how to ask us to erase it. This chat is kept only in your browser tab.',
-      'Kwelq কোন তথ্য রাখে আর কীভাবে মুছতে বলবেন তা প্রাইভেসি পেজে আছে। এই চ্যাট শুধু আপনার ব্রাউজার ট্যাবে থাকে।',
+      'The privacy page explains what Kwelq keeps and how to ask us to erase it. We do not store this chat. If I have no clear answer, an AI model at Cloudflare may answer.',
+      'Kwelq কোন তথ্য রাখে আর কীভাবে মুছতে বলবেন তা প্রাইভেসি পেজে আছে। আমরা এই চ্যাট জমা রাখি না। স্পষ্ট উত্তর না পেলে Cloudflare-এর একটি AI মডেল উত্তর দিতে পারে।',
       'Privacy', mains.agency + '/privacy']
   ];
 }

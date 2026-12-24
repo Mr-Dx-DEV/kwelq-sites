@@ -35,7 +35,7 @@ Every site shows the chat in `apps/chat.js` and `apps/chat.css`. It asks the Wor
 
 - Answers come from facts that `chat/facts.mjs` collects from the sites' own pages, listings and prices. After a site changes, run `node chat/build.mjs` and release the Worker again. Put new questions and their Bangla words in the same file.
 - Products and prices are read live from `requests.kwelq.com/products/<game>`, and discount codes from `requests.kwelq.com/coupons/<site>`. The chat shows only codes the owner marked as public. Codes never go to the AI.
-- The AI is off (`ASSISTANT` in `chat/wrangler.jsonc`). Switched on, it answers only what the facts cannot, and a reply with an amount that is not in the facts is dropped. `DAILY_NEURONS` stays below Cloudflare's free daily allowance, so it costs nothing.
+- The AI is Cloudflare Workers AI. `ASSISTANT` in `chat/wrangler.jsonc` switches it on or off. It answers only what the facts cannot, and a reply with an amount that is not in the facts is dropped. `DAILY_NEURONS` stays below Cloudflare's free daily allowance, so it costs nothing.
 - Check it with `node chat/build.mjs && node chat/check.mjs`. Release: `wrangler deploy -c chat/wrangler.jsonc`, before the sites. Until the Worker is live the chat sends visitors to support.
 
 ## Caching and links

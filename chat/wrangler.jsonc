@@ -7,8 +7,8 @@
   "preview_urls": false,
   "routes": [{ "pattern": "chat.kwelq.com", "custom_domain": true }],
   "vars": {
-    // "on" lets the AI answer what the built-in answers cannot. The owner decides this.
-    "ASSISTANT": "off",
+    // "on" lets the AI answer what the built-in answers cannot. The owner chose this on 24 December 2026. "off" stops it.
+    "ASSISTANT": "on",
     // Cloudflare gives every account 10,000 neurons a day at no charge. Staying below it keeps the AI at $0.
     "DAILY_NEURONS": "9000"
   },
