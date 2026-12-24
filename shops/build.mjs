@@ -61,8 +61,8 @@ function fill(id, dir) {
 for (const id of ['fivem', 'redm', ...ids]) {
   const dir = join(out, id);
   cpSync(join(here, 'shared'), dir, {recursive: true});
-  // The review strip and the owner's changes work the same on every Kwelq site.
-  for (const name of ['reviews', 'live']) for (const kind of ['css', 'js']) cpSync(join(here, '../apps/' + name + '.' + kind), join(dir, kind, name + '.' + kind));
+  // The review strip, the owner's changes and the chat work the same on every Kwelq site.
+  for (const name of ['reviews', 'live', 'chat']) for (const kind of ['css', 'js']) cpSync(join(here, '../apps/' + name + '.' + kind), join(dir, kind, name + '.' + kind));
   if (ids.includes(id)) fill(id, dir); else cpSync(join(here, id), dir, {recursive: true});
   if (mode !== 'samples') {
     // Samples never leave this folder unless a preview asks for them.
@@ -100,7 +100,7 @@ for (const id of ['fivem', 'redm', ...ids]) {
   writeFileSync(join(dir, '_redirects'), ['store', 'services', 'servers', 'guides', 'status']
     .flatMap(view => { const from = '/' + view, to = viewPath(id, view); return [from, from + '/'].map(a => a + ' ' + to + ' 302'); }).join('\n') + '\n');
   writeFileSync(join(dir, '_headers'), `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://requests.kwelq.com https://challenges.cloudflare.com; base-uri 'self'; form-action 'none'; frame-ancestors https://admin.kwelq.com
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://requests.kwelq.com https://chat.kwelq.com https://challenges.cloudflare.com; base-uri 'self'; form-action 'none'; frame-ancestors https://admin.kwelq.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
