@@ -97,7 +97,7 @@
    if(e.source!==parent||e.origin!==ADMIN||!e.data)return;
    if(e.data.kwelq==='look'){if(hooks.look&&hooks.look(e.data.part))return;var part=document.querySelector('[data-part="'+String(e.data.part).replace(/[^a-z]/g,'')+'"]');if(part)part.scrollIntoView({block:'center'});return}
    if(e.data.kwelq!=='draft')return;
-   editing=e.data.select===true;if(!editing)mark(null);
+   editing=e.data.select===true;mark(null);
    if(hooks.draft&&hooks.draft(e.data.data||{}))return;
    apply(e.data.data);
   });

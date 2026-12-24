@@ -301,7 +301,7 @@ window.CONTENT.ready(function () {
     return '<article class="product-card"><div class="pc-media"><a ' + to + ' tabindex="-1" aria-hidden="true"><img src="' + art(p) + '" alt="" loading="lazy"></a>' + (DEMO ? '<span class="pc-badge">Sample</span>' : '') + '</div><div class="pc-body">' +
       '<div class="pc-fw">' + p.fw.map(function (f) { return '<span class="chip">' + esc(f) + '</span>'; }).join('') + (!p.free ? '<span class="chip kind">' + kind(p).name + '</span>' : '') + '</div>' +
       '<a class="pc-title" ' + to + '>' + esc(p.title) + '</a><div class="pc-rating"><span>' + esc(c.name + (s ? ' / ' + s[1] : '')) + '</span></div>' +
-      '<div class="pc-foot"><div class="price' + (p.free ? ' free' : p.price === null ? ' wait' : '') + '">' + money(p) + '</div>' +
+      '<div class="pc-foot"><div class="price' + (p.free ? ' free' : p.price === null || money(p) === 'Not on sale yet' ? ' wait' : '') + '">' + money(p) + '</div>' +
       (ready(p) ? '' : '<a class="pc-claim" ' + to + '>Details</a>') + '</div>' + (ready(p) ? '<div class="pc-acts">' + acts(p) + '</div>' : '') + '</div></article>';
   }
 
