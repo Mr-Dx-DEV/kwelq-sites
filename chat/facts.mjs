@@ -7,13 +7,13 @@ import {shop as template} from '../shops/games.mjs';
 import {open} from '../apps/store/gamesites.mjs';
 import {candidate} from '../apps/build.mjs';
 import {assemble} from '../scripts/assemble.mjs';
+import {packWords} from './answer.mjs';
 
 const root = join(import.meta.dirname, '..'), read = file => readFileSync(join(root, file), 'utf8');
 export const mains = {agency: 'https://kwelq.com', store: 'https://store.kwelq.com', docs: 'https://docs.kwelq.com', support: 'https://support.kwelq.com'};
 export const games = [...open];
 const FORMS = 'https://requests.kwelq.com', CLIENT = 'https://client.kwelq.com';
 const plain = html => html.replace(/<[^>]+>/g, ' ').replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"').replace(/\s+/g, ' ').trim();
-const usd = n => '$' + n;
 
 function shop(id) {
   const window = {}, context = vm.createContext({window});
@@ -89,7 +89,7 @@ function common(game) {
 
 function forShop(id) {
   const s = shop(id), {site, listings, categories, services, packs} = s.data, name = site.name, empty = !listings.length, sales = false; // The Worker reads from the admin whether sales are open.
-  const monthly = packs.map(p => ({...p, has: [...p.yes]})), price = monthly.map(p => p.name + ' ' + usd(p.price)).join(', ');
+  const monthly = packWords(packs);
   const rows = [
     ['buy', 'buy, purchase, order now, how to buy, payment, pay, checkout, add to cart, kinbo, kivabe kinbo, kinte chai, কিনবো, কিনতে, পেমেন্ট, কেনা',
       sales ? 'Yes, the shop is open. Open a product to see its price and buy it.' : empty ? 'Not yet. No ' + name + ' products are listed. The free tools and guides are open.' : 'Not yet. You can read about each product, but sales are not open.',
@@ -100,12 +100,11 @@ function forShop(id) {
       empty ? name + '-এর কোনো প্রোডাক্ট এখনো যোগ হয়নি।' : 'এখন তালিকায় আছে: ' + listings.map(p => p.title).join(', ') + '।' + (sales ? '' : ' বিক্রি এখনো শুরু হয়নি।'),
       'All products', s.at('all')],
     ['price', 'price, prices, how much, cost, dam koto, koto taka, dam, দাম, কত টাকা',
-      sales ? 'Each product page shows its current price.' : 'No product prices are published yet, because sales are not open. Monthly developer packs have prices: ' + price + ' a month.',
-      sales ? 'প্রতিটি প্রোডাক্ট পেজে বর্তমান দাম দেওয়া আছে।' : 'বিক্রি শুরু না হওয়ায় প্রোডাক্টের দাম এখনো প্রকাশ করা হয়নি। মাসিক ডেভেলপার প্যাকের দাম: ' + price + '।',
+      sales ? 'Each product page shows its current price.' : monthly.price.en,
+      sales ? 'প্রতিটি প্রোডাক্ট পেজে বর্তমান দাম দেওয়া আছে।' : monthly.price.bn,
       sales ? 'All products' : 'Monthly packs', s.at(sales ? 'all' : 'payment')],
     ['packs', 'monthly, monthly pack, monthly developer, server management, manage my server, hire developer monthly, dev support, premium partner, mashik, মাসিক, সার্ভার ম্যানেজমেন্ট',
-      'There are three monthly developer packs: ' + monthly.map(p => p.name + ' ' + usd(p.price) + ' (' + p.hours + ' hours)').join(', ') + '. Each covers one server.',
-      'তিনটি মাসিক ডেভেলপার প্যাক আছে: ' + monthly.map(p => p.name + ' ' + usd(p.price) + ' (' + p.hours + ' ঘণ্টা)').join(', ') + '। প্রতিটি একটি সার্ভারের জন্য।',
+      monthly.packs.en, monthly.packs.bn,
       'Compare the packs', s.at('payment')],
     ['free', 'free, free script, free resources, open source, free download, free script ache, ফ্রি',
       'Look at Free Resources in the shop, and at the Community page for free files shared by other makers. Scan and test a file before you use it.',
@@ -136,9 +135,9 @@ function forShop(id) {
     ...categories.map(c => ({id: 'c-' + c.slug, title: c.name, text: c.text + (c.subs.length ? ' Sections: ' + c.subs.map(x => x[1]).join(', ') + '.' : ''), link: [c.name, s.at('c-' + c.slug)]})),
     ...categories.flatMap(c => c.subs.map(x => ({id: 'c-' + c.slug + '-' + x[0], title: c.name + ': ' + x[1], text: x[1] + ' in the ' + name + ' shop.', link: [x[1], s.at('c-' + c.slug + '-' + x[0])]}))),
     ...Object.entries(services).map(([key, [title, , does]]) => ({id: 's-' + key, title, text: does, link: [title, s.at('request-service-' + key)]})),
-    ...monthly.map(p => ({id: 'm-' + p.name, title: p.name, exact: true, text: usd(p.price) + ' a month, ' + p.hours + ' hours. ' + p.has.join('. ') + '.', link: ['Compare the packs', s.at('payment')]}))
+    ...monthly.extra(['Compare the packs', s.at('payment')])
   ];
-  return {name: 'Kwelq ' + name, shop: true, all: ['All products', s.at('all')], asks: empty ? ['What can I do here?', 'Custom script', 'Discount code'] : ['Can I buy now?', 'Which scripts are there?', 'Discount code'], rows, extra};
+  return {name: 'Kwelq ' + name, topic: 'starting, running and growing a ' + name + ' server', shop: true, all: ['All products', s.at('all')], asks: empty ? ['What can I do here?', 'Custom script', 'Discount code'] : ['Can I buy now?', 'Which scripts are there?', 'Discount code'], rows, extra};
 }
 
 async function forMain(id) {
@@ -178,7 +177,7 @@ async function forMain(id) {
   // Each site knows its own pages, and the services, guides and help pages of the others.
   const extra = Object.entries(all).flatMap(([key, list]) => list.filter(p => p.address !== mains[key] + '/' && (key === id || !p.address.includes('/blog'))).map(p => ({id: key + new URL(p.address).pathname, own: key === id, title: p.title, text: p.text + (p.offer ? ' ' + p.offer.slice(0, 420) : ''), link: [p.title, p.address]})));
   const asks = {agency: ['How much does it cost?', 'Finish my app', 'Discount code'], store: ['Which games?', 'Can I buy now?', 'Discount code'], docs: ['How do I install?', 'My script has an error', 'Talk to a person'], support: ['Where is my order?', 'Track my request', 'Talk to a person']}[id];
-  return {name: label, asks, rows, extra};
+  return {name: label, topic: id === 'agency' ? 'planning, building and looking after websites and apps' : 'starting, running and growing a game server', asks, rows, extra};
 }
 
 export async function facts() {
