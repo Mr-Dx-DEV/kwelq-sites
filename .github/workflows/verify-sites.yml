@@ -23,6 +23,7 @@ jobs:
       - run: npm ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund
       - run: node scripts/verify-sites.mjs
       - run: node shops/check.mjs
+      - run: node chat/build.mjs && node chat/check.mjs
       - name: Verify Store in offline Chrome
         run: |
           npm ci --prefix scripts/browser-check --ignore-scripts --no-audit --no-fund

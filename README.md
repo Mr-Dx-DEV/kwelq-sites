@@ -29,6 +29,15 @@ The public applications handle read-only requests. Game-specific intake links be
 
 Every home page ends with the review strip in `apps/reviews.js` and `apps/reviews.css`. The game sites in `shops` use the same two files. It reads `https://requests.kwelq.com/public/reviews` and shows only reviews the owner approved in the console. The server counts the rating and total from those reviews. Never write reviews, names, ratings or totals into this source. Without a review the strip invites the first one, and it stays hidden while the form is paused or unreachable. Release the console with the review form before the sites.
 
+## Chat helper
+
+Every site shows the chat in `apps/chat.js` and `apps/chat.css`. It asks the Worker in `chat` at `https://chat.kwelq.com/ask`. Messages are not stored there, and a visitor's talk stays in the browser tab.
+
+- Answers come from facts that `chat/facts.mjs` collects from the sites' own pages, listings and prices. After a site changes, run `node chat/build.mjs` and release the Worker again. Put new questions and their Bangla words in the same file.
+- Products and prices are read live from `requests.kwelq.com/products/<game>`, and discount codes from `requests.kwelq.com/coupons/<site>`. The chat shows only codes the owner marked as public. Codes never go to the AI.
+- The AI is off (`ASSISTANT` in `chat/wrangler.jsonc`). Switched on, it answers only what the facts cannot, and a reply with an amount that is not in the facts is dropped. `DAILY_NEURONS` stays below Cloudflare's free daily allowance, so it costs nothing.
+- Check it with `node chat/build.mjs && node chat/check.mjs`. Release: `wrangler deploy -c chat/wrangler.jsonc`, before the sites. Until the Worker is live the chat sends visitors to support.
+
 ## Caching and links
 
 Pages are never stored. Styles, scripts and link previews carry a content version in their address and may be stored for a year. Fonts and artwork keep plain addresses and may be stored for 30 days, so give replaced artwork a new file name. Unknown query parameters and trailing slashes redirect to the canonical page.
