@@ -283,21 +283,29 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .tip .btn-block { min-height: 56px; border-radius: 99px; font-size: 17px; }
 .tip .rq-err:empty { display: none; }
 .tip-hint { font-size: 14px; line-height: 1.55; color: var(--text-2); }
-.sv-block .tip-hint { margin: 26px 0 0; }
-.tip-hint a { text-decoration: underline; }
 .tip blockquote { margin: 16px 0 0; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--text) 7%, transparent); overflow-wrap: anywhere; white-space: pre-wrap; }
 #packs { scroll-margin-top: 90px; }
 .packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; }
-.pk { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--card); }
-.pk-mid { border-color: var(--accent-ring); background: var(--accent-soft); }
-.pk h3 { font-size: 22px; }
-.pk > p { margin-top: 6px; min-height: 3em; font-size: 15px; line-height: 1.5; color: var(--text-2); }
-.pk-price { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; }
-.pk-price b { font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.pk-price span, .pk-hours { font-size: 15px; color: var(--text-2); }
-.pk .feature-list { flex: 1; margin: 20px 0 24px; }
+.pk { position: relative; display: flex; flex-direction: column; padding: 32px 28px 28px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--card); }
+.pk::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--border-strong); }
+.pk-1 { border: 2px solid var(--accent); box-shadow: 0 24px 60px color-mix(in srgb, var(--accent) 18%, transparent); }
+.pk-1::before { height: 8px; background: var(--fd-accent-grad); }
+.pk-tag { position: absolute; top: 26px; right: -38px; width: 150px; padding: 5px 0; transform: rotate(45deg); background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
+.pk h3 { font-size: 21px; line-height: 1.25; }
+.pk-1 h3 { padding-right: 56px; }
+.pk-price { margin-top: 14px; }
+.pk-price b { display: block; font-size: 48px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pk-1 .pk-price b { color: var(--accent-2); }
+.pk-price span { font-size: 15px; color: var(--text-2); }
+.pk .feature-list { flex: 1; gap: 0; margin: 18px 0 26px; }
+.promise { margin-top: 26px; padding: 36px 24px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--card); text-align: center; }
+.promise .di { margin: 0 auto 14px; }
+.promise p { margin-top: 6px; line-height: 1.7; color: var(--text-2); }
+@media (min-width: 1000px) { .packs { align-items: stretch; padding-block: 14px; } .pk-1 { margin-block: -14px; padding-block: 46px 42px; } }
 @media (max-width: 480px) { .tip-amount { flex-direction: column; align-items: stretch; padding-right: 18px; } .tip-amount button { flex: 1; } }
 .pk .feature-list { grid-template-columns: minmax(0, 1fr); align-content: start; }
-.pk .feature-list li { padding: 0; border: 0; border-radius: 0; background: none; line-height: 1.5; }
+.pk .feature-list li { padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; line-height: 1.5; }
+.pk .feature-list li:last-child { border-bottom: 0; }
+.pk .feature-list .pk-no, .pk .feature-list .pk-no svg { color: var(--text-2); }
 /* A narrow bar has no room for the full name. */
 @media (max-width: 1119px) { .nav-wide { display: none; } .nav { gap: 0; } .nav-tip { padding-inline: 6px; } }

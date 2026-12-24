@@ -61,6 +61,7 @@
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
     heart: '<path d="M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z"/>',
+    shield: '<path d="M12 2.500 20 5.500v6c0 5-3.400 8.500-8 10-4.600-1.500-8-5-8-10v-6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
     star: '<path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.800L12 17.800 5.800 21l1.200-6.800-5-4.900 6.900-1z"/>',
     sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
   };
@@ -659,12 +660,11 @@
   // Tips are gifts, so they cannot go through Tebex: its Acceptable Use Policy (1.8) bans payments that buy nothing.
   // Set this to { name: 'Service name', url: 'https://…' } to open tips. Until then the form says that they are closed.
   var TIP = null;
-  // Monthly developer packs: name, dollars a month, hours a month, who it is for, what it holds.
-  // Prices and hours are the same as the monthly care plans on kwelq.com (apps/agency/offers.ts).
+  // The owner's monthly developer packs: name, dollars a month, what it holds, what it leaves out, days of notice to cancel.
   var PACKS = [
-    ['Care', 150, 3, 'For a stable server that needs a regular check.', ['A server health check every month', 'Small fixes in scripts and settings', 'A short report of what we did', 'First reply by the next working day']],
-    ['Care Plus', 280, 6, 'For a server that changes often.', ['Everything in Care', 'Planned updates of your ' + G.part + 's', 'Changes to scripts you already run', 'A check that your backups can be restored', 'One review call a month']],
-    ['Managed', 450, 10, 'For a server with frequent releases.', ['Everything in Care Plus', 'Small new features, agreed with you first', 'Changes tested on a separate server before they go live', 'A list of risks to fix next', 'Priority replies during agreed hours']]
+    ['Dev Support Pack', 280, ['1 hour daily Discord voice support', 'Script setup, configuration and fixing', 'Light optimization', 'Database fixes', '24/7 Discord DM support'], ['No custom scripts', 'No player ticket support'], 2],
+    ['Full Server Management', 450, ['2.5 hours daily voice support', 'Full developer ticket support', 'Direct player communication', 'Custom script development', 'Deep optimization', 'Anti-duplication and exploit protection', '24/7 Discord and ticket support'], [], 10],
+    ['Premium Partner Pack', 650, ['4 hours daily voice support', 'Full player ticket handling', 'Weekly updates', '2–4 custom scripts monthly', 'Advanced optimization', G.cfx ? 'Custom UI / NUI' : 'Custom UI', 'Event-day support', 'Emergency priority fixes', 'Monthly performance report'], [], 10]
   ];
   function payment() {
     var shut = !TIP && PATHS;
@@ -678,12 +678,13 @@
         '<p class="tip-hint">' + (shut ? '<b>Tips are not open yet.</b> No payment can be made here for now.' : 'A tip is a gift. It does not buy a product or a service.') + '</p></form>' +
         '<div id="tipNext" hidden><h2 id="tipNextT" tabindex="-1"></h2><p id="tipNextP"></p><blockquote id="tipSaid"></blockquote><div class="page-acts">' +
           (TIP ? '<a class="btn btn-primary btn-lg" href="' + TIP.url + '" target="_blank" rel="noopener">Continue to ' + TIP.name + ' ↗</a>' : '') + '<button type="button" class="btn btn-ghost btn-lg" data-tip-back>Change</button></div></div></section>' +
-      '<section class="sv-block" id="packs"><h2>Monthly developer</h2><p>A developer who looks after your ' + G.name + ' server every month. Each pack covers one server.</p><div class="packs">' + PACKS.map(function (p, i) {
-        return '<article class="pk' + (i === 1 ? ' pk-mid' : '') + '"><h3>' + p[0] + '</h3><p>' + p[3] + '</p><div class="pk-price"><b>$' + p[1] + '</b><span>a month</span></div><div class="pk-hours">Up to ' + p[2] + ' hours of work a month</div><ul class="feature-list">' + p[4].map(function (t) { return '<li>' + I('check') + '<span>' + esc(t) + '</span></li>'; }).join('') + '</ul>' +
-          '<a class="btn ' + (i === 1 ? 'btn-primary' : 'btn-ghost') + ' btn-lg btn-block" href="' + ask('service', D.services.maintenance ? 'maintenance' : Object.keys(D.services)[0]) + '" data-pack="' + i + '">Choose ' + p[0] + '</a></article>';
-      }).join('') + '</div></section>' +
-      '<section class="sv-block"><h2>How a monthly pack starts</h2><ol class="how">' + [['Choose a pack', 'Send a short note about your server. No payment is taken at this step.'], ['Agree on the work', 'We confirm the price, the start date and what comes first in writing.'], ['Work starts', 'You get a report each month and decide whether to continue.']].map(li).join('') + '</ol>' +
-      '<p class="tip-hint">Large new systems, paid resources, hosting costs and 24-hour emergency cover are not included. We quote bigger jobs separately under <a href="#custom">Custom work</a>.</p></section></div>';
+      '<section class="sv-block" id="packs"><h2>Monthly developer packages</h2><p>A developer who looks after your ' + G.name + ' server every month. Each pack covers one server.</p><div class="packs">' + PACKS.map(function (p, i) {
+        var line = function (icon, t, cls) { return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + I(icon) + '<span>' + esc(t) + '</span></li>'; };
+        return '<article class="pk pk-' + i + '">' + (i === 1 ? '<span class="pk-tag">Popular</span>' : '') + '<h3>' + p[0] + '</h3><div class="pk-price"><b>$' + p[1] + '</b><span>/ month</span></div>' +
+          '<ul class="feature-list">' + p[2].map(function (t) { return line('check', t); }).join('') + p[3].map(function (t) { return line('close', t, 'pk-no'); }).join('') + line('doc', 'Cancel anytime with ' + p[4] + '-day notice', 'pk-no') + '</ul>' +
+          '<a class="btn ' + (i === 1 ? 'btn-primary' : 'btn-ghost') + ' btn-lg btn-block" href="' + ask('service', D.services.maintenance ? 'maintenance' : Object.keys(D.services)[0]) + '" data-pack="' + i + '" aria-label="Get started with ' + p[0] + '">Get started</a></article>';
+      }).join('') + '</div><div class="promise"><span class="di di-lg">' + I('shield') + '</span><h2>Bug Fix Promise</h2><p>All bugs fixed within 24 hours (normal priority).<br>Critical issues fixed ASAP.</p></div></section>' +
+      '<section class="sv-block"><h2>How a monthly pack starts</h2><ol class="how">' + [['Choose a pack', 'Send a short note about your server. No payment is taken at this step.'], ['Agree on the start', 'We confirm the price, the start date and what comes first in writing.'], ['Work starts', 'Your support begins on the agreed day.']].map(li).join('') + '</ol></section></div>';
   }
   function tip() {
     var sum = $('tipSum').value.trim(), n = Number(sum), ok = /^\d+(\.\d{1,2})?$/.test(sum) && n >= 1 && n <= 1000, note = $('tipNote').value.trim();
@@ -697,7 +698,7 @@
   }
   function choosePack(i) {
     var p = PACKS[i], old = (R.notes || '').replace(/^Monthly pack: .*\n*/, '');
-    R.notes = 'Monthly pack: ' + p[0] + ' ($' + p[1] + ' a month, up to ' + p[2] + ' hours)\n\n' + old;
+    R.notes = 'Monthly pack: ' + p[0] + ' ($' + p[1] + ' a month)\n\n' + old;
     R.stage = 'Existing';
   }
 

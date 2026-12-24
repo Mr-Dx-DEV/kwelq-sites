@@ -34,7 +34,7 @@ Every shop has a "Payment / Tips" page (`/payment`) with a tip form and three mo
 
 - Tips are closed while `TIP` is `null`. To open them, set the name and address of the payment page. Do not use Tebex for tips: its Acceptable Use Policy (1.8) bans payments that buy nothing.
 - Visitors enter the amount again on the payment page. Nothing they type in the tip form is sent or stored.
-- `PACKS` holds the prices, hours and contents. Keep the prices equal to `care` in `apps/agency/offers.ts`. A pack opens the server maintenance request (or the game's own first service) with its name filled in.
+- `PACKS` holds the owner's own packs and prices. They are separate from the monthly care plans in `apps/agency/offers.ts`. A pack opens the server maintenance request (or the game's own first service) with its name filled in.
 
 ## Adding a real product
 
