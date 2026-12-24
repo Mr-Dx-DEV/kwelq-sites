@@ -29,6 +29,7 @@ function pages(shop) {
     ['tool-launch-checklist', 'Server launch checklist', 'Check backups, access, testing and recovery before a ' + name + ' server goes live.'],
     ['faq', 'FAQ', 'Short answers about the ' + name + ' shop, orders and the free tools.'],
     ...(opened.has(site.id) ? [['community', 'Community', 'Free ' + name + ' scripts, maps and servers, shared by the people who made them.']] : []),
+    ['payment', 'Payment and tips', 'Support Kwelq ' + name + ' with a tip, or choose a monthly developer for your server.'],
     ['checkout', 'Checkout', '', false], ['done', 'Order complete', '', false],
     ...Object.keys(support).map(k => ['request-support-' + k, 'Support request', '', false]),
     ...Object.entries(services).map(([k, v]) => ['request-service-' + k, v[0], '', false])

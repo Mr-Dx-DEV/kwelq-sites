@@ -60,6 +60,9 @@
     down: '<path d="m6 9 6 6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
+    heart: '<path d="M12 20.500S3.500 15.500 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.300-8.500 11.300z"/>',
+    shield: '<path d="M12 2.500 20 5.500v6c0 5-3.400 8.500-8 10-4.600-1.500-8-5-8-10v-6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+    clock: '<circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2"/>',
     star: '<path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.800L12 17.800 5.800 21l1.200-6.800-5-4.900 6.900-1z"/>',
     sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
   };
@@ -140,7 +143,7 @@
   }
   function route() {
     var h = here();
-    if (['support', 'guidelines', 'custom', 'checkout', 'done', 'tools', 'faq', 'track'].indexOf(h) >= 0) return { view: h };
+    if (['support', 'guidelines', 'custom', 'checkout', 'done', 'tools', 'faq', 'track', 'payment'].indexOf(h) >= 0) return { view: h };
     if (h === 'community' && SHARED) return { view: h };
     if (h.indexOf('tool-') === 0 && KIT[h.slice(5)]) return { view: 'tool', key: h.slice(5) };
     if (h === 'all') return { view: 'list' };
@@ -180,6 +183,7 @@
           }).join('') + '</div></div>' : '') + '</div>';
       }).join('') +
       '<h2>Work with Kwelq</h2><div class="tree-join">' + JOIN.map(function (j) { return treeLink(j[0], I(j[1]), j[4]); }).join('') + '</div>' +
+      '<div class="tree-join" style="margin-top:6px">' + treeLink('#payment', I('heart'), 'Payment / Tips', r.view === 'payment') + '</div>' +
       '<h2>' + SERVICES + '</h2><div class="tree-more">' +
       treeLink('#support', I('help'), 'Support', r.view === 'support' || (r.intent === 'support' && r.key !== 'bug')) + treeLink(BUG, I('bug'), 'Report a bug', r.intent === 'support' && r.key === 'bug') +
       treeLink('#track', I('track'), 'Track a request', r.view === 'track') + treeLink('#guidelines', I('doc'), 'Guidelines', r.view === 'guidelines') +
@@ -241,7 +245,8 @@
       drop('services', SERVICES, group('Get help', [by('#support'), by(BUG), by('#track')]) + group('Guides and tools', [by('#guidelines'), by('#tools'), by('#faq')]) + group('Made for you', [by('#custom')]) + '<div class="mp-join">' + join() + '</div>') +
       drop('more', 'More', (rest.length ? '<div class="mp-group"><h2>More categories</h2>' + rest.map(catLink).join('') + '</div>' : '') +
         (SHARED ? group('Community', [by('#community'), [FORMS + 'share#' + G.id, 'plus', 'Share your work', 'Post a free script or map']]) : '') +
-        group('Our game shops', SITES.filter(function (g) { return g[0] !== G.id; }).map(function (g) { return ['https://' + g[0] + '.kwelq.com/', g[2], g[1], 'Open the shop']; }).concat([[STORE + '#games', 'grid', 'All games', 'Open and upcoming games']]))) + '</nav>';
+        group('Our game shops', SITES.filter(function (g) { return g[0] !== G.id; }).map(function (g) { return ['https://' + g[0] + '.kwelq.com/', g[2], g[1], 'Open the shop']; }).concat([[STORE + '#games', 'grid', 'All games', 'Open and upcoming games']]))) +
+      '<div class="nav-item" data-menu="payment"><a class="nav-link nav-tip" href="#payment">' + I('heart') + '<span><span class="nav-wide">Payment / </span>Tips</span></a></div></nav>';
   }
   function header() {
     put($('site-promo'), '<div class="topbar"><span class="topbar-signal" aria-hidden="true"></span><span class="topbar-label">From Kwelq</span><span class="topbar-copy">' + (DEMO ? 'Preview · Sample products · No checkout' : EMPTY ? 'No products yet. The tools, guides and support are open.' : CLOSED ? 'Sales are not open yet. Have a look around.' : G.promo) + '</span><a href="' + (EMPTY ? '#tools">Free tools' : '#all">Explore') + ' →</a></div>');
@@ -258,7 +263,7 @@
     put($('site-footer'), '<footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="#home">' + logo + '</a><p>' + G.footer + '</p></div>' +
       '<div><h2>Products</h2><ul>' + C.slice(0, 4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + '</ul></div>' +
       '<div><h2>More</h2><ul>' + C.slice(4).map(function (c) { return li('#c-' + c.slug, c.name); }).join('') + li('#all', 'All products') + '</ul></div>' +
-      '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + '</ul></div>' +
+      '<div><h2>' + SERVICES + '</h2><ul>' + MEGA.map(function (m) { return li(m[0], m[2]); }).join('') + li('#payment', 'Payment / Tips') + '</ul></div>' +
       '<div><h2>Kwelq</h2><ul>' + li(STORE + '#games', 'All games') + li(APPLY, 'Apply as a developer') + li('https://kwelq.com/', 'kwelq.com') + li('https://kwelq.com/privacy', 'Privacy') + '</ul></div></div>' +
       (DEMO ? '<p class="small muted" style="margin:18px 0 0">Preview. Products and prices are samples. Purchases and downloads are unavailable.</p>' : '') +
       '<div class="footer-bottom"><span>© 2026 Kwelq. All rights reserved.</span><span>' + G.legal + '</span></div></div></footer>');
@@ -403,8 +408,8 @@
 
   // ---------- Services, guidelines and support ----------
   var out = function (h, t) { return '<a class="sv" href="' + h + '" target="_blank" rel="noopener">' + esc(t) + '<span aria-hidden="true">↗</span></a>'; };
-  function top(icon, title, text, acts, trail) {
-    return '<section class="page-hero"><div class="container">' + crumbs(title === 'Support' ? [[SERVICES]] : [[SERVICES, '#support']].concat(trail || [], [[title]])) + '<h1><span class="di di-lg">' + I(icon) + '</span>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + (acts || '') + '</div></section>';
+  function top(icon, title, text, acts, trail, alone) {
+    return '<section class="page-hero"><div class="container">' + crumbs(alone ? [[title]] : title === 'Support' ? [[SERVICES]] : [[SERVICES, '#support']].concat(trail || [], [[title]])) + '<h1><span class="di di-lg">' + I(icon) + '</span>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + (acts || '') + '</div></section>';
   }
   function guideList() { return '<div class="sv-grid">' + D.guides.map(function (g) { return out(DOCS + g[0] + '#from-' + G.id, g[1]); }).join('') + '</div>'; }
   function supportList() {
@@ -652,6 +657,63 @@
     navigator.clipboard.writeText(text).then(function () { toast('Details copied.'); }, manual);
   }
 
+  // ---------- Payment and tips ----------
+  // Tips are gifts, so they cannot go through Tebex: its Acceptable Use Policy (1.8) bans payments that buy nothing.
+  // Set this to { name: 'Service name', url: 'https://…' } to open tips. Until then the form says that they are closed.
+  var TIP = null;
+  // The owner's monthly developer packs: name, dollars a month, what it holds, what it leaves out, days of notice to cancel, hours a month.
+  var PACKS = [
+    ['Dev Support Pack', 280, ['Joins you on Discord voice when needed', 'Script setup, configuration and fixing', 'Small vibe code fixes', 'Light optimization', 'Database fixes', '24/7 Discord DM support'], ['No custom scripts', 'No player ticket support'], 2, 15],
+    ['Full Server Management', 450, ['Joins you on Discord voice when needed', 'Custom script writing and building', 'Vibe code fixes', 'Repair of projects you built with AI', 'Full developer ticket support', 'Direct player communication', 'Deep optimization', 'Anti-duplication and exploit protection', '24/7 Discord and ticket support'], [], 10, 60],
+    ['Premium Partner Pack', 650, ['Joins you on Discord voice when needed', '2–4 custom scripts monthly', 'Your own ideas, planned and built', 'Vibe code and AI project repair', 'Full player ticket handling', 'Weekly updates', 'Advanced optimization', G.cfx ? 'Custom UI / NUI' : 'Custom UI', 'Event-day support', 'Emergency priority fixes', 'Monthly performance report'], [], 10, 90]
+  ];
+  // What the monthly hours can be used for: icon, name, text.
+  var WORK = [
+    ['code', 'Script writing', 'New scripts written for the way your server works.'],
+    ['box', 'Script building', 'Jobs, shops, menus and systems, from plan to working script.'],
+    ['bug', 'Vibe code fixes', 'Code that an AI wrote and nobody can get to run.'],
+    ['tool', 'AI project repair', 'Started something with AI and got stuck? We find the faults and finish it.'],
+    ['star', 'Work on any idea', 'Bring a rough idea. We plan it with you, then build it.'],
+    ['image', 'Custom UI', 'Menus, HUDs and screens in your own style.'],
+    ['sliders', 'Optimization', 'Find what slows the server down and fix it.'],
+    ['server', 'Database work', 'Repair saved data, slow queries and broken tables.']
+  ];
+  function payment() {
+    var shut = !TIP && PATHS;
+    return top('heart', 'Payment and tips', 'Leave a tip, or hire a developer for your server by the month.', '<div class="page-acts"><button type="button" class="btn btn-ghost btn-lg" data-to="packs">See the monthly packs</button></div>', null, true) +
+      '<div class="container sv-page"><section class="tip" aria-labelledby="tipT"><form id="tip" novalidate><h2 id="tipT">Support Kwelq ' + G.name + '</h2>' +
+        '<div class="tip-amount"><label><span aria-hidden="true">$</span><input id="tipSum" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="Enter amount" aria-label="Amount in US dollars" aria-describedby="tipErr"></label><div>' +
+          [25, 50, 100].map(function (n) { return '<button type="button" data-tip="' + n + '" aria-label="Add ' + n + ' dollars">+' + n + '</button>'; }).join('') + '</div></div>' +
+        '<textarea id="tipNote" rows="4" maxlength="300" placeholder="Say something nice…" aria-label="Message (optional)"></textarea>' +
+        '<label class="tip-month"><input type="checkbox" id="tipMonth"><span>Make this monthly</span></label>' +
+        '<p class="rq-err" id="tipErr" role="alert"></p><button type="submit" class="btn btn-primary btn-lg btn-block"' + (shut ? ' disabled' : '') + '>Support</button>' +
+        '<p class="tip-hint">' + (shut ? '<b>Tips are not open yet.</b> No payment can be made here for now.' : 'A tip is a gift. It does not buy a product or a service.') + '</p></form>' +
+        '<div id="tipNext" hidden><h2 id="tipNextT" tabindex="-1"></h2><p id="tipNextP"></p><blockquote id="tipSaid"></blockquote><div class="page-acts">' +
+          (TIP ? '<a class="btn btn-primary btn-lg" href="' + TIP.url + '" target="_blank" rel="noopener">Continue to ' + TIP.name + ' ↗</a>' : '') + '<button type="button" class="btn btn-ghost btn-lg" data-tip-back>Change</button></div></div></section>' +
+      '<section class="sv-block" id="packs"><h2>Monthly developer packages</h2><p>A developer who looks after your ' + G.name + ' server every month. Each pack covers one server.</p><div class="packs">' + PACKS.map(function (p, i) {
+        var line = function (icon, t, cls) { return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + I(icon) + '<span>' + esc(t) + '</span></li>'; };
+        return '<article class="pk pk-' + i + '">' + (i === 1 ? '<span class="pk-tag">Popular</span>' : '') + '<h3>' + p[0] + '</h3><div class="pk-price"><b>$' + p[1] + '</b><span>/ month</span></div><p class="pk-hours">' + I('clock') + '<span><b>Up to ' + p[5] + ' hours</b> of support a month</span></p>' +
+          '<ul class="feature-list">' + p[2].map(function (t) { return line('check', t); }).join('') + p[3].map(function (t) { return line('close', t, 'pk-no'); }).join('') + line('doc', 'Cancel anytime with ' + p[4] + '-day notice', 'pk-no') + '</ul>' +
+          '<a class="btn ' + (i === 1 ? 'btn-primary' : 'btn-ghost') + ' btn-lg btn-block" href="' + ask('service', D.services.maintenance ? 'maintenance' : Object.keys(D.services)[0]) + '" data-pack="' + i + '" aria-label="Get started with ' + p[0] + '">Get started</a></article>';
+      }).join('') + '</div></section><section class="sv-block"><h2>What we can build and fix</h2><p>Every pack covers small fixes, light optimization and database work. New scripts and AI project repair start with Full Server Management. Custom UI and work on your own ideas come with Premium Partner.</p><div class="work">' + WORK.map(function (w) { return '<div><span class="di">' + I(w[0]) + '</span><h3>' + w[1] + '</h3><p>' + w[2] + '</p></div>'; }).join('') + '</div><div class="promise"><span class="di di-lg">' + I('shield') + '</span><h2>Bug Fix Promise</h2><p>All bugs fixed within 24 hours (normal priority).<br>Critical issues fixed ASAP.</p></div></section>' +
+      '<section class="sv-block"><h2>How a monthly pack starts</h2><ol class="how">' + [['Choose a pack', 'Send a short note about your server. No payment is taken at this step.'], ['Agree on the start', 'We confirm the price, the start date and what comes first in writing.'], ['Work starts', 'Your support begins on the agreed day.']].map(li).join('') + '</ol></section></div>';
+  }
+  function tip() {
+    var sum = $('tipSum').value.trim(), n = Number(sum), ok = /^\d+(\.\d{1,2})?$/.test(sum) && n >= 1 && n <= 1000, note = $('tipNote').value.trim();
+    $('tipSum').setAttribute('aria-invalid', !ok);
+    $('tipErr').textContent = ok ? '' : 'Enter an amount from $1 to $1,000.';
+    if (!ok) return $('tipSum').focus();
+    $('tipNextT').textContent = '$' + n.toFixed(2).replace('.00', '') + ($('tipMonth').checked ? ' a month' : ' once');
+    $('tipNextP').textContent = TIP ? 'You pay on ' + TIP.name + '. Enter the same amount there' + (note ? ' and paste your message.' : '.') : 'Preview: the payment page opens from here once a payment account is connected.';
+    $('tipSaid').textContent = note; $('tipSaid').hidden = !note;
+    $('tip').hidden = true; $('tipNext').hidden = false; $('tipNextT').focus();
+  }
+  function choosePack(i) {
+    var p = PACKS[i], old = (R.notes || '').replace(/^Monthly pack: .*\n*/, '');
+    R.notes = 'Monthly pack: ' + p[0] + ' ($' + p[1] + ' a month, up to ' + p[5] + ' hours)\n\n' + old;
+    R.stage = 'Existing';
+  }
+
   // ---------- Terminal ----------
   var LUA = H.terminal ? H.terminal.lua : [], STEPS = H.terminal ? H.terminal.steps : [];
   function lua(l) {
@@ -752,7 +814,7 @@
   }
   function render(keep) {
     var r = route(), v = $('view');
-    put(v, { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list, done: done, track: track, community: community, faq: faq, tools: tools, tool: tool, missing: missing }[r.view](r));
+    put(v, { home: home, custom: custom, checkout: checkout, guidelines: guidelines, support: support, product: product, request: request, list: list, done: done, track: track, community: community, payment: payment, faq: faq, tools: tools, tool: tool, missing: missing }[r.view](r));
     document.title = (r.view === 'home' ? '' : v.querySelector('h1').textContent + ' · ') + 'Kwelq ' + G.name + (PATHS ? '' : ' shop preview');
     if (r.view === 'request') fillForm();
     if (r.view === 'tool') kit();
@@ -766,7 +828,7 @@
     var h = here();
     document.querySelectorAll('.mp a').forEach(function (a) { if (keyOf(a) === h && (!('fw' in a.dataset) || a.dataset.fw === F.fw)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var now = r.cat ? r.cat.slug : r.p ? r.p.cat : '';
-    var part = now ? (inBar(now) ? inBar(now).slugs[0] : 'more') : r.view === 'community' ? 'more' : ['home', 'list', 'checkout', 'done', 'missing'].indexOf(r.view) < 0 ? 'services' : '';
+    var part = now ? (inBar(now) ? inBar(now).slugs[0] : 'more') : r.view === 'community' ? 'more' : r.view === 'payment' ? 'payment' : ['home', 'list', 'checkout', 'done', 'missing'].indexOf(r.view) < 0 ? 'services' : '';
     document.querySelectorAll('[data-menu]').forEach(function (x) { x.firstChild.classList.toggle('active', x.dataset.menu === part); });
     v.querySelectorAll('.reveal').forEach(function (e) { if (io) io.observe(e); else e.classList.add('in'); });
     if (!keep) scrollTo(0, 0);
@@ -782,6 +844,10 @@
     if ((b = t('[data-rm]'))) { cart.set(cart.get().filter(function (x) { return x !== b.dataset.rm; })); if (route().view === 'checkout') render(true); if (cd && cd.classList.contains('open')) { drawCart(); cd.querySelector('.cd-head button').focus(); } return; }
     if ((b = t('[data-buy]'))) { var had = cart.get(); if (had.indexOf(b.dataset.buy) < 0) cart.set(had.concat(b.dataset.buy)); go('checkout'); return; }
     if ((b = t('[data-about]'))) R.about = b.dataset.about;
+    if ((b = t('[data-pack]'))) choosePack(+b.dataset.pack);
+    if ((b = t('[data-tip]'))) { var sum = Math.min(1000, (parseFloat($('tipSum').value) || 0) + +b.dataset.tip); $('tipSum').value = String(+sum.toFixed(2)); $('tipErr').textContent = ''; $('tipSum').removeAttribute('aria-invalid'); return; }
+    if (t('[data-tip-back]')) { $('tipNext').hidden = true; $('tip').hidden = false; $('tipSum').focus(); return; }
+    if ((b = t('[data-to]'))) return $(b.dataset.to).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
     if (t('[data-pay]')) return pay(false);
     if (t('[data-open-cart]')) return showCart(true);
     if (t('[data-close-cart]')) return showCart(false);
@@ -811,7 +877,7 @@
       if (key === here()) { e.preventDefault(); render(); } else if (PATHS) { e.preventDefault(); go(key); }
     }
   });
-  document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'rq') return review(); if (e.target.id !== 'searchForm') return; F.q = $('searchInput').value; search(false); if (here() === 'all') render(); else go('all'); });
+  document.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'rq') return review(); if (e.target.id === 'tip') return tip(); if (e.target.id !== 'searchForm') return; F.q = $('searchInput').value; search(false); if (here() === 'all') render(); else go('all'); });
   $('view').addEventListener('input', function (e) { var k = { fq: 'q', ffw: 'fw', fkind: 'kind', fsort: 'sort' }[e.target.id]; if (k) { F[k] = e.target.value; fill(); } if (e.target.form && e.target.form.id === 'rq') keep(); if (e.target.closest('#kit')) kit(); });
   document.addEventListener('keydown', function (e) {
     var tab = e.target.closest && e.target.closest('[data-ptab]'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -838,7 +904,7 @@
       });
       state = 'ready';
     }, function () { state = 'failed'; }).then(function () {
-      if (route().view !== 'request' && route().view !== 'done') render(true);
+      if (['request', 'done', 'payment'].indexOf(route().view) < 0) render(true);
       if (state === 'failed') toast('Prices could not be loaded. Reload the page to try again.');
       else if (here() === 'checkout' && location.search === '?basket=ready') { history.replaceState(null, '', location.pathname); pay(true); }
     });

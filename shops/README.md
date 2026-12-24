@@ -28,6 +28,14 @@ An item from a seller works the same way: once it is on sale in the admin, under
 
 Release the `requests.kwelq.com` change before these pages. Until then the page says that the files could not be loaded.
 
+## Payment and tips
+
+Every shop has a "Payment / Tips" page (`/payment`) with a tip form and three monthly developer packs. Both are set in `shared/js/app.js`.
+
+- Tips are closed while `TIP` is `null`. To open them, set the name and address of the payment page. Do not use Tebex for tips: its Acceptable Use Policy (1.8) bans payments that buy nothing.
+- Visitors enter the amount again on the payment page. Nothing they type in the tip form is sent or stored.
+- `PACKS` holds the owner's own packs and prices. They are separate from the monthly care plans in `apps/agency/offers.ts`. A pack opens the server maintenance request (or the game's own first service) with its name filled in.
+
 ## Adding a real product
 
 1. Create the package in Tebex. Attach the Cfx.re asset for a protected product, or upload the file for an open source one.
