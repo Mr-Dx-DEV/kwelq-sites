@@ -29,15 +29,13 @@ FiveM, RedM and Minecraft read their products from `requests.kwelq.com/products/
 - A product without a file in the admin says "Not on sale yet" and has no buttons.
 - Add to cart keeps the product in the visitor's browser. Checkout, Buy now and Claim open `client.kwelq.com/#checkout=<game>:<address names>`. The client site signs the visitor in, checks every price again, takes the coupon and finishes the order. It returns with `#bought=<address names>`, and those leave the cart.
 - A product that is only in the admin has no page of its own in the build, so its first load answers 404 while showing the product. Add it to `listings` when search engines should find it.
-- Sellers' items (75% share) still need Tebex and are not part of this cart yet.
-
-The older way through Tebex still works for a shop with `tebex.sales: true`. It takes over the whole cart. All shops have it off.
+- An accepted seller's item is a normal product too. Its page says who made it.
 
 ## Community files and sellers
 
 FiveM, RedM and Minecraft have a Community page. It lists free work from visitors, read from `requests.kwelq.com/community/<game>`. Nothing is stored in this repository. The owner accepts, removes and checks each entry in the admin, under Community work. A file whose link stops working leaves the page by itself.
 
-An item from a seller works the same way: once it is on sale in the admin, under Sellers, it joins the shop as a normal product. Its Tebex package must be in the store whose token the shop uses. This happens only when the shop's own sales are open. Its private link is never sent to the site.
+An item from a seller is not on this page. The owner makes a shop product from it in the admin, under Sellers, and it comes with the shop's own list. Its private link is never sent to the site.
 
 Release the `requests.kwelq.com` change before these pages. Until then the page says that the files could not be loaded.
 
@@ -45,32 +43,27 @@ Release the `requests.kwelq.com` change before these pages. Until then the page 
 
 Every shop has a "Payment / Tips" page (`/payment`) with a tip form and three monthly developer packs. The built-in values are in `shared/js/offers.js`. Published values from the admin replace them.
 
-- Tips are closed while `TIP` is `null`. To open them, set the name and address of the payment page. Do not use Tebex for tips: its Acceptable Use Policy (1.8) bans payments that buy nothing.
+- Tips are closed while `TIP` is `null`. To open them, set the name and address of the payment page.
 - Visitors enter the amount again on the payment page. Nothing they type in the tip form is sent or stored.
 - `PACKS` holds the owner's own packs and prices. They are separate from the monthly care plans in `apps/agency/offers.ts`. A pack opens the server maintenance request (or the game's own first service) with its name filled in.
 
-## Adding a product through Tebex
+## Listings in data.js
 
-Only for a shop that sells through Tebex. For Kwelq's own checkout, add the product in the admin instead.
-
-1. Create the package in Tebex. Attach the Cfx.re asset for a protected product, or upload the file for an open source one.
-2. Add it to `listings` in the shop's `js/data.js`. Tebex supplies the price, description and pictures.
+Add products in the admin. A listing in a shop's `js/data.js` is only needed when search engines should find the product's page, or as the copy that shows when the list cannot be read.
 
 ```js
-{ slug: 'my-script', title: 'My Script', category: 'scripts', section: '', frameworks: ['QBCore'], type: 'protected',
-  tebex: 1234567, text: 'One line about it.', details: ['Needs ox_lib'] }
+{ slug: 'my-script', title: 'My Script', category: 'scripts', section: '', frameworks: ['QBCore'], type: 'open',
+  text: 'One line about it.', details: ['Needs ox_lib'] }
 ```
 
-`type` is `protected`, `open` or `free`. A free product has `url`, its public download address, in place of `tebex`. `pictures` is optional and replaces the Tebex pictures. `own: true` keeps the Tebex description and pictures out, for a listing whose Tebex page is wrong or not cleared.
+`type` is `open` or `free`. A free product has `url`, its public download address. `pictures` is optional.
 
-The four listings from the N3X store are The Raider's work under the MIT Licence. Keep the credit in their text and the copyright line in their files. Their files are drafts and are not in Tebex yet.
-
-3. Put the public token in `tebex.token`. Never the private key.
-4. Turn on Test Mode in Tebex (Settings, Checkout), set `sales: true` in a protected test build and complete one order of each type. Remove test payments afterwards.
+The four FiveM listings are The Raider's work under the MIT Licence. Keep the credit in their text and the copyright line in their files. Their files are drafts and have not run on a FiveM server yet.
 
 ## Before sales can open
 
-- For Kwelq's own checkout, follow "Shop and client dashboard" in the README of the admin code. For Tebex, do the steps above for each shop. FiveM has its Tebex token. No order has run against the real store yet, the corrected files are not in Tebex and have not run on a FiveM server, and RedM needs its own store and token.
+- Follow "Shop and client dashboard" in the README of the admin code.
+- To let search engines in, add the game to `searchable` in `build.mjs`.
 - Release the `requests.kwelq.com` change that accepts the shop forms and adds the bug topic. Until then the form falls back to copying the text.
 - In Cloudflare Turnstile, allow every open game's host for the request form's widget. Without this the check on the form fails.
 

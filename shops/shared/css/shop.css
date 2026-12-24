@@ -28,9 +28,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-2); outl
 .tree .tree-row > a { flex: 1; gap: 12px; min-height: 52px; padding: 5px 12px 5px 6px; border-radius: 18px; font-size: 14.5px; }
 .tree .tree-row > a:not(:last-child) { padding-right: 44px; }
 .tree-pic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; overflow: hidden; border-radius: 13px; color: var(--accent-2); background: var(--accent-soft); transition: box-shadow .2s; }
-.tree-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--fd-ease-out); }
 .tree .tree-pic svg { width: 20px; height: 20px; }
-.tree-row > a:hover img { transform: scale(1.12); }
 .tree a > small { margin-left: auto; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
 .tree-row > button { position: absolute; right: 5px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; }
 .tree-row > button svg { width: 15px; height: 15px; transition: transform .25s var(--fd-ease-out); }

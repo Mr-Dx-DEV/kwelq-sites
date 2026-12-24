@@ -80,7 +80,7 @@ export function shop(id) {
       trust: [], works: [], build: ['Made for ', name, ' servers'], feats: categories.map((c, i) => [c.icon, c.name, c.text]), featured: [], tabs: [],
       scene: {image: 'images/scene.webp', small: 'images/scene-896.webp', alt: own.scene}
     },
-    categories, tebex: {token: '', sales: false}, listings: [], products: [],
+    categories, listings: [], products: [],
     details: Object.fromEntries(Object.keys(game.categories).map((key, i) => [categories[i].slug, kinds[key][2]])),
     services: {assessment: [game.services.assessment, 'Need a change to your setup?', 'Describe the version and goal so we can check feasibility and scope.']},
     support: {bug: 'Report a bug', ...game.support},

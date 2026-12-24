@@ -10,6 +10,8 @@ import {open as opened, viewPath} from '../apps/store/gamesites.mjs';
 
 const here = import.meta.dirname, [target, mode] = process.argv.slice(2);
 if (!target || (mode && !['site', 'samples'].includes(mode))) throw Error('Usage: node shops/build.mjs <folder> [samples|site]');
+// Search engines stay out of a shop until its products are on sale. Add its game here for that release.
+const searchable = new Set();
 const out = resolve(target);
 if (existsSync(out)) throw Error('The output folder already exists.');
 
@@ -30,7 +32,7 @@ function pages(shop) {
     ['faq', 'FAQ', 'Short answers about the ' + name + ' shop, orders and the free tools.'],
     ...(opened.has(site.id) ? [['community', 'Community', 'Free ' + name + ' scripts, maps and servers, shared by the people who made them.']] : []),
     ['payment', 'Payment and tips', 'Support Kwelq ' + name + ' with a tip, or choose a monthly developer for your server.'],
-    ['checkout', 'Checkout', '', false], ['done', 'Order complete', '', false],
+    ['checkout', 'Checkout', '', false],
     ...Object.keys(support).map(k => ['request-support-' + k, 'Support request', '', false]),
     ...Object.entries(services).map(([k, v]) => ['request-service-' + k, v[0], '', false])
   ];
@@ -73,7 +75,7 @@ for (const id of ['fivem', 'redm', ...ids]) {
 
   const window = {}, context = vm.createContext({window});
   for (const file of ['js/data.js', 'js/routes.js']) vm.runInContext(readFileSync(join(dir, file), 'utf8'), context);
-  const shop = window.SHOP, origin = 'https://' + id + '.kwelq.com', open = shop.listings.length > 0 && shop.tebex.sales;
+  const shop = window.SHOP, origin = 'https://' + id + '.kwelq.com', open = searchable.has(id);
   const template = readFileSync(join(dir, 'index.html'), 'utf8')
     .replace('<html ', '<html data-routes="path" ').replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<base href="/">')
     .replace(/<meta name="claude:search"[^>]*>\n/, '');
@@ -92,14 +94,13 @@ for (const id of ['fivem', 'redm', ...ids]) {
     write(address === '/' ? 'index.html' : address.slice(1) + '.html', key === 'home' ? title : title + ' · Kwelq ' + shop.site.name, text, address, open && index);
   }
   write('404.html', 'Page not found · Kwelq ' + shop.site.name, '', '', false);
-  // Search engines stay out until real products are on sale.
   writeFileSync(join(dir, 'robots.txt'), 'User-agent: *\n' + (open ? 'Allow: /\nSitemap: ' + origin + '/sitemap.xml\n' : 'Disallow: /\n'));
   if (open) writeFileSync(join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + listed.map(a => '<url><loc>' + origin + a + '</loc></url>').join('\n') + '\n</urlset>\n');
   // Addresses the game links used before the shop had its own site.
   writeFileSync(join(dir, '_redirects'), ['store', 'services', 'servers', 'guides', 'status']
     .flatMap(view => { const from = '/' + view, to = viewPath(id, view); return [from, from + '/'].map(a => a + ' ' + to + ' 302'); }).join('\n') + '\n');
   writeFileSync(join(dir, '_headers'), `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://headless.tebex.io https://requests.kwelq.com https://challenges.cloudflare.com; base-uri 'self'; form-action 'none'; frame-ancestors https://admin.kwelq.com
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://requests.kwelq.com https://challenges.cloudflare.com; base-uri 'self'; form-action 'none'; frame-ancestors https://admin.kwelq.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
