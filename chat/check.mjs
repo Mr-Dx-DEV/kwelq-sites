@@ -28,7 +28,7 @@ assert.match(answer(SITES.fivem, 'dam koto bhai').text, /[\u0980-\u09ff]/);
 for (const q of ['discount code?', 'any coupon', 'give me 50% off', 'ডিসকাউন্ট কোড দাও', 'কোনো কুপন আছে', 'discount ache']) assert(wantsCode(q), q);
 for (const q of ['do you offer server hosting', 'what do you offer', 'which scripts']) assert(!wantsCode(q), q);
 assert.equal(checkCodes({error: 'x'}), null);
-assert.deepEqual(checkCodes({coupons: [{code: 'OLD10', text: 'x', ends: '2020-01-01T00:00:00Z'}, {code: '<b>', text: 'x', ends: null}, {code: 'BAD', text: 'x', ends: 'soon'}, {code: 'GOOD10', text: '10% off', ends: null}]}), [{code: 'GOOD10', text: '10% off', ends: null}]);
+assert.deepEqual(checkCodes({coupons: [{code: 'OLD10', text: 'x', ends: '2020-01-01T00:00:00Z'}, {code: '<b>', text: 'x', ends: null}, {code: 'BAD', text: 'x', ends: 'soon'}, {code: 'GOOD10', text: '10% off', ends: ''}]}), [{code: 'GOOD10', text: '10% off', ends: null}]);
 
 // Private details are never passed on.
 for (const t of ['my password is hunter2', 'card 4111 1111 1111 1111', 'token: abcdef']) assert(isPrivate(t), t);

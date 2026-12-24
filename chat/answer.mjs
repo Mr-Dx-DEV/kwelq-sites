@@ -72,7 +72,7 @@ export function codes(text, list) {
   return {...say(list.length > 1 ? 'These codes work now. Enter one at checkout.' : 'This code works now. Enter it at checkout.', list.length > 1 ? 'এই কোডগুলো এখন চলছে। চেকআউটে একটি দিন।' : 'এই কোডটি এখন চলছে। চেকআউটে দিন।', text), codes: list};
 }
 // Only what the shop marks as public may reach this. Anything malformed or finished is dropped.
-export const checkCodes = (data, now = Date.now()) => Array.isArray(data?.coupons) ? data.coupons.filter(c => c && /^[A-Za-z0-9][A-Za-z0-9_-]{2,31}$/.test(c.code) && typeof c.text === 'string' && c.text.trim() && (c.ends == null || Date.parse(c.ends) > now)).slice(0, 3).map(c => ({code: c.code, text: clean(c.text).slice(0, 120), ends: c.ends == null ? null : new Date(c.ends).toISOString()})) : null;
+export const checkCodes = (data, now = Date.now()) => Array.isArray(data?.coupons) ? data.coupons.filter(c => c && /^[A-Za-z0-9][A-Za-z0-9_-]{2,31}$/.test(c.code) && typeof c.text === 'string' && c.text.trim() && (!c.ends || Date.parse(c.ends) > now)).slice(0, 3).map(c => ({code: c.code, text: clean(c.text).slice(0, 120), ends: !c.ends ? null : new Date(c.ends).toISOString()})) : null;
 
 export const unsure = (site, text) => {
   const help = site.rows.find(f => f.id === 'ticket');
