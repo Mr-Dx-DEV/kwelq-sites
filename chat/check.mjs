@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import tools from '../scripts/tools.cjs';
-import {allowed, answer, checkCodes, isPrivate, prompt, wantsCode, withProducts} from './answer.mjs';
+import {allowed, answer, checkCodes, isPrivate, prompt, wantsCode, withContent, withProducts} from './answer.mjs';
 
 process.chdir(join(import.meta.dirname, '..'));
 const SITES = JSON.parse(readFileSync('chat/dist/facts.json', 'utf8'));
@@ -47,6 +47,22 @@ assert.match(answer(live, 'can i buy').text, /shop is open/);
 assert.match(answer(withProducts(SITES.fivem, {sales: false, currency: 'USD', items: [{slug: 'shieldx', title: 'ShieldX', price: 1250}]}, 'https://fivem.kwelq.com'), 'shieldx').text, /Not on sale yet/);
 assert.equal(withProducts(SITES.fivem, null), SITES.fivem);
 
+// General advice may go to the AI. A side remark does not settle a longer question, a clear one still does.
+for (const q of ['I am new and run a small QBCore roleplay server, what would you suggest I look at first?', 'My players get bored after a week. How could I keep them interested?', 'আমি একটি নতুন রোলপ্লে সার্ভার চালাই, কোথা থেকে শুরু করলে ভালো হবে?']) assert(!answer(SITES.fivem, q).sure, q);
+for (const q of ['does it work with qbcore', 'I paid yesterday for the big script and I want a refund for it today']) assert(answer(SITES.fivem, q).sure, q);
+assert(allowed('1. Start with a clear theme, then feel free to add jobs.\n2. The shop offers maps too.', 'x'));
+assert.equal(allowed('This script is free.', 'x'), null);
+
+// The owner's changes in the website editor.
+const pack = {name: 'Starter Pack', price: 199, hours: 8, days: 2, popular: false, yes: ['Script fixes'], no: []};
+const edited = withContent(SITES.fivem, {packs: [pack], categories: [{slug: 'weapons', hidden: true}]});
+assert.match(answer(edited, 'monthly pack').text, /Starter Pack \$199 \(8 hours\)/);
+assert(!JSON.stringify(edited).includes('$280') && JSON.stringify(SITES.fivem).includes('$280'));
+assert(SITES.fivem.extra.some(f => f.id === 'c-weapons') && !edited.extra.some(f => f.id.startsWith('c-weapons')));
+assert.match(answer(withContent(SITES.fivem, {packs: []}), 'monthly pack').text, /No monthly/);
+assert.equal(withContent(SITES.agency, {texts: [['Hello', 'Hi']]}), SITES.agency);
+assert(!/\$\d/.test(JSON.stringify(withContent(SITES.agency, {texts: [['$150', '$170']]}))), 'A changed price is not repeated from the old page');
+
 // The Worker, with stand-ins for the AI, the admin and the counter.
 const built = await tools.tool('esbuild').build({entryPoints: ['chat/worker.mjs'], bundle: true, write: false, format: 'esm', platform: 'browser', loader: {'.json': 'json'},
   plugins: [{name: 'stand-in', setup(b) { b.onResolve({filter: /^cloudflare:workers$/}, () => ({path: 'x', namespace: 'x'})); b.onLoad({filter: /.*/, namespace: 'x'}, () => ({contents: 'export class DurableObject{constructor(c,e){this.ctx=c;this.env=e}}'})); }}]});
@@ -76,7 +92,11 @@ assert(reply.ai && reply.text === says && asked === 1);
 assert(store.get('use').used < 20, 'Unused allowance goes back');
 await ask('can I buy now'); await ask('discount code'); await ask('my password is hunter2, do you offer hosting');
 assert.equal(asked, 1, 'Clear, discount and private messages never reach the AI');
-says = 'It costs $1.';
+says = 'থিম ঠিক করুন, তারপর নিয়ম লিখুন।';
+assert.equal((await ask('আমি একটি নতুন রোলপ্লে সার্ভার চালাই, কোথা থেকে শুরু করলে ভালো হবে?')).text, says);
+says = 'UNSURE';
+assert.match((await ask('আমি একটি নতুন রোলপ্লে সার্ভার চালাই, কোথা থেকে শুরু করলে ভালো হবে?')).text, /[\u0980-\u09ff]/, 'A Bangla question gets a Bangla answer');
+asked = 1; says = 'It costs $1.';
 assert((await ask(odd)).unsure, 'An invented price is dropped');
 store.set('use', {day: new Date().toISOString().slice(0, 10), used: 8990});
 assert((await ask(odd)).unsure && asked === 2, 'The daily allowance holds');
