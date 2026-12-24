@@ -43,7 +43,7 @@ Release the `requests.kwelq.com` change before these pages. Until then the page 
 
 ## Payment and tips
 
-Every shop has a "Payment / Tips" page (`/payment`) with a tip form and three monthly developer packs. Both are set in `shared/js/app.js`.
+Every shop has a "Payment / Tips" page (`/payment`) with a tip form and three monthly developer packs. The built-in values are in `shared/js/offers.js`. Published values from the admin replace them.
 
 - Tips are closed while `TIP` is `null`. To open them, set the name and address of the payment page. Do not use Tebex for tips: its Acceptable Use Policy (1.8) bans payments that buy nothing.
 - Visitors enter the amount again on the payment page. Nothing they type in the tip form is sent or stored.
@@ -83,3 +83,12 @@ The game hosts redirect to the Store until their own site is live (Worker `kwelq
 3. Release the Store, then Docs, Agency and Support if they changed.
 
 To undo it, go the other way: restore the old Store first, then the game host. Deploying `kwelq-game-landings` again takes back the hosts of open games, so remove them from its routes first.
+
+## Website editor
+
+The owner changes texts, pictures, categories, the menu, the home page, the packs, the tip link and one notice in the admin, under Website, Edit website. The files here stay the built-in version.
+
+- `shared/js/content.js` reads the published changes from `requests.kwelq.com/content/<shop>` and puts them in `window.SHOP` before `app.js` starts. It waits at most 0.9 seconds, then uses the last answer kept in the browser, then the built-in version.
+- `apps/live.js` swaps texts and pictures in the page, and lets the owner click them in the editor. The main sites use the same file.
+- Only `https://admin.kwelq.com` may frame a shop, and `live.js` listens to that address only.
+- Hiding a category takes it out of the menu and the home page. Its products stay under All products. A new category has no page of its own until the next build, so its address opens through `404.html` and is not indexed.

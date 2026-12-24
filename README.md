@@ -36,3 +36,7 @@ Pages are never stored. Styles, scripts and link previews carry a content versio
 ## Verification
 
 Run the site checks in a clean checkout with the locked dependencies. They exercise closed builds, the in-memory Worker packages, static asset digests and routing, without publishing files from a release build. The browser job uses an isolated test dependency lock and a local Chrome executable. Browser requests are intercepted offline. Successful checks do not grant production approval.
+
+## Website editor
+
+Texts, pictures and one notice on the four sites can be changed in the admin. `apps/live.ts` asks `requests.kwelq.com/content/<site>` at most once a minute and puts the published changes in the page on the server. If there is no answer within 0.9 seconds, the page is served as built and the browser asks once itself. Whole sections cannot be moved from the admin. Release Control first; without its `/content` address these sites look exactly as built.
