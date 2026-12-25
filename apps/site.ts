@@ -48,7 +48,7 @@ export function site(id:Site, home:Article, pages:Pages, extra?:Extension) {
     if(path==='/favicon.svg') return c.body(favicon(id),200,{'Content-Type':'image/svg+xml'});
     if(path==='/robots.txt') return c.text('User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: '+url(id,'/sitemap.xml')+'\n');
     if(path==='/sitemap.xml') return c.body('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+sitemap+'</urlset>',200,{'Content-Type':'application/xml'});
-    if(publicMedia[id].some(file=>'/'+file===path)||['/site.css','/site.js','/appearance.js'].includes(path)) {
+    if(publicMedia[id].some(file=>'/'+file===path)||['/site.css','/site.js','/appearance.js'].includes(path)||id==='agency'&&path==='/freelance-reviews.js') {
       const file=await c.env.ASSETS.fetch(new Request(url(id,path)));
       if(file.status!==200 || !file.body)return c.text('Missing asset',404);
       // Only the exact current version may be kept for a year. During a release or a

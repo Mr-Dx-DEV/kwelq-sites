@@ -92,7 +92,7 @@ To undo it, go the other way: restore the old Store first, then the game host. D
 
 - `shared/js/thumbs.js` lets the category pictures on the home page come together from dots when the visitor scrolls to them. It works with any picture on the shop's own address. With reduced motion, or without the file, the pictures simply show.
 - The category pictures were made in Blender, 960 by 540. Keep the credit for the car in `fivem/images/photos/CREDITS.txt` as long as that car is used. A picture that the owner chose in the admin wins over the built-in one with the same category.
-- `apps/reviews.js` shows approved reviews in moving columns. On FiveM, RedM and kwelq.com the reviews of the owner's freelance work (`FREELANCE` there) move along with them. The owner pastes those in: copy them word for word, and keep the sentence that says they are about freelance work. Never write a review, a name or a number that a customer did not give.
+- `apps/reviews.js` shows approved reviews in moving columns. On FiveM, RedM and kwelq.com the reviews of the owner's freelance work (`apps/freelance-reviews.js`) move along with them. The owner pastes those in: copy them word for word, and keep the sentence that says they are about freelance work. Never write a review, a name or a number that a customer did not give.
 - Check both in a browser: `PLAYWRIGHT_CORE=<path> CHROME=<path> node shops/thumbs-check.mjs`.
 
 ## Website editor

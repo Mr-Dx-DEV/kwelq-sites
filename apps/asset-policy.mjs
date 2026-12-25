@@ -34,7 +34,7 @@ export function safe(path) {
   if(realpathSync.native(path)!==resolve(path)||lstatSync(path).isSymbolicLink()) throw Error('Unexpected link: '+path);
 }
 export function assets(id){
-  const sources={'appearance.js':'apps/appearance.js','site.js':'apps/site.js','site.css':'apps/site.css'};
+  const sources={'appearance.js':'apps/appearance.js','site.js':'apps/site.js','site.css':'apps/site.css',...(id==='agency'?{'freelance-reviews.js':'apps/freelance-reviews.js'}:{})};
   const files=new Map();
   for(const {file,sites,sha256} of media){
     const scope=[id];
