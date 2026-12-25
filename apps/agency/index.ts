@@ -1,4 +1,5 @@
 import {offer,proof} from './offers';
+import {gig,popular} from './gigs';
 import {notes,nextStep} from './notes';
 import { anchors, closing, serviceNames } from '../sections';
 import { contact } from '../../kwelq-visual/contact.mjs';
@@ -88,13 +89,13 @@ const choices=[
 const picker='<div class="pick-help" aria-label="Choose a project need">'+choices.map(([id,label])=>link(id==='games'?url('store','/#games'):brief+id,label+' ↗')).join('')+'</div>';
 const topics=Object.fromEntries(Object.entries(services).map(([path,p])=>[path.slice('/services/'.length),p.title]));
 const pages:Pages={
-  '/services':article('Services','Choose the part of your project you want to build, fix or review.',picker+'<section class="service-finder" hidden><label for="service-filter">Find a service</label><input type="search" id="service-filter" placeholder="Try database, bug or VPS" maxlength="80" autocomplete="off"><p role="status"></p></section>'+directory(services)+expertise+completion),
+  '/services':article('Services','Choose the part of your project you want to build, fix or review.',picker+'<h2>Popular services</h2>'+popular+'<section class="service-finder" hidden><label for="service-filter">Find a service</label><input type="search" id="service-filter" placeholder="Try database, bug or VPS" maxlength="80" autocomplete="off"><p role="status"></p></section>'+directory(services)+expertise+completion),
   ...Object.fromEntries(Object.entries(services).map(([key,p])=>{
     const service=key.slice('/services/'.length);
     const start=link(service==='games'?url('store','/#games'):'https://requests.kwelq.com/enquiry#'+service,service==='games'?'Choose your game ↗':'Request a quote ↗','button');
     const quote=link('/quote#brief-'+key.slice('/services/'.length),'Prepare a brief ↗');
     const extra=key==='/services/ai'?completion:['/services/cloud','/services/games'].includes(key)?expertise:'';
-    return [key,{...p,body:processExample(key)+p.body+offer(service)+'<h2>What we can deliver</h2><p>'+esc(deliverables[service]!)+'</p><h2>What to send</h2><p>Describe your goal, current setup, expected result and timing. Redact personal data and secrets. Keep source archives and access credentials private.</p><details><summary>What does it cost?</summary><p>Requesting a quote is free. Scope, complexity, testing and deployment determine the price. If technical investigation requires paid time, we agree on fees first and reuse the findings in the fix.</p></details><details><summary>What happens next?</summary><p>We review the brief, ask for missing details and confirm scope, exclusions and timing. Third-party costs, extra features and ongoing support need separate agreement. Support follows agreed hours.</p></details>'+buttons(start,quote,link('/services','All services'))+extra}];
+    return [key,{...p,body:processExample(key)+p.body+gig(service)+offer(service)+'<h2>What we can deliver</h2><p>'+esc(deliverables[service]!)+'</p><h2>What to send</h2><p>Describe your goal, current setup, expected result and timing. Redact personal data and secrets. Keep source archives and access credentials private.</p><details><summary>What does it cost?</summary><p>Requesting a quote is free. Scope, complexity, testing and deployment determine the price. If technical investigation requires paid time, we agree on fees first and reuse the findings in the fix.</p></details><details><summary>What happens next?</summary><p>We review the brief, ask for missing details and confirm scope, exclusions and timing. Third-party costs, extra features and ongoing support need separate agreement. Support follows agreed hours.</p></details>'+buttons(start,quote,link('/services','All services'))+extra}];
   })),
   '/about':article('About Kwelq','Kwelq is a technology agency for software development, project repair and infrastructure.',
     '<h2>How we approach a project</h2><p>Start with the task a person needs to complete. Agree on an example that shows what success looks like. Test the smallest useful change against it, then document how to operate and maintain the result.</p><h2>Kwelq Store</h2><p>Explore the game directory and free server planning tools. Paid checkout is unavailable.</p>'+buttons(link(url('store'),'Visit Kwelq Store ↗','button'),link('/legal','Legal information'))),
@@ -135,6 +136,7 @@ export default site('agency',article('Finish AI-built projects and fix existing 
   <p class="lead">Stuck on login, missing data or a failed launch? We diagnose the issue, repair your code and deploy your app to a VPS. Monthly care is available after launch.</p>
   ${buttons(link('https://requests.kwelq.com/enquiry','Get help with my project ↗','button'),link(brief+'cloud','Deploy my app ↗'))}
   <nav class="problem-links" aria-label="Quick project help">${picker}<a href="https://requests.kwelq.com/ticket">Get support ↗</a></nav></div>${sculpture}</section></div>`+
+  '<section class="wrap" id="popular-services"><h2>Popular services</h2>'+popular+'</section>'+
   '<section class="wrap"><h2>What do you need?</h2>'+picker+
   '<div class="kq-cards quote-options"><article><small>01 / Diagnosis</small><h3>Find the cause</h3><p>Show us one broken action. Get a test result and a plan for the repair.</p><a href="/services/bug-fixing">See diagnostic scope →</a></article>'+
   '<article><small>02 / Deployment</small><h3>Get your app online</h3><p>Move one app to a VPS and check that it comes back after a restart.</p><a href="/portfolio#restart">See the deployment test →</a></article>'+

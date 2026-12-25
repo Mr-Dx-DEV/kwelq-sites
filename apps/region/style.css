@@ -56,6 +56,7 @@ html:not(:lang(en)) .store .kq-links .kq-primary span {flex-shrink:0}
 html:not(:lang(en)) .agency .hero h1 em {line-height:inherit}
 html:not(:lang(en)) .agency .hero h1 {font-size:clamp(32px,4.15vw,64px)}
 html:not(:lang(en)) .bar #navigation a {white-space:normal;line-height:1.25}
+.bar .brand {white-space:nowrap}
 html[dir=rtl] .bar .brand {direction:ltr}
 html[dir=rtl] .bar .platforms {left:0;right:auto}
 html[dir=rtl] :is(pre,code,kbd) {direction:ltr;unicode-bidi:isolate}
@@ -71,6 +72,11 @@ html[dir=rtl] :is(pre,code,kbd) {direction:ltr;unicode-bidi:isolate}
   html[data-appearance]:not(:lang(en)) body .bar .tools>a.ink {display:none}
   html:not(:lang(en)) .bar .compact-cta {display:block;margin-block-start:8px}
   .bar .compact-cta a.ink {width:100%;padding-inline:12px}
+}
+/* "Kwelq Support" and "Open ticket" don't both fit here: the name stays whole and the button waits in the menu. */
+@media(max-width:429px){
+  html[data-appearance] body.support .bar .tools>a.ink {display:none}
+  .support .bar .compact-cta {display:block;margin-block-start:8px}
 }
 @media(max-width:389px){
   html[data-appearance] body .bar .tools>a.ink {display:none}
