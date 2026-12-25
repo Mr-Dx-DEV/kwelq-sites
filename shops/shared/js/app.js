@@ -216,7 +216,7 @@ window.CONTENT.ready(function () {
     ['#guidelines', 'doc', 'Guidelines', 'Installing, configuring and updating', 'View guidelines'],
     ['#tools', 'sliders', 'Free tools', 'Plan the load order and the launch', 'Open the tools'],
     ['#faq', 'ask', 'FAQ', 'Buying, orders and game names', 'Read the answers'],
-    ['#custom', 'tool', 'Custom work', 'Hire a developer for a one-off job', 'View options']
+    ['#custom', 'tool', 'Custom work', D.gigs ? 'Repairs, setup and scripts, with prices' : 'Hire a developer for a one-off job', 'View options']
   ].concat(SHARED ? [['#community', 'users', 'Community', 'Free work shared by other makers', 'See the files']] : []);
   var ext = function (h) { return /^https/.test(h) ? ' target="_blank" rel="noopener"' : ''; };
   var APPLY = 'https://requests.kwelq.com/developers#' + window.SHOP.site.id;
@@ -342,6 +342,7 @@ window.CONTENT.ready(function () {
       '<div class="hx-cta">' + (EMPTY ? '<a class="btn btn-primary btn-lg hx-main" href="#tools">Open the free tools <span aria-hidden="true">→</span></a><a class="btn btn-ghost btn-lg" href="#support">Get support</a>' : '<a class="btn btn-primary btn-lg hx-main" href="#all">Browse the store <span aria-hidden="true">→</span></a>') + (packs ? '<a class="btn btn-ghost btn-lg" href="#c-server-packs">View Server Packs</a>' : '') + '</div></div>' +
       visual + '</div></section>' +
       open + H.order.filter(function (k) { return H.hidden.indexOf(k) < 0; }).map(function (k) { return (part[k] || '').replace('<section ', '<section data-part="' + k + '" '); }).join('') +
+      (GIGS.length ? '<section class="section" id="services"><div class="container">' + head('Hire us for your server', 'Repairs, setup and custom scripts, with the price confirmed first', SERVICES) + gigCards() + '</div></section>' : '') +
       '<section class="kd-band" data-dots-area><div class="container"><div class="kd-mark" data-dots="mark" hidden aria-hidden="true"></div><h2>Need something <em>made for you?</em></h2><p>Hire a developer for a one-off job on your ' + G.name + ' server.</p><a class="btn btn-primary btn-lg" href="#custom">View options</a></div></section>';
   }
 
@@ -446,10 +447,30 @@ window.CONTENT.ready(function () {
   function supportList() {
     return '<div class="sv-grid">' + Object.keys(D.support).map(function (k) { return '<a class="sv" href="' + ask('support', k) + '">' + esc(label('support', k)) + '<span aria-hidden="true">→</span></a>'; }).join('') + '<a class="sv" href="#track">Track a request<span aria-hidden="true">→</span></a></div>';
   }
+  // Packages of the owner's services: a short card on the home page, the levels on the services page.
+  var GIGS = D.gigs || [], jump = '';
+  function gigCards() {
+    return '<div class="job-grid gig-grid">' + GIGS.map(function (g) {
+      var low = g.levels[0][1];
+      return '<a class="job gig-card" href="#custom" data-gig="' + g.id + '"><span class="di di-lg">' + I(g.icon) + '</span><h3>' + esc(g.title) + '</h3><p>' + esc(g.text) + '</p><span class="go">' + (low ? 'From $' + low : 'See the options') + ' →</span></a>';
+    }).join('') + '</div>';
+  }
+  function gigBlocks() {
+    return GIGS.map(function (g, n) {
+      return '<section class="sv-block gig" id="gig-' + g.id + '"><h2>' + esc(g.title) + '</h2><p>' + esc(g.text) + '</p><ul class="feature-list">' + g.list.map(function (t) { return '<li>' + I('check') + '<span>' + esc(t) + '</span></li>'; }).join('') + '</ul><div class="packs">' + g.levels.map(function (l, i) {
+        return '<article class="pk"><h3>' + esc(l[0]) + '</h3><div class="pk-price">' + (l[1] ? '<span>From</span><b>$' + l[1] + '</b>' : '<b class="pk-ask">Price after review</b>') + '</div>' + (l[2] ? '<p class="pk-hours">' + I('clock') + '<span>Usually ready in <b>' + l[2] + ' days</b></span></p>' : '') +
+          '<p class="pk-text">' + esc(l[3]) + '</p><a class="btn btn-ghost btn-lg btn-block" href="' + ask('service', g.key) + '" data-level="' + n + '-' + i + '" aria-label="Request ' + esc(l[0]) + '">Request this</a></article>';
+      }).join('') + '</div></section>';
+    }).join('') + (GIGS.length ? '<p class="gig-note">Prices are starting points in US dollars. We check your request and confirm the price and date before any work starts. Paid scripts, hosting and extra changes are not included. For regular help, see the <a href="#payment">monthly developer packs</a>.</p>' : '');
+  }
+  function chooseLevel(v) {
+    var x = v.split('-'), g = GIGS[+x[0]], l = g.levels[+x[1]];
+    R.notes = 'Package: ' + g.title + ', ' + l[0] + (l[1] ? ' (from $' + l[1] + ')' : '') + '\n\n' + (R.notes || '').replace(/^(Package|Monthly pack): .*\n*/, '');
+  }
   function custom() {
     var flow = [['Send a request', 'Choose a service and describe the job in a few lines.'], ['Agree on the scope', 'We review it and confirm the work, price and timing with you.'], ['Work starts', 'Paid work begins only after you agree. Track it with your reference.']];
-    return top('tool', 'Custom work', 'Hire a developer for a one-off job on your server.' + (EMPTY ? '' : ' Ready-made products are in the shop.')) +
-      '<div class="container sv-page"><section class="sv-block"><h2>What do you need?</h2><p>Pick the closest match. The form opens with it selected.</p><div class="job-grid">' + Object.keys(D.services).map(function (k) {
+    return top('tool', 'Custom work', (GIGS.length ? 'Repairs, server setup and custom scripts for ' + G.name + '.' : 'Hire a developer for a one-off job on your server.') + (EMPTY ? '' : ' Ready-made products are in the shop.')) +
+      '<div class="container sv-page">' + gigBlocks() + '<section class="sv-block"><h2>' + (GIGS.length ? 'Something else?' : 'What do you need?') + '</h2><p>Pick the closest match. The form opens with it selected.</p><div class="job-grid">' + Object.keys(D.services).map(function (k) {
         var s = D.services[k];
         return job([ask('service', k), s[1], s[0], s[2], 'Send a request']);
       }).join('') + '</div></section><section class="sv-block"><h2>How it works</h2><ol class="how">' + flow.map(li).join('') + '</ol></section>' +
@@ -712,7 +733,7 @@ window.CONTENT.ready(function () {
     $('tip').hidden = true; $('tipNext').hidden = false; $('tipNextT').focus();
   }
   function choosePack(i) {
-    var p = PACKS[i], old = (R.notes || '').replace(/^Monthly pack: .*\n*/, '');
+    var p = PACKS[i], old = (R.notes || '').replace(/^(Package|Monthly pack): .*\n*/, '');
     R.notes = 'Monthly pack: ' + p.name + ' ($' + p.price + ' a month, up to ' + p.hours + ' hours)\n\n' + old;
     R.stage = 'Existing';
   }
@@ -837,6 +858,8 @@ window.CONTENT.ready(function () {
     document.querySelectorAll('[data-menu]').forEach(function (x) { x.firstChild.classList.toggle('active', x.dataset.menu === part); });
     v.querySelectorAll('.reveal').forEach(function (e) { if (io) io.observe(e); else e.classList.add('in'); });
     if (!keep) scrollTo(0, 0);
+    if (jump && $(jump)) $(jump).scrollIntoView({ behavior: 'auto' });
+    jump = '';
   }
 
   document.addEventListener('click', function (e) {
@@ -850,6 +873,8 @@ window.CONTENT.ready(function () {
     if ((b = t('[data-buy]'))) { if (cart.add(b.dataset.buy)) go('checkout'); return; }
     if ((b = t('[data-about]'))) R.about = b.dataset.about;
     if ((b = t('[data-pack]'))) choosePack(+b.dataset.pack);
+    if ((b = t('[data-level]'))) chooseLevel(b.dataset.level);
+    if ((b = t('[data-gig]'))) jump = 'gig-' + b.dataset.gig;
     if ((b = t('[data-tip]'))) { var sum = Math.min(1000, (parseFloat($('tipSum').value) || 0) + +b.dataset.tip); $('tipSum').value = String(+sum.toFixed(2)); $('tipErr').textContent = ''; $('tipSum').removeAttribute('aria-invalid'); return; }
     if (t('[data-tip-back]')) { $('tipNext').hidden = true; $('tip').hidden = false; $('tipSum').focus(); return; }
     if ((b = t('[data-to]'))) return $(b.dataset.to).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });

@@ -341,3 +341,19 @@ body.agency .studio .hero>div:first-child p {text-wrap:pretty}
 .agency :is(.kq-studies article,.offer-block){scroll-margin-block-start:110px}
 .agency .kq-studies details{margin-bottom:22px}
 .agency .copy:has(#restart) .kq-studies:first-of-type{grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr))}
+/* Freelance services: picture cards and the block on each service page */
+@media(min-width:960px){.agency .gig-cards:not(.gig *){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.agency .gig-cards>article{display:flex;flex-direction:column;padding:0 0 26px}
+.agency .gig-cards>article>:not(img){padding-inline:24px}
+.agency .gig-cards>article>a{margin-top:auto}
+.agency .gig-cards img{aspect-ratio:1280/769;border-radius:0;margin-bottom:12px;background:#07131c}
+.agency .copy:has(.gig,.gig-cards){max-width:1190px}
+.agency .gig>h3{margin:34px 0 8px;font-size:clamp(22px,2.2vw,30px);letter-spacing:-.03em}
+.agency .gig-pictures{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.agency .gig-pictures img{display:block;width:100%;height:auto;border-radius:16px;background:#07131c}
+.agency .gig-fixes{display:grid;gap:0 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:18px 0;padding:0;list-style:none}
+.agency .gig-fixes li{padding:16px 0;border-top:1px solid var(--line)}
+.agency .gig-fixes strong,.agency .gig-fixes span{display:block}
+.agency .gig-fixes span{margin-top:4px;color:var(--muted)}
+.agency .gig-works strong{margin-right:8px}
+@media(min-width:960px){.agency .copy:has(.process)>.gig{grid-column:1/-1}}

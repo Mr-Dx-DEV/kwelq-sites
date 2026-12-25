@@ -334,3 +334,15 @@ a.sv:hover { border-color: var(--accent-ring); color: var(--accent-2); }
 .rb .btn { width: 100%; min-height: 50px; }
 .rb-note:not(:empty) { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); }
 .rb-note a { text-decoration: underline; }
+
+/* Service packages */
+.gig { scroll-margin-top: 80px; }
+.gig .packs { margin-top: 22px; padding-block: 0; }
+.gig .pk { padding: 30px 26px 26px; }
+.gig .pk-price b { font-size: 38px; }
+.gig .pk-price .pk-ask { font-size: 22px; }
+.pk-text { flex: 1; margin: 16px 0 24px; line-height: 1.55; color: var(--text-2); }
+.gig-note { margin-top: 26px; max-width: 75ch; color: var(--text-2); }
+.gig-note a { color: var(--accent-2); text-decoration: underline; }
+.gig-card .di { margin-bottom: 8px; }
+@media (min-width: 900px) { .gig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

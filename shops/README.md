@@ -47,6 +47,10 @@ Every shop has a "Payment / Tips" page (`/payment`) with a tip form and three mo
 - Visitors enter the amount again on the payment page. Nothing they type in the tip form is sent or stored.
 - `PACKS` holds the owner's own packs and prices. They are separate from the monthly care plans in `apps/agency/offers.ts`. A pack opens the server maintenance request (or the game's own first service) with its name filled in.
 
+## Service packages
+
+FiveM and RedM show the owner's repair, setup and script packages on the home page and on `/custom-work`. Names, prices and days are in `shared/js/services.js`. A price of 0 shows "Price after review". "Request this" opens the request form with the package name filled in. kwelq.com shows the other services, with their pictures, from `apps/agency/gigs.ts`.
+
 ## Listings in data.js
 
 Add products in the admin. A listing in a shop's `js/data.js` is only needed when search engines should find the product's page, or as the copy that shows when the list cannot be read.
