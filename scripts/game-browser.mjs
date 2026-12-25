@@ -48,11 +48,11 @@ test('reviews close the home page, move up, pause, and claim nothing when there 
   await strip.getByRole('button',{name:'Pause moving reviews'}).click();
   const held=await at();await page.waitForTimeout(300);assert.equal(await at(),held);
   assert.equal(await strip.locator('.rv-card:visible').count(),12);
-  // Two reviews are too few to move, and freelance ratings stay on the sites that offer those services.
+  // Two reviews are too few to move, and reviews of freelance work stay on the sites that offer those services.
   const few=await fixture(t,'/',{feed:{...feed,total:2,reviews:feed.reviews.slice(0,2)}});
   await few.locator('.rv-short').waitFor();
   assert.equal(await few.locator('[data-reviews] .rv-acts button:visible').count(),0);
-  assert.equal(await few.locator('[data-reviews] a[href*="fiverr.com"]').count(),0);
+  assert.equal(await few.locator('[data-reviews] .rv-card').count(),2);
   const calm=await fixture(t,'/',{feed,reducedMotion:'reduce'});
   await calm.locator('.rv-still').waitFor();
   const none=await fixture(t,'/',{feed:{open:true,total:0,average:null,reviews:[]}});

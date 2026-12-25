@@ -1,15 +1,13 @@
 /* Customer reviews at the end of every home page. The four sites and the game shops share this file.
-   It shows only reviews the owner has approved. The rating and the total come from the server, which counts them.
-   Where Kwelq offers its freelance services, it also shows the ratings of the owner's freelance profiles, each with a link
-   to the source. The text says that they rate freelance work, so nobody takes them for reviews of a shop. */
+   It shows the reviews the owner has approved. Their rating and total come from the server, which counts them.
+   Where Kwelq offers its freelance services, the reviews of that work move along with them. */
 (function(){
  var API='https://requests.kwelq.com',loaded=null,watch=null;
- // The owner's two freelance profiles, copied by hand. Update the numbers and the date together, and never round them up.
- // quote is one buyer's own words, unchanged. Kwelq's own average never includes these ratings.
- var FREELANCE={sites:['fivem','redm','agency'],seen:'25 December 2026',profiles:[
-  {name:'kazi_shamim',work:'FiveM developer',score:5,total:539,stars:[532,7,0,0,0]},
-  {name:'tanvir_anjum_n',work:'FiveM, VPS and server setup',score:4.6,total:9,stars:[8,0,0,1,0]}],
-  quote:{display:'Mikelb',place:'United Kingdom',country:'gb',subject:'Bug fixes',score:5,quote:'very fast and knows what he is doing',from:'kazi_shamim'}};
+ // Buyers' own words from the owner's two freelance profiles, pasted in by the owner. Never write, shorten or improve one.
+ // The section says that they rate freelance work, so nobody takes them for reviews of a shop, and Kwelq's own average leaves them out.
+ var FREELANCE={sites:['fivem','redm','agency'],reviews:[
+  {display:'Mikelb',place:'United Kingdom',country:'gb',subject:'Bug fixes',score:5,quote:'very fast and knows what he is doing'}
+ ]};
  var still=matchMedia('(prefers-reduced-motion: reduce)');
  function el(tag,cls,text){
   var n=document.createElement(tag);
@@ -40,61 +38,38 @@
   }
   return who;
  }
- function out(text,url){var a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener';return a}
  function average(score){
   var n=el('span','rv-stars rv-avg','★★★★★');n.style.setProperty('--rv-part',score*20+'%');n.setAttribute('aria-hidden','true');return n;
  }
- // One freelance profile: its rating, how many people gave how many stars, and the way to read them.
- function profile(p){
-  var box=el('article','rv-profile'),top=el('div','rv-score'),bars=el('ul','rv-bars'),sum=el('div');
-  sum.append(average(p.score),el('span','',p.total+' freelance reviews'));
-  top.append(el('strong','',p.score.toFixed(1)),sum);
-  p.stars.forEach(function(n,i){
-   if(!n)return;
-   var li=el('li'),bar=el('i');bar.style.setProperty('--rv-part',n/p.total*100+'%');
-   li.append(el('span','',5-i+(i===4?' star':' stars')),bar,el('b','',n));bars.append(li);
-  });
-  box.append(el('h3','',p.work),el('small','','@'+p.name),top,bars,out('Read these reviews','https://www.fiverr.com/'+p.name));
-  return box;
- }
  function draw(box,data){
-  var home=box.dataset.site,freelance=FREELANCE.sites.indexOf(home)>=0?FREELANCE:null,write,pause;
-  var list=data.reviews.slice().sort(function(a,b){return (b.site===home)-(a.site===home)});
+  var home=box.dataset.site,freelance=FREELANCE.sites.indexOf(home)>=0?FREELANCE.reviews:[],write,pause;
+  var list=data.reviews.slice().sort(function(a,b){return (b.site===home)-(a.site===home)}).concat(freelance);
   box.replaceChildren();
   if(data.open){write=el('a','','Write a review');write.href=API+'/review'+(home?'#'+home:'')}
   // Nothing is claimed before there is a real review.
-  if(!data.total&&!freelance&&!write)return;
+  if(!list.length&&!write)return;
   var inner=el('div',box.dataset.wrap||'wrap'),grid=el('div','rv-grid'),side=el('div','rv-side'),view=el('div','rv-view'),acts=el('div','rv-acts');
-  if(!data.total&&write)write.textContent='Leave the first review';
-  if(data.total||freelance){
+  if(!list.length&&write)write.textContent='Leave the first review';
+  if(list.length){
    side.append(el('span','rv-eyebrow','Customer reviews'),el('h2','',/^(agency|store|docs|support)$/.test(home)?'What clients say about Kwelq':'What server owners say about Kwelq'));
-   side.append(el('p','','Real feedback only. Every review here was written by a customer.'));
+   side.append(el('p','','Real feedback only, in our customers’ own words.'+(!freelance.length?'':data.total?' Some of it is about our freelance work.':' These reviews are about our freelance work.')));
   }else side.append(el('h2','','Be the first to review Kwelq'),el('p','','Bought something or worked with us? Tell others how it went. We show reviews from real customers only.'));
   if(data.total){
    var sum=el('p','rv-total');
    sum.append(el('strong','',data.average.toFixed(1)+' out of 5'),average(data.average),el('span','','from '+data.total+(data.total===1?' review':' reviews')));
    side.append(sum);
   }
-  // The largest words belong to a customer: the newest top review here, or one of the freelance work.
-  var top=list.find(function(r){return r.score===5&&r.quote.length<=220}),lead=top||freelance&&freelance.quote;
-  if(lead){
+  // The largest words belong to a customer: the first short top review.
+  var top=list.length>3&&list.find(function(r){return r.score===5&&r.quote.length<=220});
+  if(top){
    var said=el('figure','rv-lead'),by=el('figcaption');
-   by.append(person(lead));
-   if(!top)by.append(out('From our freelance profile','https://www.fiverr.com/'+lead.from));
-   said.append(el('blockquote','','“'+lead.quote+'”'),by);side.append(said);
+   by.append(person(top));said.append(el('blockquote','','“'+top.quote+'”'),by);side.append(said);
   }
-  if(data.total&&freelance)freelance.profiles.forEach(function(p){
-   var row=el('p','rv-row');row.append(el('strong','',p.score.toFixed(1)),average(p.score),out(p.total+' reviews of our freelance work','https://www.fiverr.com/'+p.name));side.append(row);
-  });
   side.append(acts);if(write)acts.append(write);
   grid.append(side,view);inner.append(grid);box.append(inner);box.hidden=false;
-  box.classList.toggle('rv-none',!data.total&&!freelance);
-  view.setAttribute('role','region');view.setAttribute('aria-label',data.total?'Customer reviews':'Ratings from our freelance profiles');
-  if(!data.total){
-   if(!freelance)return view.remove();
-   view.classList.add('rv-profiles');freelance.profiles.forEach(function(p){view.append(profile(p))});
-   view.append(el('p','rv-asof','Ratings of our freelance work, as shown on our freelance profiles on '+freelance.seen+'.'));return;
-  }
+  box.classList.toggle('rv-none',!list.length);
+  view.setAttribute('role','region');view.setAttribute('aria-label','Customer reviews');
+  if(!list.length)return view.remove();
   // Two columns that move in opposite directions, or one on a narrow screen. A short list stands still.
   var narrow=matchMedia('(max-width:700px)'),moving=!still.matches;
   function fill(){
