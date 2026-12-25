@@ -50,10 +50,10 @@ try {
       // Kwelq's own reviews cannot be read here. Only those of the freelance work remain, and the text says so.
       const reviews = page.locator('[data-reviews]');
       // Only a few cards at a time while they move, and every one of them when paused.
-      const cards = reviews.locator('.rv-card'), all = await page.evaluate(() => window.KQ_FREELANCE.length);
-      assert(await cards.count() < 40);
+      const written = reviews.locator('.rv-card'), all = await page.evaluate(() => window.KQ_FREELANCE.length);
+      assert(await written.count() < 40);
       await reviews.getByRole('button', {name: 'Pause moving reviews'}).click();
-      assert.equal(await cards.count(), all);
+      assert.equal(await written.count(), all);
       assert.equal(await reviews.locator('.rv-total').count(), 0);
       assert.doesNotMatch(await page.locator('body').innerText(), /fiverr/i);
       assert.match(await reviews.locator('.rv-side').textContent(), /These reviews are about our freelance work\./);
