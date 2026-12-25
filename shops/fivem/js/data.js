@@ -31,6 +31,8 @@
       feats: [['code', 'Scripts & Systems', 'Browse jobs, economy systems and other server resources.'], ['building', 'Maps & MLOs', 'Explore interiors and locations for your server world.'], ['car', 'Vehicles', DEBADGED + ', police, EMS and lore-friendly vehicles.'], ['weapon', 'Weapons', 'Single weapons and complete packs.'],
         ['shirt', 'Clothing & Chains', 'Find clothing resources for your community.'], ['server', 'Server Packs', 'Review complete packs and the systems they include.'], ['sliders', 'Framework Filters', 'Narrow the catalogue by listed compatibility.'], ['gift', 'Free Resources', 'Browse the free section of the catalogue.']],
       featured: [],
+      // The picture on the All Products card.
+      all: 'images/photos/all-640.jpg',
       tabs: ['vehicles', 'weapons', 'free'],
       terminal: {
         lua: ['-- Kwelq Garage · QBCore example', "local QBCore = exports['qb-core']:GetCoreObject()", "RegisterNetEvent('kwelq-garage:server:store', function(plate)", '    local src = source', '    local Player = QBCore.Functions.GetPlayer(src)', '    if not Player then return end', "    MySQL.update('UPDATE player_vehicles SET state = 1 WHERE plate = ? AND citizenid = ?', { plate, Player.PlayerData.citizenid })", "    TriggerClientEvent('QBCore:Notify', src, 'Vehicle stored', 'success')", 'end)', "print('^2[kwelq-garage] ^7Loaded successfully!')"],
@@ -38,7 +40,7 @@
       }
     },
     categories: [
-      { slug: 'weapons', name: 'Weapons', icon: 'weapon', text: 'Single weapons and complete weapon packs.', subs: [
+      { slug: 'weapons', name: 'Weapons', icon: 'weapon', photo: 'images/photos/weapons-640.jpg', text: 'Single weapons and complete weapon packs.', subs: [
         ['singles', 'Single weapons'], ['packs', 'Weapon packs']] },
       { slug: 'vehicles', name: 'Vehicles', icon: 'car', photo: 'images/photos/vehicles-640.jpg', text: 'Street, emergency and lore-friendly vehicles.', subs: [
         ['debadged', DEBADGED], ['standard', 'Standard'], ['police', 'Police', 'car', 'images/photos/police-640.jpg'], ['ems', 'EMS', 'ems'], ['lore', 'Lore-friendly']] },

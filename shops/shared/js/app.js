@@ -321,7 +321,7 @@ window.CONTENT.ready(function () {
     var part = {
       categories: '<section class="section"><div class="container">' + (EMPTY ? head('What the shop will hold', 'The categories are ready. Products come later', 'Categories') : head('Shop by Category', 'Everything you need to build your server', 'Categories')) + '<div class="cat-grid">' + C.map(function (c) {
         return '<a class="cat-card reveal" href="#c-' + c.slug + '"><span class="cat-media"><img src="' + catArt(c) + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I(c.icon) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.text) + '</p>' + (c.subs.length ? '<span class="pc-fw">' + c.subs.slice(0, 3).map(function (s) { return '<span class="chip">' + esc(s[1]) + '</span>'; }).join('') + '</span>' : '') + '<span class="meta"><span>' + (count(c.slug) || DEMO ? count(c.slug) + ' ' + (DEMO ? 'samples' : count(c.slug) === 1 ? 'product' : 'products') : 'No products yet') + '</span><span class="go">Browse →</span></span></span></a>';
-      }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + drawn('grid') + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + (EMPTY ? 'No products yet' : P.length + ' ' + (DEMO ? 'samples' : 'products')) + '</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>',
+      }).join('') + (C.length % 4 ? '<a class="cat-card reveal" href="#all"><span class="cat-media"><img src="' + (H.all || drawn('grid')) + '" alt="" loading="lazy"></span><span class="cat-body"><span class="ico">' + I('grid') + '</span><h3>All Products</h3><p>Every category in one list, with filters.</p><span class="meta"><span>' + (EMPTY ? 'No products yet' : P.length + ' ' + (DEMO ? 'samples' : 'products')) + '</span><span class="go">Browse →</span></span></span></a>' : '') + '</div></div></section>',
       join: '<section class="section"><div class="container">' + head('Work with Kwelq', 'Sell what you make, or build for our clients', 'Join us') + '<div class="join-row">' + join() + '</div></div></section>',
       help: '<section class="section section-alt"><div class="container">' + head('Need help?', 'Ask a question, report a problem or follow your request', G.name + ' Services') + '<div class="help-row">' + MEGA.slice(0, 4).map(entry).join('') + '</div></div></section>',
       reviews: '<section class="rv" data-reviews data-site="' + G.id + '" data-wrap="container" hidden aria-label="Customer reviews"></section>' +
@@ -848,7 +848,7 @@ window.CONTENT.ready(function () {
       if (r.cat) $('catHero').style.setProperty('--art', 'url("' + new URL(art({ cat: r.cat.slug, sub: r.sub }), document.baseURI).href + '")');
     }
     trees(); terminal();
-    if (r.view === 'home') { REVIEWS.show(); DOTS.scan(); }
+    if (r.view === 'home') { REVIEWS.show(); DOTS.scan(); THUMBS.scan(); }
     REVIEWBOX.show();
     COUNT(r.view);
     var h = here();

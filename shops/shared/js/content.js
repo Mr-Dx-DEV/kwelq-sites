@@ -58,7 +58,7 @@
         // A drawn picture of a category cannot be swapped by itself, and a product's picture belongs to the product.
         base.icons = window.CONTENT.icons;
         window.LIVE.start({ place: id, base: base, data: d,
-          kind: function (src) { return D.categories.some(function (c) { return c.photo === src; }) ? 'drawn' : 'product'; },
+          kind: function (src) { return src === D.home.all || D.categories.some(function (c) { return c.photo === src; }) ? 'drawn' : 'product'; },
           // The packs stand on their own page. Every other list shows on the home page.
           look: function (part) {
             var to = window.ROUTES.path(part === 'offers' ? 'payment' : 'home');

@@ -32,16 +32,16 @@ window.SHOP = {
   categories: [
     { slug: 'horses', name: 'Horses', icon: 'horse', photo: 'images/horses.jpg', text: 'Riding horses, coats, saddles and tack.', subs: [
       ['breeds', 'Breeds & coats'], ['tack', 'Saddles & tack', 'horse']] },
-    { slug: 'wagons', name: 'Wagons', icon: 'wheel', text: 'Work wagons and passenger coaches.', subs: [
+    { slug: 'wagons', name: 'Wagons', icon: 'wheel', photo: 'images/wagons.jpg', text: 'Work wagons and passenger coaches.', subs: [
       ['work', 'Work wagons'], ['coaches', 'Coaches']] },
-    { slug: 'weapons', name: 'Weapons', icon: 'weapon', text: 'Single weapons and complete weapon packs.', subs: [
+    { slug: 'weapons', name: 'Weapons', icon: 'weapon', photo: 'images/weapons.jpg', text: 'Single weapons and complete weapon packs.', subs: [
       ['singles', 'Single weapons'], ['packs', 'Weapon packs']] },
     { slug: 'outfits', name: 'Outfits', icon: 'hat', photo: 'images/outfits.jpg', text: 'Period clothing for every role in town.', subs: [
       ['singles', 'Single outfits'], ['packs', 'Outfit packs'], ['hats', 'Hats & accessories', 'hat']] },
-    { slug: 'scripts', name: 'Scripts', icon: 'code', text: 'Jobs, stables, economy and server systems.', subs: [] },
+    { slug: 'scripts', name: 'Scripts', icon: 'code', photo: 'images/scripts.jpg', text: 'Jobs, stables, economy and server systems.', subs: [] },
     { slug: 'maps', name: 'Maps & Interiors', icon: 'building', photo: 'images/maps.jpg', text: 'Towns, ranches, camps and interiors.', subs: [] },
     { slug: 'server-packs', name: 'Server Packs', icon: 'server', photo: 'images/server-packs.jpg', text: 'Complete server builds, ready to configure.', subs: [] },
-    { slug: 'free', name: 'Free Resources', icon: 'gift', text: 'Resources that cost nothing.', subs: [] }
+    { slug: 'free', name: 'Free Resources', icon: 'gift', photo: 'images/free.jpg', text: 'Resources that cost nothing.', subs: [] }
   ],
   // Real products. The first one removes every sample. The README shows how to write one.
   listings: [],
