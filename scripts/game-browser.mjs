@@ -37,17 +37,22 @@ async function fixture(t,path,{javaScriptEnabled=true,feed,reducedMotion,data={p
 }
 // Placeholder text for this check only. Real reviews come from customers.
 const example=n=>({site:'store',subject:'Example',display:'Example '+n,country:'bd',place:'Bangladesh',score:4,quote:'Placeholder text for a check.',reply:''});
-test('reviews close the home page, move left, pause, and claim nothing when there are none',async t=>{
-  const feed={open:true,total:2,average:4,reviews:[example(1),example(2)]};
+test('reviews close the home page, move up, pause, and claim nothing when there are none',async t=>{
+  const feed={open:true,total:12,average:4,reviews:Array.from({length:12},(_,i)=>example(i+1))};
   const page=await fixture(t,'/',{feed}),strip=page.locator('main > [data-reviews]:last-child');
   await strip.scrollIntoViewIfNeeded();
-  assert.match(await strip.locator('.rv-total').textContent(),/4\.0 out of 5from 2 reviews/);
-  const left=()=>strip.locator('.rv-card').first().evaluate(n=>n.getBoundingClientRect().x);
+  assert.match(await strip.locator('.rv-total').textContent(),/4\.0 out of 5★★★★★from 12 reviews/);
+  const at=()=>strip.locator('.rv-card').first().evaluate(n=>n.getBoundingClientRect().y);
   await page.mouse.move(0,0);
-  const from=await left();await page.waitForTimeout(400);assert(await left()<from);
+  const from=await at();await page.waitForTimeout(400);assert(await at()<from);
   await strip.getByRole('button',{name:'Pause moving reviews'}).click();
-  const held=await left();await page.waitForTimeout(300);assert.equal(await left(),held);
-  assert.equal(await strip.locator('.rv-card:visible').count(),2);
+  const held=await at();await page.waitForTimeout(300);assert.equal(await at(),held);
+  assert.equal(await strip.locator('.rv-card:visible').count(),12);
+  // Two reviews are too few to move, and freelance ratings stay on the sites that offer those services.
+  const few=await fixture(t,'/',{feed:{...feed,total:2,reviews:feed.reviews.slice(0,2)}});
+  await few.locator('.rv-short').waitFor();
+  assert.equal(await few.locator('[data-reviews] .rv-acts button:visible').count(),0);
+  assert.equal(await few.locator('[data-reviews] a[href*="fiverr.com"]').count(),0);
   const calm=await fixture(t,'/',{feed,reducedMotion:'reduce'});
   await calm.locator('.rv-still').waitFor();
   const none=await fixture(t,'/',{feed:{open:true,total:0,average:null,reviews:[]}});

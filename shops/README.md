@@ -88,6 +88,13 @@ To undo it, go the other way: restore the old Store first, then the game host. D
 - `apps/dots.js` draws the site's name in every footer, and the Kwelq sign at the end of a shop's home page, from dots that fly together. Any element with `data-dots` works. With reduced motion they stand still.
 - Check both in a browser: `PLAYWRIGHT_CORE=<path> CHROME=<path> node shops/welcome-check.mjs`.
 
+## Category pictures and reviews
+
+- `shared/js/thumbs.js` lets the category pictures on the home page come together from dots when the visitor scrolls to them. It works with any picture on the shop's own address. With reduced motion, or without the file, the pictures simply show.
+- The category pictures were made in Blender, 960 by 540. Keep the credit for the car in `fivem/images/photos/CREDITS.txt` as long as that car is used. A picture that the owner chose in the admin wins over the built-in one with the same category.
+- `apps/reviews.js` shows approved reviews in moving columns. On FiveM, RedM and kwelq.com it also shows the ratings of the owner's two freelance profiles (on Fiverr; the page does not name it), with links. `FREELANCE` there is copied by hand: change numbers and date together. Never write a review, a name or a number that a customer did not give.
+- Check both in a browser: `PLAYWRIGHT_CORE=<path> CHROME=<path> node shops/thumbs-check.mjs`.
+
 ## Website editor
 
 The owner changes texts, pictures, categories, the menu, the home page, the packs, the tip link and one notice in the admin, under Website, Edit website. The files here stay the built-in version.
