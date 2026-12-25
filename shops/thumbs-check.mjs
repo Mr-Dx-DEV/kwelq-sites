@@ -47,11 +47,13 @@ try {
       await page.locator(canvas).waitFor({state: 'detached', timeout: 15000});
       assert.equal(await page.locator(waiting).count(), 0);
       assert(await page.locator(cards + ' img').evaluateAll(list => list.every(i => i.naturalWidth === 960)));
-      // The reviews cannot be read here. Only Fiverr's own numbers remain, with their source.
+      // The reviews cannot be read here. Only the freelance ratings remain, with their source.
       const reviews = page.locator('[data-reviews]');
-      assert.equal(await reviews.locator('.rv-fiverr').count(), 2);
+      assert.equal(await reviews.locator('.rv-profile').count(), 2);
       assert.equal(await reviews.locator('.rv-total,.rv-card').count(), 0);
       assert.equal(await reviews.locator('a[href^="https://www.fiverr.com/"]').count(), 3);
+      assert.doesNotMatch(await page.locator('body').innerText(), /fiverr/i);
+      assert.match(await reviews.locator('.rv-asof').textContent(), /freelance/);
     }),
     visitor(null, async page => { assert.equal(await page.locator(waiting).count(), 0); }, {reducedMotion: 'reduce'}),
     // Kwelq's average counts Kwelq's reviews only, and a review stays text.

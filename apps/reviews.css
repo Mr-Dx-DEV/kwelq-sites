@@ -20,9 +20,9 @@
 .rv-lead figcaption{font:inherit;letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
 .rv-lead figcaption>a{color:var(--rv-dim);font-size:.9rem;text-underline-offset:3px;padding-block:10px}
 .rv-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.rv :is(.rv-acts,.rv-fiverr)>:is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border:1px solid var(--rv-line);border-radius:12px;background:transparent;color:var(--rv-ink);font:inherit;font-size:.95rem;font-weight:650;text-decoration:none;cursor:pointer}
+.rv :is(.rv-acts,.rv-profile)>:is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border:1px solid var(--rv-line);border-radius:12px;background:transparent;color:var(--rv-ink);font:inherit;font-size:.95rem;font-weight:650;text-decoration:none;cursor:pointer}
 .rv-acts>[hidden]{display:none!important}
-.rv :is(.rv-acts,.rv-fiverr)>:is(a,button):hover{border-color:var(--rv-link);color:var(--rv-link)}
+.rv :is(.rv-acts,.rv-profile)>:is(a,button):hover{border-color:var(--rv-link);color:var(--rv-link)}
 /* The moving columns. They fade out at both ends. */
 .rv-view{display:flex;align-items:flex-start;gap:16px;height:var(--rv-high);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
 .rv-track{flex:1 1 0;min-width:0}
@@ -44,12 +44,12 @@
 /* Paused, or a visitor who asked for less motion: one copy, moved by hand. */
 .rv-still .rv-view{overflow-y:auto;-webkit-mask-image:none;mask-image:none}
 .rv-still [aria-hidden=true].rv-set{display:none}
-/* Too few reviews to move, or the Fiverr ratings. */
+/* Too few reviews to move, or the freelance ratings. */
 .rv .rv-short,.rv .rv-profiles{height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none}
 .rv .rv-profiles{flex-wrap:wrap}
-.rv-fiverr{flex:1 1 250px;box-sizing:border-box;padding:24px;border:1px solid var(--rv-line);border-radius:18px;background:var(--rv-card)}
-.rv-fiverr h3{margin:0;font-size:1.12rem;line-height:1.35;color:var(--rv-ink)}
-.rv-fiverr>small{display:block;margin-top:3px;color:var(--rv-dim);font-size:.88rem;letter-spacing:0;font-weight:450}
+.rv-profile{flex:1 1 250px;box-sizing:border-box;padding:24px;border:1px solid var(--rv-line);border-radius:18px;background:var(--rv-card)}
+.rv-profile h3{margin:0;font-size:1.12rem;line-height:1.35;color:var(--rv-ink)}
+.rv-profile>small{display:block;margin-top:3px;color:var(--rv-dim);font-size:.88rem;letter-spacing:0;font-weight:450}
 .rv-score{display:flex;align-items:center;gap:14px;margin:20px 0 18px}
 .rv-score>strong{font-size:3.1rem;line-height:1;color:var(--rv-ink)}
 .rv-score span{display:block;line-height:1.5}
