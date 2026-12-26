@@ -47,22 +47,25 @@ try {
       await page.locator(canvas).waitFor({state: 'detached', timeout: 15000});
       assert.equal(await page.locator(waiting).count(), 0);
       assert(await page.locator(cards + ' img').evaluateAll(list => list.every(i => i.naturalWidth === 960)));
-      // The reviews cannot be read here. Only the freelance ratings remain, with their source.
+      // Kwelq's own reviews cannot be read here. Only those of the freelance work remain, and the text says so.
       const reviews = page.locator('[data-reviews]');
-      assert.equal(await reviews.locator('.rv-profile').count(), 2);
-      assert.equal(await reviews.locator('.rv-total,.rv-card').count(), 0);
-      assert.equal(await reviews.locator('a[href^="https://www.fiverr.com/"]').count(), 3);
+      // Only a few cards at a time while they move, and every one of them when paused.
+      const written = reviews.locator('.rv-card'), all = await page.evaluate(() => window.KQ_FREELANCE.length);
+      assert(await written.count() < 40);
+      await reviews.getByRole('button', {name: 'Pause moving reviews'}).click();
+      assert.equal(await written.count(), all);
+      assert.equal(await reviews.locator('.rv-total').count(), 0);
       assert.doesNotMatch(await page.locator('body').innerText(), /fiverr/i);
-      assert.match(await reviews.locator('.rv-asof').textContent(), /freelance/);
+      assert.match(await reviews.locator('.rv-side').textContent(), /These reviews are about our freelance work\./);
     }),
     visitor(null, async page => { assert.equal(await page.locator(waiting).count(), 0); }, {reducedMotion: 'reduce'}),
     // Kwelq's average counts Kwelq's reviews only, and a review stays text.
     visitor({open: true, total: 1, average: 5, reviews: [{...real, display: 'Example'}]}, async page => {
       const reviews = page.locator('[data-reviews]');
-      await reviews.locator('.rv-card').waitFor();
+      await reviews.locator('.rv-card').first().waitFor();
       assert.match(await reviews.locator('.rv-total').textContent(), /5\.0 out of 5.*from 1 review$/);
       assert.equal(await reviews.locator('blockquote b').count(), 0);
-      assert.equal(await reviews.locator('.rv-row').count(), 2);
+      assert.match(await reviews.locator('.rv-side').textContent(), /Some of it is about our freelance work\./);
     }, {viewport: {width: 390, height: 844}})
   ]);
   console.log('Category pictures and reviews checked');
